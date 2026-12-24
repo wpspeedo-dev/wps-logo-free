@@ -1,0 +1,612 @@
+// Taxonomy screens (edit-tags.php): the taxonomies, and the settings of the
+// one open (includes/traits/taxonomy.php).
+.wps-ui.wps-ui-taxbar {
+	box-sizing: border-box;
+	max-width: 1400px;
+	padding-block: 18px 4px;
+	padding-inline: 0 20px;
+
+	// ---- The taxonomies ---------------------------------------------------
+	.wps-ui-taxbar__switch {
+		position: relative;
+	}
+
+	// On a small screen only: the taxonomies open as a menu from it.
+	.wps-ui-taxbar__picker {
+		display: none;
+	}
+
+	.wps-ui-taxbar__tabs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin: 0 0 10px;
+	}
+
+	.wps-ui-taxbar__tab {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		height: 34px;
+		padding: 0 6px 0 12px;
+		border: 1px solid var(--wps-ui-line);
+		border-radius: 10px;
+		background: var(--wps-ui-surface);
+		color: var(--wps-ui-ink-2);
+		font: 600 13.5px/1 var(--wps-ui-font);
+		text-decoration: none;
+		transition: border-color .12s ease, color .12s ease, background .12s ease;
+
+		&:hover {
+			border-color: var(--wps-ui-line-strong);
+			color: var(--wps-ui-ink);
+		}
+
+		&:focus {
+			outline: 0;
+			box-shadow: var(--wps-ui-focus);
+		}
+
+		&.is-off {
+			border-style: dashed;
+			background: transparent;
+			color: var(--wps-ui-muted);
+		}
+
+		&.is-on {
+			border-color: var(--wps-ui-cobalt);
+			border-style: solid;
+			background: var(--wps-ui-cobalt);
+			color: #fff;
+		}
+
+		.wps-ui-badge {
+			margin-inline-end: 2px;
+		}
+	}
+
+	.wps-ui-taxbar__count {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 20px;
+		height: 20px;
+		padding: 0 6px;
+		border-radius: 6px;
+		background: var(--wps-ui-tint);
+		color: var(--wps-ui-ink-2);
+		font: 600 11.5px/1 var(--wps-ui-font);
+		font-variant-numeric: tabular-nums;
+
+		&.is-off {
+			background: transparent;
+			color: var(--wps-ui-muted);
+			font-weight: 500;
+		}
+	}
+
+	.wps-ui-taxbar__tab.is-on .wps-ui-taxbar__count {
+		background: rgba( 255, 255, 255, .2 );
+		color: #fff;
+	}
+
+	// ---- The settings: one line, the form opens on demand ----------------
+	.wps-ui-taxbar__card {
+		overflow: visible;
+	}
+
+	// Closed, the whole bar opens the settings.
+	.wps-ui-taxbar__card:not(.is-open) .wps-ui-taxbar__bar {
+		cursor: pointer;
+	}
+
+	.wps-ui-taxbar__bar {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-height: 54px;
+		padding: 12px;
+	}
+
+	.wps-ui-taxbar__mark {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: 30px;
+		height: 30px;
+		border-radius: 8px;
+		background: var(--wps-ui-cobalt-soft);
+		color: var(--wps-ui-cobalt);
+		font-size: 13px;
+	}
+
+	.wps-ui-taxbar__name {
+		color: var(--wps-ui-ink);
+		font: 700 15px/1.2 var(--wps-ui-font-heading);
+		white-space: nowrap;
+	}
+
+	.wps-ui-taxbar__facts {
+		display: flex;
+		flex: 1 1 auto;
+		align-items: center;
+		gap: 10px;
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+
+	.wps-ui-taxbar__fact {
+		overflow: hidden;
+		color: var(--wps-ui-muted);
+		font-size: 13px;
+		text-overflow: ellipsis;
+
+		code {
+			padding: 1px 5px;
+			border-radius: 5px;
+			background: var(--wps-ui-tint);
+			color: var(--wps-ui-ink-2);
+			font: 500 12px/1.4 var(--wps-ui-font-mono);
+		}
+	}
+
+	.wps-ui-taxbar__toggle {
+		flex: none;
+
+		.wps-ui-taxbar__chevron {
+			transition: transform .15s ease;
+		}
+	}
+
+	.wps-ui-taxbar__card.is-open {
+		.wps-ui-taxbar__toggle {
+			border-color: var(--wps-ui-cobalt);
+			color: var(--wps-ui-cobalt);
+		}
+
+		.wps-ui-taxbar__chevron {
+			transform: rotate( 180deg );
+		}
+	}
+
+	// The form: every setting on one line.
+	// It opens when someone wants it, so it gets room: taller inputs and
+	// larger labels, switches and icon.
+	.wps-ui-taxbar__panel {
+		--wps-ui-control-height: 44px;
+		display: none;
+		align-items: flex-end;
+		gap: 18px 20px;
+		padding: 16px 20px 20px;
+		border-top: 1px solid var(--wps-ui-line-soft);
+
+		.wps-ui-input {
+			height: var(--wps-ui-control-height);
+			font-size: 14px;
+		}
+
+		.wps-ui-switch,
+		.wps-ui-switch .wps-ui-switch__track {
+			width: 44px;
+			height: 26px;
+		}
+
+		.wps-ui-switch .wps-ui-switch__track::after {
+			top: 3px;
+			inset-inline-start: 3px;
+			width: 20px;
+			height: 20px;
+		}
+
+		.wps-ui-switch.is-on .wps-ui-switch__track::after {
+			inset-inline-start: 21px;
+		}
+
+		.wps-ui-iconpick--compact {
+			gap: 10px;
+			padding-inline: 6px 6px;
+
+			.wps-ui-iconpick__preview {
+				width: 32px;
+				height: 32px;
+				border-radius: 8px;
+				font-size: 15px;
+			}
+
+			.wps-ui-iconpick__text strong {
+				font-size: 14px;
+			}
+		}
+	}
+
+	.wps-ui-taxbar__card.is-open .wps-ui-taxbar__panel {
+		display: flex;
+		flex-wrap: wrap;
+	}
+
+	.wps-ui-taxbar__field {
+		display: flex;
+		flex: 1 1 160px;
+		flex-direction: column;
+		gap: 8px;
+		min-width: 0;
+		transition: opacity .15s ease;
+
+		> label,
+		> .wps-ui-taxbar__label {
+			color: var(--wps-ui-ink-2);
+			font: 600 13px/1.3 var(--wps-ui-font);
+		}
+	}
+
+	// Everything after it depends on it, so the switch of the taxonomy is a
+	// box of its own that says what it is set to.
+	.wps-ui-taxbar__field--switch {
+		flex: none;
+	}
+
+	.wps-ui-taxbar__power {
+		display: inline-flex;
+		align-items: center;
+		gap: 12px;
+		box-sizing: border-box;
+		height: var(--wps-ui-control-height);
+		min-width: 150px;
+		padding: 0 16px 0 12px;
+		border: 1px solid var(--wps-ui-cobalt-line);
+		border-radius: var(--wps-ui-radius);
+		background: var(--wps-ui-cobalt-soft);
+		color: var(--wps-ui-cobalt);
+		font: 700 14px/1 var(--wps-ui-font);
+		cursor: pointer;
+		transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+
+		.wps-ui-switch {
+			margin: 0;
+		}
+	}
+
+	.wps-ui-taxbar__power-off {
+		display: none;
+	}
+
+	.is-tax-off .wps-ui-taxbar__power {
+		border-color: var(--wps-ui-control-line);
+		background: var(--wps-ui-surface-2);
+		color: var(--wps-ui-ink-2);
+
+		.wps-ui-taxbar__power-on {
+			display: none;
+		}
+
+		.wps-ui-taxbar__power-off {
+			display: inline;
+		}
+	}
+
+	.wps-ui-taxbar__field--icon {
+		flex-basis: 260px;
+	}
+
+	.wps-ui-taxbar__label-row {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+
+		> label {
+			color: var(--wps-ui-ink-2);
+			font: 600 13px/1.3 var(--wps-ui-font);
+		}
+	}
+
+	// The question mark that shows what archive pages are.
+	.wps-ui-taxbar__explain {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 22px;
+		height: 22px;
+		margin: -3px 0;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: none;
+		color: var(--wps-ui-muted);
+		cursor: pointer;
+		transition: color .15s ease, background-color .15s ease;
+
+		&:hover,
+		&:focus-visible {
+			background: var(--wps-ui-cobalt-soft);
+			color: var(--wps-ui-cobalt);
+		}
+
+		&:focus-visible {
+			box-shadow: var(--wps-ui-focus);
+			outline: 0;
+		}
+	}
+
+	.wps-ui-taxbar__field--archive {
+		flex-basis: 240px;
+	}
+
+	.wps-ui-taxbar__field--save {
+		flex: none;
+
+		.wps-ui-btn {
+			gap: 8px;
+			height: var(--wps-ui-control-height);
+			padding-inline: 18px 22px;
+			font-size: 14px;
+		}
+	}
+
+	.wps-ui-taxbar__archive {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	// A slug reads left to right in every language.
+	.wps-ui-taxbar__slug {
+		position: relative;
+		display: block;
+		flex: 1 1 auto;
+		min-width: 0;
+		direction: ltr;
+		transition: opacity .15s ease;
+
+		.wps-ui-input {
+			padding-inline-start: 24px;
+			font: 500 13.5px/1.4 var(--wps-ui-font-mono);
+		}
+	}
+
+	.wps-ui-taxbar__slug-base {
+		position: absolute;
+		top: 50%;
+		inset-inline-start: 11px;
+		color: var(--wps-ui-muted);
+		font: 500 13px/1 var(--wps-ui-font-mono);
+		transform: translateY( -50% );
+		pointer-events: none;
+	}
+
+	// Off: what it turns off is faded and still saved as it is.
+	.is-tax-off .wps-ui-taxbar__dependent {
+		opacity: .45;
+		pointer-events: none;
+		user-select: none;
+	}
+
+	.is-archive-off .wps-ui-taxbar__slug {
+		opacity: .45;
+		pointer-events: none;
+	}
+
+	.wps-ui-taxbar__state {
+		display: inline-flex;
+		flex: 0 1 auto;
+		min-width: 0;
+		align-items: center;
+		gap: 7px;
+		color: var(--wps-ui-ink-2);
+		font-size: 13px;
+		font-weight: 500;
+
+		&:empty {
+			display: none;
+		}
+
+		&.is-dirty::before {
+			content: '';
+			width: 8px;
+			height: 8px;
+			border-radius: 50%;
+			background: var(--wps-ui-flame);
+		}
+	}
+
+	// ---- A taxonomy of Pro --------------------------------------------------
+	.wps-ui-taxbar__pro {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		padding: 20px;
+
+		> div {
+			flex: 1 1 auto;
+		}
+
+		h2 {
+			margin: 0 0 4px;
+			padding: 0;
+			font: 700 16px/1.3 var(--wps-ui-font-heading);
+		}
+
+		p {
+			margin: 0;
+			color: var(--wps-ui-muted);
+			font-size: 13.5px;
+		}
+
+		.wps-ui-tile {
+			width: 40px;
+			height: 40px;
+			border-radius: 10px;
+			background: var(--wps-ui-pro-bg);
+			color: var(--wps-ui-pro-text);
+		}
+	}
+
+	@media ( max-width: 782px ) {
+		padding-block: 12px 4px;
+		padding-inline: 0 10px;
+
+		.wps-ui-taxbar__picker {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			box-sizing: border-box;
+			width: 100%;
+			height: 46px;
+			margin: 0 0 10px;
+			padding: 0 14px;
+			border: 1px solid var(--wps-ui-line);
+			border-radius: 10px;
+			background: var(--wps-ui-surface);
+			color: var(--wps-ui-ink);
+			font: 600 14.5px/1.2 var(--wps-ui-font);
+			text-align: start;
+			cursor: pointer;
+
+			&:focus-visible {
+				outline: 0;
+				box-shadow: var(--wps-ui-focus);
+			}
+		}
+
+		.wps-ui-taxbar__picker-label {
+			flex: none;
+			color: var(--wps-ui-muted);
+			font-size: 13px;
+			font-weight: 500;
+		}
+
+		.wps-ui-taxbar__picker-name {
+			flex: 1 1 auto;
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		.wps-ui-taxbar__picker .wps-ui-taxbar__chevron {
+			flex: none;
+			color: var(--wps-ui-muted);
+			transition: transform .15s ease;
+		}
+
+		.is-open > .wps-ui-taxbar__picker {
+			border-color: var(--wps-ui-cobalt);
+
+			.wps-ui-taxbar__chevron {
+				color: var(--wps-ui-cobalt);
+				transform: rotate( 180deg );
+			}
+		}
+
+		.wps-ui-taxbar__tabs {
+			position: absolute;
+			top: calc( 100% - 4px );
+			inset-inline: 0;
+			z-index: 1000;
+			display: none;
+			flex-direction: column;
+			flex-wrap: nowrap;
+			gap: 2px;
+			max-height: min( 420px, 60vh );
+			margin: 0;
+			padding: 6px;
+			border: 1px solid var(--wps-ui-line);
+			border-radius: 12px;
+			background: var(--wps-ui-surface);
+			box-shadow: 0 12px 32px rgba( 11, 13, 51, .14 ), 0 2px 6px rgba( 11, 13, 51, .06 );
+			overflow-y: auto;
+		}
+
+		.is-open > .wps-ui-taxbar__tabs {
+			display: flex;
+		}
+
+		.wps-ui-taxbar__tab {
+			justify-content: space-between;
+			flex: none;
+			height: 42px;
+			padding: 0 8px 0 12px;
+			border-color: transparent;
+			border-radius: 8px;
+			background: transparent;
+
+			&:hover {
+				border-color: transparent;
+				background: var(--wps-ui-tint);
+			}
+
+			&.is-off {
+				border-style: solid;
+			}
+
+			&.is-on {
+				border-color: var(--wps-ui-cobalt);
+				background: var(--wps-ui-cobalt);
+			}
+		}
+
+		.wps-ui-taxbar__fact {
+			display: none;
+		}
+
+		.wps-ui-taxbar__pro {
+			flex-wrap: wrap;
+		}
+	}
+
+	// A phone: the bar on two lines (name and Settings on top, what it is set to under them), the
+	// settings one under another.
+	@media ( max-width: 600px ) {
+		.wps-ui-taxbar__bar {
+			flex-wrap: wrap;
+			gap: 6px 12px;
+		}
+
+		.wps-ui-taxbar__name {
+			flex: 1 1 0;
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.wps-ui-taxbar__toggle {
+			order: 2;
+		}
+
+		.wps-ui-taxbar__facts,
+		.wps-ui-taxbar__state {
+			order: 3;
+			flex-basis: 100%;
+			box-sizing: border-box;
+			padding-inline-start: 42px;
+		}
+
+		// Unsaved changes take the line of the facts.
+		.wps-ui-taxbar__bar:has( .wps-ui-taxbar__state:not(:empty) ) .wps-ui-taxbar__facts {
+			display: none;
+		}
+
+		.wps-ui-taxbar__panel {
+			gap: 16px;
+			padding: 16px;
+		}
+
+		.wps-ui-taxbar__field {
+			flex-basis: 100%;
+		}
+
+		.wps-ui-taxbar__power {
+			align-self: flex-start;
+		}
+
+		.wps-ui-taxbar__field--save {
+			flex: 1 1 100%;
+
+			.wps-ui-btn {
+				justify-content: center;
+				width: 100%;
+			}
+		}
+	}
+}

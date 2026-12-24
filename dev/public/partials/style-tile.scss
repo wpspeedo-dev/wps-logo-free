@@ -1,0 +1,542 @@
+// Tile themes: the tile of a logo, its image, name, category and tooltip,
+// with the Tile Style, Logo Color and Tile Hover settings.
+
+.wps-widget--logo {
+
+    .wps-logo--tile {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        min-height: var(--wps-tile-min-h, 0);
+        padding: var(--wps-tile-pad-y) var(--wps-tile-pad-x);
+        border: 0 var(--wps-tile-line-style) var(--wps-tile-line-color);
+        border-radius: var(--wps-tile-br-radius);
+        background: none;
+        color: inherit;
+        text-align: center;
+        transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, background-color .25s ease;
+
+        &:focus-visible {
+            outline: 2px solid var(--wps-accent-color);
+            outline-offset: 2px;
+        }
+    }
+
+    // Logo image: every logo gets the same height, and a very wide one is
+    // held back, so the logos of a row look the same size.
+    .wps-logo--img-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: var(--wps-logo-height);
+        transition: transform .25s ease, filter .3s ease, opacity .3s ease;
+    }
+
+    .wps-logo--img {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: min(var(--wps-logo-fit), var(--wps-logo-max-w, calc(var(--wps-logo-height) * 4.2)));
+        max-height: 100%;
+        object-fit: contain;
+        // Size of this logo (the Size field of a logo): it is drawn larger or smaller in its place,
+        // and never wider than its tile.
+        --wps-logo-fit: calc(100% / max(1, var(--wps-logo-scale, 1)));
+        scale: var(--wps-logo-scale, 1);
+        transform-origin: var(--wps-logo-origin, center);
+    }
+
+    // The image for dark backgrounds shows only in dark mode (Assets::generate_css()).
+    .wps-logo--img-dark {
+        display: none;
+    }
+
+    // A logo without an image: its name.
+    .wps-logo--img-text {
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.25;
+        color: var(--wps-name-color);
+        overflow-wrap: anywhere;
+    }
+
+    .wps-logo--name {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.25;
+        color: var(--wps-name-color);
+        overflow-wrap: anywhere;
+    }
+
+    .wps-logo--cat {
+        margin-top: -6px;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.55;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        color: var(--wps-cat-color);
+    }
+
+    // Logo tile: the one line under the name.
+    &.wps-logo-theme--tile-01 .wps-logo--desc {
+        margin-top: -4px;
+        font-size: 12.5px;
+        font-weight: 400;
+        line-height: 1.4;
+        color: var(--wps-desc-color, var(--wps-cat-color));
+        text-align: center;
+    }
+
+    // Tooltip, above the tile on hover and on keyboard focus.
+    .wps-logo--tooltip {
+        position: absolute;
+        left: 50%;
+        bottom: calc(100% + 9px);
+        z-index: 3;
+        width: max-content;
+        max-width: min(240px, 80vw);
+        padding: 7px 10px;
+        border-radius: 7px;
+        background: var(--wps-tooltip-bg-color);
+        color: var(--wps-tooltip-color);
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1.35;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        // Moved sideways when the logo is near the edge of the screen (modules/tooltip-place.js).
+        margin-left: var(--wps-tip-shift, 0px);
+        transform: translate(-50%, 4px);
+        transition: opacity .18s ease, transform .18s ease, visibility .18s;
+
+        &::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 100%;
+            width: 10px;
+            height: 10px;
+            margin: -5px 0 0 calc(-5px - var(--wps-tip-shift, 0px));
+            background: inherit;
+            transform: rotate(45deg);
+        }
+
+        // Covers the gap between the tile and the tooltip, so the way there keeps it open.
+        &::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 100%;
+            height: 14px;
+        }
+    }
+
+    // The custom fields of the logo under the tooltip text (Pro). It can hold
+    // links: it stays a moment after the pointer leaves, and stays open while
+    // the pointer is on it, so a visitor can reach and click them.
+    .wps-logo--tooltip-rich {
+        max-width: min(280px, 86vw);
+        padding: 9px 12px;
+        text-align: left;
+        transition: opacity .18s ease .35s, transform .18s ease .35s, visibility 0s linear .53s;
+
+        a {
+            color: inherit;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+    }
+
+    .wps-widget--item:hover > .wps-logo--tooltip-rich,
+    .wps-widget--item:focus-within > .wps-logo--tooltip-rich,
+    .wps-widget--item.is-tip-open > .wps-logo--tooltip-rich {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translate(-50%, 0);
+        transition-delay: 0s;
+    }
+
+    .wps-logo--tooltip-text,
+    .wps-logo--tooltip-fields,
+    .wps-logo--tooltip-field {
+        display: block;
+    }
+
+    .wps-logo--tooltip-desc {
+        display: block;
+        margin-top: 4px;
+        max-width: 260px;
+        font-weight: 400;
+        white-space: normal;
+        opacity: .85;
+    }
+
+    .wps-logo--tooltip-fields {
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+        font-weight: 400;
+    }
+
+    .wps-logo--tooltip-field + .wps-logo--tooltip-field {
+        margin-top: 2px;
+    }
+
+    .wps-logo--tooltip-label {
+        opacity: .7;
+
+        &::after {
+            content: ":";
+        }
+    }
+
+    .wps-logo--tile:hover .wps-logo--tooltip,
+    .wps-logo--tile:focus-visible .wps-logo--tooltip {
+        opacity: 1;
+        visibility: visible;
+        // The pointer can go onto the text, for a visitor who has enlarged the screen.
+        pointer-events: auto;
+        transform: translate(-50%, 0);
+    }
+
+}
+
+// A tile with a tooltip sits above its neighbours while it is open.
+.wps-logo--has-tooltip .wps-widget--item:hover,
+.wps-logo--has-tooltip .wps-widget--item:focus-within {
+    z-index: 4;
+}
+
+.wps-logo--has-tooltip .wps-widget--item {
+    position: relative;
+}
+
+/* Logo Sizing */
+
+// Fixed box: every logo fits into Logo Size (height) by Largest Width.
+.wps-logo-size--box .wps-logo--img {
+    width: auto;
+    max-width: min(var(--wps-logo-fit), var(--wps-logo-max-w, calc(var(--wps-logo-height) * 3)));
+    max-height: 100%;
+}
+
+// Natural: the image at its own size.
+.wps-logo-size--natural {
+
+    .wps-logo--img-wrap {
+        height: auto;
+        min-height: 0;
+    }
+
+    .wps-logo--img {
+        width: auto;
+        max-width: min(var(--wps-logo-fit), var(--wps-logo-max-w, 100%));
+        max-height: none;
+    }
+}
+
+// Balanced: every logo fills about the same area, whatever its shape. The
+// width comes from the shape of the image (--wps-logo-w, Utils::get_the_logo()).
+.wps-logo-size--smart {
+
+    .wps-logo--img-wrap {
+        height: auto;
+        min-height: calc(var(--wps-logo-size) * 1.5);
+    }
+
+    .wps-logo--img {
+        width: calc(var(--wps-logo-size) * var(--wps-logo-w, 4.2));
+        max-width: min(var(--wps-logo-fit), var(--wps-logo-max-w, 100%));
+        max-height: none;
+        flex: none;
+    }
+}
+
+/* Tile Style */
+
+// Plain has no box, so it has corners only when a Tile Hover draws one.
+.wps-logo-tile--plain:where(:not(.wps-logo-hover--lift, .wps-logo-hover--border, .wps-logo-hover--grow, .wps-logo-hover--glow, .wps-logo-hover--fill, .wps-logo-hover--brand)) .wps-logo--tile {
+    border-radius: 0;
+}
+
+.wps-logo-tile--outline .wps-logo--tile {
+    border-width: var(--wps-tile-line-width);
+    background-color: var(--wps-tile-bg-color, #fff);
+}
+
+// The grey of small words is a little darker on a soft ground.
+.wps-widget--logo:where(.wps-logo-tile--soft, .wps-logo--brand-tint) {
+    --wps-cat-color: #565b74;
+    --wps-desc-color: #565b74;
+}
+
+.wps-logo-tile--soft .wps-logo--tile {
+    background-color: var(--wps-tile-bg-color, #eceef6);
+}
+
+.wps-logo-tile--raised .wps-logo--tile {
+    --wps-tile-shadow-base: 0 1px 2px rgba(10, 12, 40, 0.07), 0 14px 28px -18px rgba(10, 12, 40, 0.32);
+    background-color: var(--wps-tile-bg-color, #fff);
+    box-shadow: var(--wps-tile-shadow, var(--wps-tile-shadow-base));
+}
+
+// Tile Shadow (Pro) on the other boxes.
+.wps-logo-tile--outline .wps-logo--tile,
+.wps-logo-tile--soft .wps-logo--tile {
+    box-shadow: var(--wps-tile-shadow, none);
+}
+
+// Tile Shadow on Hover (Pro), with any Tile Hover but the ones that draw a
+// shadow of their own.
+.wps-widget--logo:not(.wps-logo-tile--plain):not(.wps-logo-tile--hairline):not(.wps-logo-hover--lift):not(.wps-logo-hover--border):not(.wps-logo-hover--glow) .wps-logo--tile:hover {
+    box-shadow: var(--wps-tile-shadow-hover, var(--wps-tile-shadow, var(--wps-tile-shadow-base, none)));
+}
+
+// Hairline: thin lines between the logos. The tiles share their lines, so
+// the row has no gap and every tile covers the line of the one before.
+.wps-logo-tile--hairline {
+
+    .wps-logo--tile {
+        border-width: var(--wps-tile-line-width);
+        border-radius: 0;
+        background-color: var(--wps-tile-bg-color, transparent);
+    }
+
+    &.wps-logo--type-grid,
+    &.wps-logo--type-filter {
+
+        .wps-row {
+            gap: 0;
+            padding: var(--wps-tile-line-width) 0 0 var(--wps-tile-line-width);
+        }
+
+        .wps-logo--tile {
+            width: calc(100% + var(--wps-tile-line-width));
+            margin: calc(var(--wps-tile-line-width) * -1) 0 0 calc(var(--wps-tile-line-width) * -1);
+        }
+    }
+
+    // Corner Radius of the Frame: the frame is a round line of its own and
+    // the tiles draw only the lines between them.
+    &.wps-logo--hairline-framed.wps-logo--type-grid,
+    &.wps-logo--hairline-framed.wps-logo--type-filter {
+
+        .wps-row {
+            padding: 0;
+            border: var(--wps-tile-line-width) var(--wps-tile-line-style) var(--wps-tile-line-color);
+            border-radius: var(--wps-hairline-radius);
+            background-color: var(--wps-tile-bg-color, transparent);
+            overflow: hidden;
+        }
+
+        .wps-logo--tile {
+            margin: 0 calc(var(--wps-tile-line-width) * -1) calc(var(--wps-tile-line-width) * -1) 0;
+            border-width: 0 var(--wps-tile-line-width) var(--wps-tile-line-width) 0;
+        }
+    }
+}
+
+/* Tile Shape */
+
+// Every shape is a border radius, so the line, the shadow and the hover of
+// the tile follow it.
+.wps-widget--logo:not(.wps-logo-shape--auto) .wps-logo--tile {
+    aspect-ratio: 1;
+}
+
+.wps-widget--logo:not(.wps-logo-shape--auto):not(.wps-logo-shape--square) .wps-logo--tile {
+    padding: 14%;
+}
+
+// A shaped tile of a grid does not grow past 240px; it stays in the middle of its place.
+.wps-widget--logo.wps-logo-family--tile:not(.wps-logo-shape--auto):not(.wps-logo-shape--square):is(.wps-logo--type-grid, .wps-logo--type-filter) .wps-logo--tile {
+    max-width: 240px;
+    margin-inline: auto;
+}
+
+.wps-logo-shape--circle .wps-logo--tile {
+    border-radius: 50%;
+}
+
+
+
+/* Logo Color */
+
+.wps-logo-color--gray,
+.wps-logo-color--gray-color {
+    .wps-logo--img-wrap {
+        filter: grayscale(1);
+        opacity: .62;
+    }
+}
+
+.wps-logo-color--faded .wps-logo--img-wrap {
+    opacity: .45;
+}
+
+.wps-logo-color--white .wps-logo--img-wrap {
+    @include logo-box-one-color;
+    opacity: .94;
+}
+
+.wps-logo-color--gray-color,
+.wps-logo-color--faded {
+    .wps-logo--tile:hover .wps-logo--img-wrap,
+    .wps-logo--tile:focus-visible .wps-logo--img-wrap,
+    // In a table the whole row wakes its logo.
+    tr.wps-widget--item:hover .wps-logo--img-wrap {
+        filter: none;
+        opacity: 1;
+    }
+}
+
+
+/* Tile Hover */
+
+.wps-logo-hover--lift .wps-logo--tile:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--wps-tile-shadow-hover, 0 2px 4px rgba(10, 12, 40, 0.06), 0 22px 34px -18px rgba(10, 12, 40, 0.4));
+}
+
+.wps-logo-hover--border .wps-logo--tile:hover {
+    border-color: var(--wps-accent-text, var(--wps-accent-color));
+    box-shadow: inset 0 0 0 1.5px var(--wps-accent-color);
+}
+
+/* Logo Hover Effect */
+
+.wps-logo-effect--zoom .wps-logo--tile:hover .wps-logo--img-wrap {
+    transform: scale(1.12);
+}
+
+// In a Hairline grid a lifted or outlined tile has to cover its neighbours' lines.
+// The badges of a hub keep their own place.
+.wps-logo-tile--hairline:not(.wps-logo-family--hub) .wps-widget--item:hover {
+    position: relative;
+    z-index: 2;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+    .wps-widget--logo .wps-logo--tile,
+    .wps-widget--logo .wps-logo--img-wrap,
+    .wps-widget--logo .wps-logo--tooltip {
+        transition: none;
+    }
+
+    .wps-logo-hover--lift .wps-logo--tile:hover,
+    .wps-widget--logo .wps-logo--tile:hover .wps-logo--img-wrap {
+        transform: none;
+        animation: none;
+    }
+}
+
+
+/* Accessibility (dev/public/modules/a11y.js, Utils::new_tab_note()) */
+
+// Words for screen readers only. Also in the popup, which stands outside the widget.
+.wps-logo--sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+// A tooltip closed with Escape (modules/tooltip-place.js).
+.wps-logo--has-tooltip .wps-widget--item.is-tip-off .wps-logo--tooltip {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    transition: none;
+}
+
+// The words in place of a missing image are text: they are not faded like an image.
+.wps-widget--logo .wps-logo--tile .wps-logo--img-missing { opacity: 1; }
+
+// Stops logos that move by themselves: out of sight until the keyboard reaches it.
+.wps-widget--logo .wps-logo--motion-toggle {
+    position: absolute;
+    z-index: 6;
+    margin: 0;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: #0b0d33;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 2px solid #fff;
+        box-shadow: 0 0 0 4px #0b0d33;
+    }
+
+    &:not(:focus-visible) {
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
+
+.wps-logo-blob-motion--always.is-still .wps-logo--tile { animation-play-state: paused; }
+
+// High contrast colours of the system (Windows): the browser takes every background
+// away, so what is drawn with one gets a colour of the system here.
+@media (forced-colors: active) {
+
+    .wps-widget--logo,
+    .wps-logo--detail-host {
+
+        .wps-logo--filter-tab[aria-pressed="true"],
+        .wps-logo--filter-letter[aria-pressed="true"],
+        .wps-logo--group-tab[aria-selected="true"],
+        .wps-logo--detail-tab[aria-selected="true"] {
+            forced-color-adjust: none;
+            border-color: Highlight !important;
+            background: Highlight !important;
+            color: HighlightText !important;
+        }
+
+        .wps-logo--story-tab {
+            border-bottom-color: Canvas;
+            &[aria-selected="true"] { border-bottom-color: Highlight; }
+        }
+
+        .swiper-button-prev::after,
+        .swiper-button-next::after,
+        .wps-logo--carousel-toggle::before,
+        .swiper-pagination-bullet {
+            forced-color-adjust: none;
+            background: ButtonText;
+        }
+
+        .swiper-pagination .swiper-pagination-bullet.swiper-pagination-bullet-active { background: Highlight; }
+
+        // One colour, and white logos on a ground that is gone.
+        .wps-logo--img-wrap::after {
+            forced-color-adjust: none;
+            background-color: CanvasText;
+        }
+
+        .wps-logo--img-wrap,
+        .wps-logo--img,
+        .wps-logo--img-text { filter: none !important; }
+    }
+}

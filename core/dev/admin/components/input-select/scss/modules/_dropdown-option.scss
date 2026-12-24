@@ -1,0 +1,42 @@
+@use "sass:color";
+/* List Items */
+.vs__dropdown-option {
+
+  line-height: 1.6;
+  margin: 0px !important;
+
+
+  display: block;
+  padding: 6px 10px;
+  clear: both;
+  color: $text_color;
+  transition: all .15s ease;
+  text-decoration: none !important;
+  outline: none !important;
+  border: none !important;
+
+  display: block;
+
+  &:hover {
+    cursor: pointer;
+  }
+
+}
+
+.vs__dropdown-option--highlight {
+  background: rgba( color.adjust($brand_color, $lightness: 32%), 0.4 );
+}
+
+.vs__dropdown-option--selected {
+  color: #fff;
+  background: color.adjust($secondary_color, $lightness: 13%) !important;
+}
+
+.vs__dropdown-option--disabled {
+  background: #cdccd2;
+  color: #8c8b92;
+
+  &:hover {
+    cursor: inherit;
+  }
+}

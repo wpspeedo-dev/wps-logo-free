@@ -1,0 +1,16 @@
+// Front end of WPS Logo. One file for every display type; the settings of a
+// shortcode arrive as CSS variables (partials/variables.scss).
+
+// Icon styles of the shared core (Core\Icons), the same in every plugin.
+@import '../../core/dev/public/scss/icons';
+
+@import './partials/variables.scss';
+@import './partials/style-common.scss';
+@import './partials/style-tile.scss';
+@import './partials/style-themes.scss';
+@import './partials/style-carousel.scss';
+@import './partials/style-marquee.scss';
+@import './partials/style-layouts.scss';
+@import './partials/style-filter.scss';
+@import './partials/style-animations.scss';
+@import './partials/style-details.scss';

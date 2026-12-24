@@ -1,0 +1,167 @@
+// Carousel display type (Swiper): the slides, and the arrows and dots under them.
+
+.wps-widget--logo .swiper {
+
+    user-select: none;
+    // Room for the lift and the shadow of a hovered tile, which the slider would cut off.
+    padding: 14px 2px 22px;
+    margin: -14px -2px -22px;
+
+    .wps-row.swiper-wrapper {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 0;
+    }
+
+    .swiper-slide {
+        height: auto;
+    }
+
+    // Before Swiper starts (script still loading, or the carousel is in a closed
+    // tab) the slides already have the size they will have when it runs.
+    &:not(.swiper-initialized) {
+
+        overflow: hidden;
+
+        .wps-row.swiper-wrapper {
+            gap: var(--wps-item-col-gap);
+        }
+
+        .swiper-slide {
+            flex: 0 0 calc((100% - (var(--wps-item-cols) - 1) * var(--wps-item-col-gap)) / var(--wps-item-cols));
+        }
+    }
+
+}
+
+.wps-logo--has-tooltip .swiper {
+    // The tooltip opens above the tile.
+    padding-top: 48px;
+    margin-top: -48px;
+}
+
+.wps-carousel--inner {
+    position: relative;
+    width: 100%;
+}
+
+.wps-widget--logo .wps-logo--carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 20px;
+
+    .swiper-button-prev,
+    .swiper-button-next {
+        position: static;
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: var(--wps-carousel-nav-size);
+        height: var(--wps-carousel-nav-size);
+        margin: 0;
+        padding: 0;
+        border: 1px solid var(--wps-carousel-nav-line-color, var(--wps-tile-line-color));
+        border-radius: var(--wps-carousel-nav-radius, 50%);
+        background: var(--wps-carousel-nav-bg-color);
+        color: var(--wps-carousel-nav-color);
+        cursor: pointer;
+        transition: border-color .2s ease, color .2s ease, background-color .2s ease, opacity .2s ease;
+
+        // Swiper draws its own arrow with a font; ours is a mask.
+        &::after {
+            content: "";
+            width: 16px;
+            height: 16px;
+            background: currentColor;
+            font-size: 0;
+            -webkit-mask: var(--wps-logo-caret-icon) center / contain no-repeat;
+            mask: var(--wps-logo-caret-icon) center / contain no-repeat;
+        }
+
+        &:hover {
+            border-color: var(--wps-carousel-nav-hover-bg-color, var(--wps-carousel-nav-hover-color, var(--wps-accent-text, var(--wps-accent-color))));
+            background: var(--wps-carousel-nav-hover-bg-color, var(--wps-carousel-nav-bg-color));
+            color: var(--wps-carousel-nav-hover-color, var(--wps-accent-text, var(--wps-accent-color)));
+        }
+
+        // Every logo is in view: there is nowhere to go.
+        &.swiper-button-lock { display: none; }
+
+        &:focus-visible {
+            outline: 2px solid var(--wps-accent-color);
+            outline-offset: 2px;
+        }
+
+        &.swiper-button-disabled {
+            opacity: .35;
+            cursor: default;
+        }
+    }
+
+    .swiper-button-prev {
+        --wps-logo-caret-icon: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M168.49,199.51a12,12,0,0,1-17,17l-80-80a12,12,0,0,1,0-17l80-80a12,12,0,0,1,17,17L97,128Z'/%3E%3C/svg%3E");
+    }
+
+    .swiper-button-next {
+        --wps-logo-caret-icon: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M184.49,136.49l-80,80a12,12,0,0,1-17-17L159,128,87.51,56.49a12,12,0,1,1,17-17l80,80A12,12,0,0,1,184.49,136.49Z'/%3E%3C/svg%3E");
+    }
+
+    .swiper-pagination {
+        position: static;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        width: auto;
+        line-height: 0;
+        transform: none;
+
+        .swiper-pagination-bullet {
+            width: var(--wps-carousel-dot-size, 8px);
+            height: var(--wps-carousel-dot-size, 8px);
+            margin: 0;
+            padding: 0;
+            border: 0;
+            border-radius: var(--wps-carousel-dot-size, 8px);
+            background: var(--wps-carousel-dot-color);
+            opacity: 1;
+            cursor: pointer;
+            transition: width .2s ease, background-color .2s ease;
+            position: relative;
+
+            // Drawn small, clicked on 24px.
+            &::after {
+                content: "";
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: max(100%, 24px);
+                height: max(100%, 24px);
+                transform: translate(-50%, -50%);
+            }
+
+            &:focus-visible {
+                outline: 2px solid var(--wps-accent-color);
+                outline-offset: 3px;
+            }
+
+            &.swiper-pagination-bullet-active {
+                width: calc(var(--wps-carousel-dot-size, 8px) * 3);
+                background: var(--wps-carousel-dot-color-active);
+            }
+        }
+    }
+
+}
+
+
+[dir="rtl"] .wps-widget--logo .wps-logo--carousel-controls {
+    .swiper-button-prev::after,
+    .swiper-button-next::after {
+        transform: scaleX(-1);
+    }
+}
+

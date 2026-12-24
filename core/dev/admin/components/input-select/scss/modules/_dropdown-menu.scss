@@ -1,0 +1,58 @@
+/* Dropdown Menu */
+
+$border-width: $vs-border-width;
+$border-style: solid;
+$border-color: $vs-border-color;
+$border-radius: $vs-border-radius;
+$box-shadow: $vs-dropdown-box-shadow;
+
+$bg-color: $vs-dropdown-bg;
+$z-index: $vs-dropdown-z-index;
+$min-width: $vs-dropdown-min-width;
+$max-height: $vs-dropdown-max-height;
+
+.vs__dropdown-menu {
+  display: block;
+  box-sizing: border-box;
+  position: absolute;
+  
+  top: calc(100% - #{$border-width}); // -{#$border-width} here ensures the left and right borders of the dropdown appear flush with the toggle.
+  top: 100%;
+
+  right: 0;
+
+  z-index: $z-index;
+  z-index: 1000;
+
+  padding: 0 !important;
+  margin: 0 !important;
+
+  width: 100%;
+  max-height: $max-height;
+  
+  // min-width: $min-width;
+  // min-width: 160px;
+
+  overflow-y: auto;
+  
+  box-shadow: $box-shadow;
+  box-shadow: 0px 8px 24px rgba(79, 80, 105, .32);
+
+  border: $border-width $border-style $border-color;
+  border-top-style: none;
+  border: none;
+  
+  border-radius: 0 0 $border-radius $border-radius;
+  border-radius: 0 0 2px 2px;
+
+  text-align: left;
+  list-style: none;
+  background: $bg-color;
+  background: #ffffff;
+  
+}
+
+.vs__no-options {
+  text-align: center;
+  line-height: 2.5;
+}

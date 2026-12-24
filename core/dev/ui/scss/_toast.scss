@@ -1,0 +1,124 @@
+// The short message after an action (core/dev/ui/toast.js). The stack sits on
+// <body>, so it carries the class wps-ui itself. Newest at the bottom.
+.wps-ui.wps-ui-toasts {
+	position: fixed;
+	inset-block-end: var(--wps-ui-toasts-bottom, 24px);
+	inset-inline-end: 24px;
+	z-index: var(--wps-ui-z-toast);
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	width: 360px;
+	max-width: calc( 100vw - 32px );
+	pointer-events: none;
+
+	@media ( max-width: 600px ) {
+		inset-inline: 16px;
+		width: auto;
+	}
+}
+
+.wps-ui {
+	.wps-ui-toast {
+		--wps-ui-toast-color: var(--wps-ui-cobalt);
+		--wps-ui-toast-bg: var(--wps-ui-cobalt-soft);
+
+		display: flex;
+		align-items: flex-start;
+		gap: 12px;
+		padding: 12px;
+		border: 1px solid var(--wps-ui-line);
+		border-radius: var(--wps-ui-radius-box);
+		background: var(--wps-ui-surface);
+		box-shadow: var(--wps-ui-shadow-3);
+		pointer-events: auto;
+		animation: wps-ui-toast-in .22s cubic-bezier( .2, .8, .3, 1 ) backwards;
+
+		&.is-leaving {
+			pointer-events: none;
+			animation: wps-ui-toast-out .16s ease forwards;
+		}
+
+		@media ( prefers-reduced-motion: reduce ) {
+			&,
+			&.is-leaving {
+				animation: none;
+			}
+
+			&.is-leaving {
+				opacity: 0;
+			}
+		}
+	}
+
+	.wps-ui-toast--success {
+		--wps-ui-toast-color: var(--wps-ui-success);
+		--wps-ui-toast-bg: var(--wps-ui-success-bg);
+	}
+
+	.wps-ui-toast--warning {
+		--wps-ui-toast-color: var(--wps-ui-warn);
+		--wps-ui-toast-bg: var(--wps-ui-warn-bg);
+	}
+
+	.wps-ui-toast--error {
+		--wps-ui-toast-color: var(--wps-ui-danger);
+		--wps-ui-toast-bg: var(--wps-ui-danger-bg);
+
+		border-color: var(--wps-ui-danger-line);
+	}
+
+	.wps-ui-toast__mark {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 32px;
+		height: 32px;
+		border-radius: var(--wps-ui-radius);
+		background: var(--wps-ui-toast-bg);
+		color: var(--wps-ui-toast-color);
+	}
+
+	// One line sits in the middle of the mark, more lines grow down.
+	.wps-ui-toast__body {
+		flex: 1;
+		min-width: 0;
+		padding: 6px 0;
+	}
+
+	.wps-ui-toast__text {
+		color: var(--wps-ui-ink);
+		font-size: var(--wps-ui-text);
+		font-weight: 500;
+		line-height: 20px;
+		overflow-wrap: anywhere;
+	}
+
+	.wps-ui-toast__action {
+		display: inline-block;
+		margin-top: 4px;
+		font-size: var(--wps-ui-label);
+		font-weight: 600;
+		line-height: 20px;
+	}
+
+	.wps-ui-toast__close {
+		flex: none;
+		margin: 3px 0;
+	}
+}
+
+@keyframes wps-ui-toast-in {
+	from {
+		opacity: 0;
+		transform: translateY( 12px ) scale( .98 );
+	}
+}
+
+@keyframes wps-ui-toast-out {
+	to {
+		opacity: 0;
+		transform: translateY( 6px ) scale( .98 );
+	}
+}

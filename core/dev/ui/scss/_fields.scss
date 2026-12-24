@@ -1,0 +1,1459 @@
+// Controls: the frame (label, devices, unit, help) and every control type.
+
+.wps-ui {
+
+	// ---- Frame ------------------------------------------------------------
+	.wps-ui-fields {
+		min-width: 0;
+	}
+
+	.wps-ui-field {
+		position: relative;
+		padding: 7px 0;
+		min-width: 0;
+	}
+
+	.wps-ui-field__main {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		min-width: 0;
+	}
+
+	.wps-ui-field--inline > .wps-ui-field__main {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		min-height: 30px;
+
+		> .wps-ui-field__head {
+			flex: 1 1 auto;
+		}
+
+		> .wps-ui-field__control {
+			flex: 0 0 auto;
+			display: flex;
+			justify-content: flex-end;
+		}
+	}
+
+	.wps-ui-field__head {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 4px 7px;
+		min-width: 0;
+		min-height: 20px;
+	}
+
+	.wps-ui-field__label {
+		font-size: var(--wps-ui-label);
+		font-weight: 500;
+		line-height: 1.35;
+		color: var(--wps-ui-ink);
+		cursor: default;
+	}
+
+	// The question mark next to a label: the page explains the control (host.js, explain).
+	.wps-ui-field__explain {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 22px;
+		height: 22px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: none;
+		color: var(--wps-ui-faint);
+		cursor: pointer;
+
+		&:hover {
+			background: var(--wps-ui-cobalt-soft);
+			color: var(--wps-ui-cobalt);
+		}
+
+		&:focus-visible {
+			outline: 0;
+			box-shadow: var(--wps-ui-focus);
+			color: var(--wps-ui-cobalt);
+		}
+	}
+
+	.wps-ui-field__unit {
+		margin-inline-start: auto;
+	}
+
+	.wps-ui-field__control {
+		min-width: 0;
+	}
+
+	.wps-ui-field__help {
+		margin-top: 6px;
+		font-size: 12px;
+		line-height: 1.45;
+		color: var(--wps-ui-muted);
+		overflow-wrap: anywhere;
+
+		a {
+			text-decoration: underline;
+		}
+	}
+
+	.wps-ui-field--no-label.wps-ui-field--inline > .wps-ui-field__main {
+		justify-content: flex-start;
+	}
+
+	// A control that starts a new group ("separator: before") gets a thin
+	// line. The old line after every control is gone.
+	.wps-ui-fields + .wps-ui-fields > .wps-ui-field--sep-before {
+		margin-top: 8px;
+		padding-top: 14px;
+		border-top: 1px solid var(--wps-ui-line-soft);
+	}
+
+	// Two controls side by side.
+	.wps-ui-fields--half {
+		flex: 1 1 calc( 50% - 6px ) !important;
+		max-width: calc( 50% - 6px );
+	}
+
+	// Or: the first takes the room that is left, the second is as wide as
+	// what it holds (a dropdown and the two buttons that belong to it).
+	.wps-ui-fields--grow {
+		flex: 1 1 0 !important;
+	}
+
+	.wps-ui-fields--fit {
+		flex: 0 0 auto !important;
+		max-width: 70%;
+	}
+
+	// The line above the first one runs on above the second.
+	.wps-ui-fields--grow:has( > .wps-ui-field--sep-before ) + .wps-ui-fields--fit {
+		margin-top: 8px;
+		margin-inline-start: -12px;
+		padding-top: 7px;
+		padding-inline-start: 12px;
+		border-top: 1px solid var(--wps-ui-line-soft);
+	}
+
+	// ---- Device buttons ---------------------------------------------------
+	.wps-ui-devices {
+		display: inline-flex;
+		align-items: center;
+		gap: 1px;
+		padding: 2px;
+		border-radius: 6px;
+		background: var(--wps-ui-tint);
+
+		button {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 18px;
+			height: 16px;
+			padding: 0;
+			border: 0;
+			border-radius: 4px;
+			background: none;
+			color: var(--wps-ui-muted);
+			cursor: pointer;
+			outline: 0;
+
+			&:hover {
+				color: var(--wps-ui-ink);
+			}
+
+			&:focus-visible {
+				box-shadow: var(--wps-ui-focus);
+			}
+
+			&.is-on {
+				background: var(--wps-ui-surface);
+				color: var(--wps-ui-cobalt);
+				box-shadow: var(--wps-ui-shadow-1);
+			}
+		}
+	}
+
+	// ---- Unit -------------------------------------------------------------
+	.wps-ui-unit {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		font-size: 12px;
+		color: var(--wps-ui-muted);
+
+		&.wps-ui-unit--fixed {
+			padding: 0 8px;
+		}
+	}
+
+	.wps-ui-unit__toggle {
+		display: inline-flex;
+		align-items: center;
+		gap: 3px;
+		height: 22px;
+		padding: 0 6px;
+		border: 0;
+		border-radius: 5px;
+		background: var(--wps-ui-tint);
+		color: var(--wps-ui-muted);
+		font: 500 12px/1 var(--wps-ui-font);
+		cursor: pointer;
+		outline: 0;
+
+		&:hover,
+		&[aria-expanded="true"] {
+			color: var(--wps-ui-cobalt);
+		}
+
+		&:focus-visible {
+			box-shadow: var(--wps-ui-focus);
+		}
+	}
+
+	.wps-ui-unit__list {
+		position: absolute;
+		top: calc( 100% + 4px );
+		inset-inline-end: 0;
+		z-index: 30;
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+		min-width: 46px;
+		padding: 4px;
+		border: 1px solid var(--wps-ui-line);
+		border-radius: 8px;
+		background: var(--wps-ui-surface);
+		box-shadow: var(--wps-ui-shadow-2);
+
+		button {
+			padding: 4px 8px;
+			border: 0;
+			border-radius: 5px;
+			background: none;
+			color: var(--wps-ui-ink);
+			font: 500 12px/1.3 var(--wps-ui-font);
+			text-align: start;
+			cursor: pointer;
+
+			&:hover {
+				background: var(--wps-ui-tint);
+			}
+
+			&.is-on {
+				background: var(--wps-ui-cobalt-soft);
+				color: var(--wps-ui-cobalt);
+				font-weight: 600;
+			}
+		}
+	}
+
+	// ---- Number -----------------------------------------------------------
+	.wps-ui-number {
+		position: relative;
+		width: 72px;
+
+		.wps-ui-input {
+			height: 30px;
+			padding: 0 9px;
+			font-size: 13px;
+			border-radius: 8px;
+		}
+
+		&.wps-ui-number--steps .wps-ui-input {
+			padding-inline-end: 22px;
+		}
+	}
+
+	.wps-ui-number__steps {
+		position: absolute;
+		top: 1px;
+		bottom: 1px;
+		inset-inline-end: 1px;
+		display: flex;
+		flex-direction: column;
+		width: 20px;
+		border-inline-start: 1px solid var(--wps-ui-line);
+		border-start-end-radius: 7px;
+		border-end-end-radius: 7px;
+		overflow: hidden;
+		opacity: 0;
+		transition: opacity .12s ease;
+
+		button {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			flex: 1 1 50%;
+			padding: 0;
+			border: 0;
+			background: var(--wps-ui-surface);
+			color: var(--wps-ui-muted);
+			cursor: pointer;
+
+			&:hover {
+				background: var(--wps-ui-tint);
+				color: var(--wps-ui-cobalt);
+			}
+		}
+	}
+
+	.wps-ui-number:hover .wps-ui-number__steps,
+	.wps-ui-number:focus-within .wps-ui-number__steps {
+		opacity: 1;
+	}
+
+	// ---- Slider -----------------------------------------------------------
+	.wps-ui-slider {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		width: 100%;
+	}
+
+	.wps-ui-slider__wrap {
+		position: relative;
+		flex: 1 1 auto;
+		min-width: 0;
+		width: auto !important;
+		padding-inline: 8px !important;
+		cursor: pointer;
+
+		&.wps-slider--disabled {
+			opacity: .5;
+			cursor: not-allowed;
+		}
+	}
+
+	.wps-ui-slider__rail {
+		position: relative;
+		display: block;
+		border-radius: 999px;
+		background: var(--wps-ui-track);
+
+		// The rail runs under the two halves of the handle at its ends.
+		&::before {
+			content: "";
+			position: absolute;
+			top: 0;
+			bottom: 0;
+			left: -8px;
+			right: -8px;
+			border-radius: inherit;
+			background: inherit;
+		}
+	}
+
+	.wps-ui-slider__process {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 0;
+		height: 100%;
+		border-radius: 999px;
+		background: var(--wps-ui-cobalt);
+		z-index: 1;
+		transition: all 0s;
+		will-change: width;
+
+		&::before {
+			content: "";
+			position: absolute;
+			top: 0;
+			bottom: 0;
+			left: -8px;
+			width: 10px;
+			border-radius: 999px 0 0 999px;
+			background: inherit;
+		}
+	}
+
+	.wps-slider--horizontal-reverse .wps-ui-slider__process {
+		left: auto;
+		right: 0;
+	}
+
+	.wps-ui-slider__dot {
+		position: absolute;
+		left: 0;
+		z-index: 2;
+		border: 2px solid var(--wps-ui-cobalt);
+		border-radius: 50%;
+		background: var(--wps-ui-surface);
+		box-shadow: var(--wps-ui-shadow-knob);
+		cursor: grab;
+		transition: all 0s;
+		will-change: transform;
+
+		&:active {
+			cursor: grabbing;
+			box-shadow: var(--wps-ui-focus);
+		}
+	}
+
+	.wps-slider--horizontal-reverse .wps-ui-slider__dot {
+		left: auto;
+		right: 0;
+	}
+
+	.wps-ui-slider__box {
+		display: inline-flex;
+		align-items: center;
+		flex: none;
+		width: 58px;
+		height: 30px;
+		border: 1px solid var(--wps-ui-control-line);
+		border-radius: 8px;
+		background: var(--wps-ui-surface);
+		transition: border-color .12s ease, box-shadow .12s ease;
+
+		&.wps-ui-slider__box--unit {
+			width: 96px;
+		}
+
+		&:hover {
+			border-color: var(--wps-ui-ink-2);
+		}
+
+		&:focus-within {
+			border-color: var(--wps-ui-cobalt);
+			box-shadow: var(--wps-ui-focus);
+		}
+
+		.wps-ui-unit {
+			align-self: stretch;
+			border-inline-start: 1px solid var(--wps-ui-line);
+
+			&.wps-ui-unit--fixed {
+				padding: 0 7px;
+			}
+		}
+
+		.wps-ui-unit__toggle {
+			height: 100%;
+			padding: 0 6px;
+			padding-inline-start: 7px;
+			border-radius: 0;
+			border-start-end-radius: 7px;
+			border-end-end-radius: 7px;
+			background: none;
+		}
+	}
+
+	.wps-ui-slider__value {
+		flex: 1 1 auto;
+		width: 100%;
+		min-width: 0;
+		height: 28px;
+		min-height: 0;
+		padding: 0 8px;
+		border: 0;
+		border-radius: 7px;
+		background: none;
+		color: var(--wps-ui-ink);
+		font: 400 13px/1 var(--wps-ui-font);
+		box-shadow: none;
+		outline: 0;
+
+		&:focus {
+			border: 0;
+			box-shadow: none;
+			outline: 0;
+		}
+	}
+
+	// ---- Dimensions -------------------------------------------------------
+	.wps-ui-dimensions {
+		display: grid;
+		grid-template-columns: repeat( 4, minmax( 0, 1fr ) ) 30px;
+		gap: 5px;
+		align-items: start;
+	}
+
+	.wps-ui-dimensions__one {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+		min-width: 0;
+
+		.wps-ui-input {
+			height: 30px;
+			padding: 0 4px;
+			font-size: 13px;
+			text-align: center;
+			border-radius: 8px;
+		}
+
+		span {
+			font-size: 10.5px;
+			line-height: 1.2;
+			color: var(--wps-ui-muted);
+			text-align: center;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+	}
+
+	.wps-ui-dimensions__link {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 30px;
+		height: 30px;
+		padding: 0;
+		border: 1px solid var(--wps-ui-control-line);
+		border-radius: 8px;
+		background: var(--wps-ui-surface);
+		color: var(--wps-ui-muted);
+		cursor: pointer;
+		outline: 0;
+
+		&:hover {
+			color: var(--wps-ui-ink);
+		}
+
+		&:focus-visible {
+			box-shadow: var(--wps-ui-focus);
+		}
+
+		&.is-on {
+			border-color: var(--wps-ui-cobalt);
+			background: var(--wps-ui-cobalt-soft);
+			color: var(--wps-ui-cobalt);
+		}
+	}
+
+	// ---- Custom image size ------------------------------------------------
+	.wps-ui-imgsize {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.wps-ui-imgsize__one {
+		position: relative;
+		display: flex;
+		align-items: center;
+		flex: 1 1 70px;
+		min-width: 64px;
+
+		> span {
+			position: absolute;
+			inset-inline-start: 9px;
+			font-size: 11px;
+			font-weight: 600;
+			color: var(--wps-ui-muted);
+			pointer-events: none;
+		}
+
+		.wps-ui-input {
+			height: 30px;
+			padding-inline: 24px 6px;
+			font-size: 13px;
+			border-radius: 8px;
+		}
+	}
+
+	.wps-ui-imgsize__crop {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		font-size: 12.5px;
+		color: var(--wps-ui-ink);
+	}
+
+	// ---- Color ------------------------------------------------------------
+	.wps-ui-color {
+		position: static;
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.wps-ui-color__one {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+	}
+
+	.wps-ui-color__mode {
+		color: var(--wps-ui-muted);
+	}
+
+	.wps-ui-color__swatch {
+		position: relative;
+		display: block;
+		width: 22px;
+		height: 22px;
+		padding: 0;
+		border: 1px solid var(--wps-ui-swatch-line);
+		border-radius: 6px;
+		background-color: var(--wps-ui-surface);
+		// A checkerboard: nothing picked, or a color you can see through.
+		background-image: linear-gradient( 45deg, var(--wps-ui-track) 25%, transparent 25%, transparent 75%, var(--wps-ui-track) 75% ), linear-gradient( 45deg, var(--wps-ui-track) 25%, transparent 25%, transparent 75%, var(--wps-ui-track) 75% );
+		background-size: 8px 8px;
+		background-position: 0 0, 4px 4px;
+		cursor: pointer;
+		outline: 0;
+		overflow: hidden;
+
+		> span {
+			position: absolute;
+			inset: 0;
+		}
+
+		&.is-empty {
+			border-style: dashed;
+			border-color: var(--wps-ui-control-line);
+		}
+
+		&:hover {
+			border-color: var(--wps-ui-ink);
+		}
+
+		&:focus-visible,
+		&.is-editing {
+			border-color: var(--wps-ui-cobalt);
+			box-shadow: var(--wps-ui-focus);
+		}
+	}
+
+	.wps-ui-color__clear {
+		position: absolute;
+		top: -6px;
+		inset-inline-end: -6px;
+		z-index: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 14px;
+		height: 14px;
+		padding: 0;
+		border: 1.5px solid var(--wps-ui-surface);
+		border-radius: 50%;
+		background: var(--wps-ui-ink);
+		color: var(--wps-ui-on-strong);
+		cursor: pointer;
+		outline: 0;
+
+		&:hover {
+			background: var(--wps-ui-danger);
+		}
+
+		&:focus-visible {
+			box-shadow: var(--wps-ui-focus);
+		}
+	}
+
+	.wps-ui-color__picker {
+		display: none;
+		position: absolute;
+		top: 100%;
+		inset-inline-end: 0;
+		z-index: 40;
+		width: 240px;
+		max-width: 100%;
+		padding-top: 4px;
+	}
+
+	.wps-ui-color.is-open .wps-ui-color__picker {
+		display: block;
+	}
+
+	.wps-ui-color__picker .vc-sketch {
+		width: 100%;
+		border: 1px solid var(--wps-ui-line);
+		border-radius: 12px;
+		box-shadow: var(--wps-ui-shadow-3);
+		font-family: var(--wps-ui-font);
+
+		input {
+			min-height: 0;
+			border-radius: 4px;
+		}
+	}
+
+	// ---- Icon choice ------------------------------------------------------
+	.wps-ui-choose {
+		.wps-ui-seg__item {
+			min-height: 26px;
+			min-width: 32px;
+			padding: 0 7px;
+			font-size: 12px;
+
+			i {
+				font-size: 12px;
+				line-height: 1;
+			}
+		}
+
+		.wps-ui-choose__default {
+			font-weight: 600;
+		}
+	}
+
+	// ---- Pills (a few options with icons) -----------------------------------
+	.wps-ui-pills {
+		display: grid;
+		grid-template-columns: repeat( var(--wps-ui-pills-columns, 3), minmax( 0, 1fr ) );
+		gap: 6px;
+	}
+
+	.wps-ui-pills__item {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 5px;
+		padding: 9px 2px 7px;
+		border: 1.5px solid var(--wps-ui-control-line);
+		border-radius: var(--wps-ui-radius);
+		background: var(--wps-ui-surface);
+		color: var(--wps-ui-ink);
+		font: 500 12px/1.2 var(--wps-ui-font);
+		cursor: pointer;
+		outline: 0;
+		transition: border-color .12s ease, background-color .12s ease, color .12s ease;
+
+		&:hover {
+			border-color: var(--wps-ui-ink);
+		}
+
+		&:focus-visible {
+			box-shadow: var(--wps-ui-focus);
+		}
+
+		&.is-on {
+			border-color: var(--wps-ui-cobalt);
+			background: var(--wps-ui-cobalt-soft);
+			color: var(--wps-ui-cobalt);
+			font-weight: 600;
+		}
+
+		&.is-locked {
+			cursor: not-allowed;
+			color: var(--wps-ui-muted);
+			border-color: var(--wps-ui-line-strong);
+
+			&:hover {
+				border-color: var(--wps-ui-line-strong);
+			}
+		}
+	}
+
+	.wps-ui-pills__lock {
+		position: absolute;
+		top: 3px;
+		inset-inline-end: 3px;
+	}
+
+	// ---- Gallery card (the current choice) ----------------------------------
+	.wps-ui-gallery-card {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 8px;
+		border: 1px solid var(--wps-ui-control-line);
+		border-radius: var(--wps-ui-radius);
+		background: var(--wps-ui-surface);
+	}
+
+	.wps-ui-gallery-card__thumb {
+		flex: none;
+		width: 56px;
+		height: 40px;
+		border-radius: 6px;
+		background: var(--wps-ui-tint);
+		overflow: hidden;
+
+		img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+	}
+
+	.wps-ui-gallery-card__text {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 auto;
+		min-width: 0;
+
+		strong {
+			font-size: 13.5px;
+			font-weight: 600;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		small {
+			font-size: 12px;
+			color: var(--wps-ui-muted);
+		}
+	}
+
+	// ---- Gallery window ---------------------------------------------------
+	.wps-ui-gallery__search {
+		width: 220px;
+		flex: none;
+	}
+
+	.wps-ui-gallery {
+		min-height: 420px;
+		background: var(--wps-ui-bg);
+	}
+
+	.wps-ui-gallery__bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 10px;
+		padding: 12px 20px;
+		border-bottom: 1px solid var(--wps-ui-line-soft);
+		background: var(--wps-ui-surface);
+	}
+
+	.wps-ui-gallery__groups {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+
+	.wps-ui-gallery__group {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		height: 30px;
+		padding: 0 12px;
+		border: 1px solid var(--wps-ui-control-line);
+		border-radius: 999px;
+		background: var(--wps-ui-surface);
+		color: var(--wps-ui-ink);
+		font: 500 13px/1 var(--wps-ui-font);
+		cursor: pointer;
+		outline: 0;
+
+		span {
+			color: var(--wps-ui-muted);
+			font-weight: 400;
+		}
+
+		&:focus-visible {
+			box-shadow: var(--wps-ui-focus);
+		}
+
+		&.is-on {
+			border-color: var(--wps-ui-ink);
+			background: var(--wps-ui-ink);
+			color: var(--wps-ui-on-strong);
+			font-weight: 600;
+
+			span {
+				color: inherit;
+				opacity: .75;
+			}
+		}
+	}
+
+	.wps-ui-gallery__free {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 13px;
+		cursor: pointer;
+	}
+
+	.wps-ui-gallery__grid {
+		display: grid;
+		grid-template-columns: repeat( auto-fill, minmax( 210px, 1fr ) );
+		gap: 16px;
+		padding: 20px;
+	}
+
+	.wps-ui-gallery__item {
+		display: flex;
+		flex-direction: column;
+		padding: 0;
+		border: 1px solid var(--wps-ui-line);
+		border-radius: 12px;
+		background: var(--wps-ui-surface);
+		color: var(--wps-ui-ink);
+		text-align: start;
+		cursor: pointer;
+		outline: 0;
+		overflow: hidden;
+		transition: border-color .12s ease, box-shadow .12s ease;
+
+		&:hover {
+			border-color: var(--wps-ui-control-line);
+			box-shadow: var(--wps-ui-shadow-1);
+		}
+
+		&:focus-visible {
+			box-shadow: var(--wps-ui-focus);
+		}
+
+		&.is-on {
+			border-color: var(--wps-ui-cobalt);
+			box-shadow: 0 0 0 1px var(--wps-ui-cobalt);
+		}
+
+		&.is-locked {
+			cursor: not-allowed;
+
+			.wps-ui-gallery__thumb img {
+				opacity: .6;
+			}
+		}
+	}
+
+	.wps-ui-gallery__thumb {
+		display: block;
+		width: 100%;
+		aspect-ratio: 8 / 5;
+		background: var(--wps-ui-tint);
+		overflow: hidden;
+
+		img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			object-position: top center;
+		}
+	}
+
+	.wps-ui-gallery__meta {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 10px 12px;
+		border-top: 1px solid var(--wps-ui-line-soft);
+
+		strong {
+			flex: 1 1 auto;
+			min-width: 0;
+			font: 600 13.5px/1.3 var(--wps-ui-font);
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+	}
+
+	.wps-ui-gallery__check {
+		color: var(--wps-ui-cobalt);
+	}
+
+	// ---- Heading inside a section -----------------------------------------
+	.wps-ui-heading {
+		padding: 14px 0 4px;
+	}
+
+	.wps-ui-heading__title {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: .06em;
+		text-transform: uppercase;
+		color: var(--wps-ui-muted);
+
+		&::after {
+			content: "";
+			flex: 1 1 auto;
+			height: 1px;
+			background: var(--wps-ui-line-soft);
+		}
+	}
+
+	.wps-ui-heading__text {
+		margin-top: 4px;
+		font-size: 12px;
+		line-height: 1.45;
+		color: var(--wps-ui-muted);
+	}
+
+	// A hint for the whole section: a heading with a description only.
+	.wps-ui-hint {
+		display: flex;
+		align-items: flex-start;
+		gap: 8px;
+		margin: 8px 0 6px;
+		padding: 9px 11px;
+		border: 1px solid var(--wps-ui-cobalt-line);
+		border-radius: 10px;
+		background: var(--wps-ui-cobalt-soft);
+		color: var(--wps-ui-ink-2);
+		font-size: 12.5px;
+		line-height: 1.5;
+
+		.wps-ui-icon {
+			margin-top: 2px;
+			color: var(--wps-ui-cobalt);
+		}
+	}
+
+	// ---- Locked control (free edition) --------------------------------------
+	.wps-ui-field--upgrade-notice .wps-ui-field__label {
+		color: var(--wps-ui-subtle);
+	}
+
+	.wps-ui-notice {
+		text-decoration: none;
+		// Small capitals with letter spacing read as one word without it.
+		word-spacing: .18em;
+
+		&:hover {
+			color: var(--wps-ui-pro-text);
+			text-decoration: underline;
+		}
+	}
+
+	// ---- Small tabs inside a section ----------------------------------------
+	// The tab switch and the controls of its tabs sit in one box, so it is
+	// clear which controls the Normal / Hover switch changes.
+	.wps-ui-innertabs {
+		margin: 7px 0;
+		padding: 8px;
+		border: 1px solid var(--wps-ui-line);
+		border-radius: 10px;
+		background: var(--wps-ui-surface-2);
+
+		.wps-ui-seg {
+			background: var(--wps-ui-tint);
+		}
+	}
+
+	.wps-ui-innertabs__content {
+		padding: 4px 4px 0;
+	}
+
+	// Inside a box that is already tinted (a group behind a pencil).
+	.wps-ui-group__fields .wps-ui-innertabs {
+		background: var(--wps-ui-surface);
+	}
+
+	// ---- Group behind a pencil ----------------------------------------------
+	.wps-ui-group {
+		padding: 7px 0;
+	}
+
+	.wps-ui-group__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		min-height: 30px;
+	}
+
+	.wps-ui-group__actions {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+	}
+
+	.wps-ui-group__toggle {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 28px;
+		height: 28px;
+		padding: 0;
+		border: 1px solid var(--wps-ui-control-line);
+		border-radius: 8px;
+		background: var(--wps-ui-surface);
+		color: var(--wps-ui-cobalt);
+		cursor: pointer;
+		outline: 0;
+
+		&:hover {
+			background: var(--wps-ui-tint);
+		}
+
+		&:focus-visible {
+			box-shadow: var(--wps-ui-focus);
+		}
+
+		&.is-on {
+			border-color: var(--wps-ui-cobalt);
+			background: var(--wps-ui-cobalt-soft);
+		}
+	}
+
+	.wps-ui-group.has-data .wps-ui-group__toggle {
+		border-color: var(--wps-ui-cobalt);
+	}
+
+	.wps-ui-group__fields {
+		margin-top: 8px;
+		padding: 6px 12px;
+		border: 1px solid var(--wps-ui-line);
+		border-radius: 10px;
+		background: var(--wps-ui-surface-2);
+	}
+
+	// ---- Dropdown -----------------------------------------------------------
+	// The markup is the old dropdown's; only this look is new. The old
+	// stylesheet moves the parts of the dropdown by hand in a right-to-left
+	// admin. Every side is named here in pairs (inset-inline, padding-inline),
+	// so those rules have nothing left to move, and the parts follow the
+	// direction of the dropdown itself (fields/select.js).
+	.wps-ui-field .wps-field-dropdown {
+		position: relative;
+		width: 100%;
+		font-family: var(--wps-ui-font);
+
+		.vs__dropdown-toggle {
+			position: relative;
+			display: block;
+			appearance: none;
+			min-height: var(--wps-ui-control-height);
+			padding: 0;
+			border: 1px solid var(--wps-ui-control-line);
+			border-radius: var(--wps-ui-radius);
+			background: var(--wps-ui-surface);
+			white-space: normal;
+			cursor: pointer;
+			transition: border-color .12s ease, box-shadow .12s ease;
+
+			&:hover {
+				border-color: var(--wps-ui-ink-2);
+			}
+		}
+
+		&.vs--searchable .vs__dropdown-toggle {
+			cursor: text;
+		}
+
+		&.vs--open .vs__dropdown-toggle {
+			border-color: var(--wps-ui-cobalt);
+			box-shadow: var(--wps-ui-focus);
+		}
+
+		.vs__selected-options {
+			position: relative;
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			width: 100%;
+			min-height: 34px;
+			padding: 2px 3px;
+			padding-inline: 3px 30px;
+		}
+
+		// A chosen value of a multiple dropdown: a chip with its own remove
+		// button, big enough to see and to hit.
+		.vs__selected {
+			display: inline-flex;
+			align-items: center;
+			gap: 2px;
+			margin: 2px;
+			padding: 1px;
+			padding-inline: 8px 2px;
+			border: 1px solid var(--wps-ui-cobalt-line);
+			border-radius: 6px;
+			background: var(--wps-ui-cobalt-soft);
+			color: var(--wps-ui-ink-2);
+			font-size: 12.5px;
+			font-weight: 500;
+			line-height: 22px;
+			z-index: 0;
+		}
+
+		&.vs--single .vs__selected {
+			position: absolute;
+			top: 0;
+			inset-inline: 0 auto;
+			display: block;
+			width: calc( 100% - 30px );
+			height: 34px;
+			margin: 0;
+			padding: 0 11px;
+			border: 0;
+			background: none;
+			color: var(--wps-ui-ink);
+			font-size: 14px;
+			font-weight: 400;
+			line-height: 34px;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		&.vs--single.vs--open .vs__selected {
+			color: var(--wps-ui-faint);
+		}
+
+		&.vs--single.vs--searching .vs__selected {
+			display: none !important;
+		}
+
+		.vs__deselect {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			flex: none;
+			appearance: none;
+			width: 20px;
+			height: 20px;
+			margin: 0 !important;
+			padding: 0;
+			border: 0;
+			border-radius: 4px;
+			background: none;
+			color: var(--wps-ui-cobalt);
+			text-shadow: none;
+			cursor: pointer;
+			transition: background-color .12s ease, color .12s ease;
+
+			&:hover {
+				background: var(--wps-ui-cobalt);
+				color: var(--wps-ui-on-strong);
+			}
+
+			&:focus-visible {
+				outline: 0;
+				box-shadow: var(--wps-ui-focus);
+			}
+
+			&:disabled {
+				display: none;
+			}
+		}
+
+		.wps--select-search,
+		.wps--select-search:focus {
+			appearance: none;
+			flex-grow: 1;
+			width: 0;
+			max-width: 100%;
+			min-height: 0;
+			height: 28px;
+			margin: 0;
+			padding: 0 8px;
+			border: 0;
+			border-radius: 0;
+			background: transparent;
+			color: var(--wps-ui-ink);
+			font: 400 14px/1.4 var(--wps-ui-font);
+			box-shadow: none !important;
+			outline: 0 !important;
+			z-index: 1;
+
+			&::placeholder {
+				color: var(--wps-ui-faint);
+				opacity: 1;
+			}
+
+			&::-webkit-search-cancel-button,
+			&::-webkit-search-decoration {
+				display: none;
+			}
+		}
+
+		&.vs--single .wps--select-search {
+			width: 100% !important;
+			height: 30px;
+			padding: 0 8px;
+		}
+
+		&.vs--unsearchable .wps--select-search {
+			cursor: pointer;
+		}
+
+		.vs__actions {
+			position: absolute;
+			top: 0;
+			inset-inline: auto 0;
+			display: flex;
+			align-items: center;
+			height: 100%;
+			padding: 0;
+			padding-inline: 3px 10px;
+			z-index: 2;
+			pointer-events: none;
+
+			> * {
+				pointer-events: auto;
+			}
+		}
+
+		.vs__clear {
+			margin: 0;
+			margin-inline-end: 6px;
+			padding: 0;
+			border: 0;
+			background: none;
+			color: var(--wps-ui-muted);
+			fill: var(--wps-ui-muted);
+			cursor: pointer;
+
+			&:hover {
+				color: var(--wps-ui-ink);
+			}
+		}
+
+		.vs__open-indicator {
+			position: static;
+			display: block;
+			width: 11px;
+			height: 12px;
+			fill: var(--wps-ui-muted);
+			transform: none;
+			transition: transform .15s ease;
+			cursor: pointer;
+		}
+
+		&.vs--open .vs__open-indicator {
+			transform: rotate( 180deg );
+		}
+
+		.vs__spinner {
+			display: none;
+		}
+
+		.vs__dropdown-menu {
+			position: absolute;
+			top: calc( 100% + 4px );
+			inset-inline: 0;
+			z-index: 1000;
+			display: block;
+			width: 100%;
+			max-height: 280px;
+			margin: 0 !important;
+			padding: 5px !important;
+			border: 1px solid var(--wps-ui-line);
+			border-radius: 10px;
+			background: var(--wps-ui-surface);
+			box-shadow: var(--wps-ui-shadow-2);
+			list-style: none;
+			text-align: start;
+			overflow-y: auto;
+		}
+
+		.vs__dropdown-option {
+			display: block;
+			clear: both;
+			margin: 0 !important;
+			padding: 6px 9px;
+			border: 0 !important;
+			border-radius: 6px;
+			color: var(--wps-ui-ink);
+			font-size: 13.5px;
+			line-height: 1.45;
+			cursor: pointer;
+			outline: 0 !important;
+			transition: none;
+		}
+
+		.vs__dropdown-option--highlight {
+			background: var(--wps-ui-tint);
+		}
+
+		.vs__dropdown-option--selected {
+			background: var(--wps-ui-cobalt-soft) !important;
+			color: var(--wps-ui-cobalt);
+			font-weight: 600;
+		}
+
+		.vs__dropdown-option--disabled {
+			background: none;
+			color: var(--wps-ui-disabled);
+			cursor: not-allowed;
+		}
+
+		.vs__no-options {
+			padding: 8px;
+			font-size: 13px;
+			color: var(--wps-ui-muted);
+			text-align: center;
+		}
+
+		&.vs--disabled .vs__dropdown-toggle {
+			background: var(--wps-ui-tint);
+			cursor: not-allowed;
+		}
+	}
+
+	.vs__fade-enter-active,
+	.vs__fade-leave-active {
+		pointer-events: none;
+		transition: opacity .12s ease;
+	}
+
+	.vs__fade-enter-from,
+	.vs__fade-leave-to {
+		opacity: 0;
+	}
+
+	// ---- Code editor ----------------------------------------------------------
+	.wps-ui-field .custom-code-editor-cm {
+		border: 1px solid var(--wps-ui-control-line);
+		border-radius: var(--wps-ui-radius);
+		overflow: hidden;
+
+		.CodeMirror {
+			height: auto;
+			font-family: var(--wps-ui-font-mono);
+			font-size: 12.5px;
+			line-height: 1.55;
+		}
+
+		// `$selector`: the element the CSS is for, shown as a chip.
+		// (The CSS mode may split it in two, so no padding or corners.)
+		.cm-scope-token {
+			background: rgba( 255, 180, 84, .18 );
+			color: #ffb454 !important;
+			font-weight: 600;
+		}
+
+		// The editor measures these parts itself and counts on the box model
+		// of the browser, not on the border-box of .wps-ui.
+		.CodeMirror-scroll,
+		.CodeMirror-sizer,
+		.CodeMirror-gutter,
+		.CodeMirror-gutters,
+		.CodeMirror-linenumber {
+			box-sizing: content-box;
+		}
+
+		// The part that takes the clicks fills the box, so a click anywhere in
+		// it puts the cursor in the code. A long text scrolls inside the box.
+		.CodeMirror-scroll {
+			min-height: 160px;
+			max-height: 420px;
+		}
+	}
+
+	// ---- Long text ------------------------------------------------------------
+	.wps-ui-field .wps-field-inputarea,
+	.wps-ui-field textarea.wps-field-input {
+		display: block;
+		width: 100%;
+		min-height: 84px;
+		padding: 9px 11px;
+		border: 1px solid var(--wps-ui-control-line);
+		border-radius: var(--wps-ui-radius);
+		background: var(--wps-ui-surface);
+		color: var(--wps-ui-ink);
+		font: 400 14px/1.45 var(--wps-ui-font);
+		box-shadow: none;
+		outline: 0;
+
+		&:focus {
+			border-color: var(--wps-ui-cobalt);
+			box-shadow: var(--wps-ui-focus);
+		}
+	}
+}

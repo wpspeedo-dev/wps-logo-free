@@ -1,0 +1,7 @@
+node_modules/
+/assets/admin/
+/assets/css/
+/assets/js/
+/core/assets/
+*.min.js
+/includes/integrations/divi/d5/visual-builder/build/

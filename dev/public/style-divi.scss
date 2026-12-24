@@ -1,0 +1,46 @@
+// The front end styles once more for the Divi Builder plugin, which takes them
+// off every element (dev/build/postcss-divi.js). Loaded after style.min.css on
+// the pages Divi Builder has built (Integration_Divi::enqueue_reset_styles()).
+
+// What Divi sets on these elements and our styles leave to the browser. Weaker
+// than every rule of ours.
+:where(.wps-widget--logo) {
+
+    :where(div, span, h2, h3) {
+        letter-spacing: inherit;
+    }
+
+    :where(button) {
+        text-align: center;
+    }
+}
+
+// Divi's own look of a quote, a paragraph and a link, where our styles say nothing.
+.wps-widget--logo {
+
+    blockquote,
+    p {
+        margin: 0;
+        padding: 0;
+        border: 0;
+        letter-spacing: inherit;
+    }
+
+    a {
+        padding: 0;
+        color: inherit;
+        font-weight: inherit;
+        line-height: inherit;
+    }
+
+    img {
+        display: block;
+    }
+
+    // From Swiper's own style sheet.
+    .swiper-pagination {
+        text-align: center;
+    }
+}
+
+@import './style.scss';

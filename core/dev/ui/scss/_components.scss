@@ -1,0 +1,1624 @@
+// Shared building blocks: button, input, select, switch, segmented, badge,
+// box, menu, modal, table, tabs, empty state.
+
+.wps-ui {
+
+	// ---- Icon -------------------------------------------------------------
+	.wps-ui-icon {
+		display: inline-block;
+		flex: none;
+		vertical-align: middle;
+	}
+
+	// An icon that points along the reading direction (back, next) points the
+	// other way in a right-to-left language. components/icon.vue marks them.
+	[dir="rtl"] & .wps-ui-icon--dir {
+		transform: scaleX( -1 );
+	}
+
+	// A click on an icon is a click on its button: an icon that changes on the
+	// click is replaced before delegated handlers run, and they would miss it.
+	button .wps-ui-icon,
+	a .wps-ui-icon {
+		pointer-events: none;
+	}
+
+	// ---- Button -----------------------------------------------------------
+	.wps-ui-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 7px;
+		height: var(--wps-ui-control-height);
+		padding: 0 14px;
+		border: 1px solid var(--wps-ui-control-line);
+		border-radius: var(--wps-ui-radius);
+		background: var(--wps-ui-surface);
+		color: var(--wps-ui-ink);
+		font: 600 13.5px/1 var(--wps-ui-font);
+		white-space: nowrap;
+		text-decoration: none;
+		cursor: pointer;
+		box-shadow: none;
+		outline: 0;
+		transition: background-color .12s ease, border-color .12s ease, color .12s ease;
+
+		&:hover {
+			background: var(--wps-ui-tint);
+			color: var(--wps-ui-ink);
+		}
+
+		&:focus-visible {
+			box-shadow: var(--wps-ui-focus);
+			border-color: var(--wps-ui-cobalt);
+		}
+
+		&:disabled,
+		&.is-disabled {
+			opacity: .55;
+			cursor: not-allowed;
+		}
+
+		&.wps-ui-btn--primary {
+			background: var(--wps-ui-cobalt);
+			border-color: var(--wps-ui-cobalt);
+			color: var(--wps-ui-on-strong);
+
+			&:hover {
+				background: var(--wps-ui-cobalt-hover);
+				border-color: var(--wps-ui-cobalt-hover);
+				color: var(--wps-ui-on-strong);
+			}
+		}
+
+		&.wps-ui-btn--ai {
+			background: var(--wps-ui-pro-bg);
+			border-color: var(--wps-ui-pro-line);
+			color: var(--wps-ui-pro-text);
+
+			&:hover {
+				background: var(--wps-ui-pro-bg-hover);
+				color: var(--wps-ui-pro-text);
+			}
+
+			// Its panel is open.
+			&.is-active {
+				background: var(--wps-ui-pro-text);
+				border-color: var(--wps-ui-pro-text);
+				color: var(--wps-ui-on-strong);
+			}
+		}
+
+		// Filled orange: dark text, never white.
+		&.wps-ui-btn--flame {
+			background: var(--wps-ui-flame);
+			border-color: var(--wps-ui-flame);
+			color: var(--wps-ui-on-flame);
+
+			&:hover {
+				background: var(--wps-ui-flame-strong);
+				border-color: var(--wps-ui-flame-strong);
+				color: var(--wps-ui-on-flame);
+			}
+		}
+
+		&.wps-ui-btn--ghost {
+			background: transparent;
+			border-color: transparent;
+
+			&:hover {
+				background: var(--wps-ui-tint);
+			}
+		}
+
+		&.wps-ui-btn--danger {
+			color: var(--wps-ui-danger);
+			border-color: var(--wps-ui-danger-line);
+
+			&:hover {
+				background: var(--wps-ui-danger-bg);
+				color: var(--wps-ui-danger);
+			}
+		}
+
+		&.wps-ui-btn--danger-fill {
+			background: var(--wps-ui-danger);
+			border-color: var(--wps-ui-danger);
+			color: var(--wps-ui-on-strong);
+
+			&:hover {
+				background: var(--wps-ui-danger-hover);
+				border-color: var(--wps-ui-danger-hover);
+				color: var(--wps-ui-on-strong);
+			}
+		}
+
+		&.wps-ui-btn--sm {
+			height: 30px;
+			padding: 0 10px;
+			font-size: 12.5px;
+			border-radius: 8px;
+		}
+
+		&.wps-ui-btn--block {
+			display: flex;
+			width: 100%;
+		}
+
+		// A busy button shows a small spinner in place of its icon.
+		.wps-ui-spinner {
+			width: 14px;
+			height: 14px;
+		}
+	}
+
+	// Icon-only button.
+	.wps-ui-iconbtn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 34px;
+		height: 34px;
+		padding: 0;
+		border: 0;
+		border-radius: 8px;
+		background: none;
+		color: var(--wps-ui-muted);
+		cursor: pointer;
+		outline: 0;
+		box-shadow: none;
+		text-decoration: none;
+
+		&:hover {
+			background: var(--wps-ui-tint);
+			color: var(--wps-ui-ink);
+		}
+
+		&:focus-visible {
+			box-shadow: var(--wps-ui-focus);
+		}
+
+		&.is-active {
+			background: var(--wps-ui-cobalt-soft);
+			color: var(--wps-ui-cobalt);
+		}
+
+		&.wps-ui-iconbtn--sm {
+			width: 26px;
+			height: 26px;
+			border-radius: 6px;
+		}
+
+		// With a border, the height of a button beside it.
+		&.wps-ui-iconbtn--line {
+			width: var(--wps-ui-control-height);
+			height: var(--wps-ui-control-height);
+			border: 1px solid var(--wps-ui-control-line);
+			border-radius: var(--wps-ui-radius);
+			background: var(--wps-ui-surface);
+			color: var(--wps-ui-ink);
+		}
+	}
+
+	// ---- Text input -------------------------------------------------------
+	.wps-ui-input,
+	.wps-ui-textarea {
+		display: block;
+		width: 100%;
+		min-width: 0;
+		height: var(--wps-ui-control-height);
+		min-height: 0;
+		padding: 0 11px;
+		border: 1px solid var(--wps-ui-control-line);
+		border-radius: var(--wps-ui-radius);
+		background: var(--wps-ui-surface);
+		color: var(--wps-ui-ink);
+		font: 400 14px/1.4 var(--wps-ui-font);
+		box-shadow: none;
+		outline: 0;
+		transition: border-color .12s ease, box-shadow .12s ease;
+
+		&::placeholder {
+			color: var(--wps-ui-faint);
+			opacity: 1;
+		}
+
+		&:hover {
+			border-color: var(--wps-ui-ink-2);
+		}
+
+		&:focus {
+			border-color: var(--wps-ui-cobalt);
+			box-shadow: var(--wps-ui-focus);
+			color: var(--wps-ui-ink);
+			outline: 0;
+		}
+
+		&:disabled,
+		&[readonly].is-locked {
+			background: var(--wps-ui-tint);
+			color: var(--wps-ui-muted);
+			cursor: not-allowed;
+		}
+	}
+
+	.wps-ui-textarea {
+		height: auto;
+		min-height: 84px;
+		padding: 9px 11px;
+		resize: vertical;
+	}
+
+	// Input with an icon in front (search).
+	.wps-ui-search {
+		position: relative;
+		display: block;
+
+		> .wps-ui-icon {
+			position: absolute;
+			inset-inline-start: 11px;
+			top: 50%;
+			transform: translateY( -50% );
+			color: var(--wps-ui-muted);
+			pointer-events: none;
+		}
+
+		> .wps-ui-input {
+			padding-inline-start: 34px;
+			padding-inline-end: 32px;
+
+			// The clear button of the search stands in for the browser's own.
+			&::-webkit-search-cancel-button,
+			&::-webkit-search-decoration {
+				-webkit-appearance: none;
+				appearance: none;
+			}
+		}
+
+		> .wps-ui-search__clear {
+			position: absolute;
+			inset-inline-end: 5px;
+			top: 50%;
+			transform: translateY( -50% );
+		}
+	}
+
+	// ---- Switch -----------------------------------------------------------
+	.wps-ui-switch {
+		position: relative;
+		display: inline-block;
+		flex: none;
+		width: 34px;
+		height: 20px;
+		cursor: pointer;
+
+		input {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			margin: 0;
+			opacity: 0;
+			cursor: pointer;
+			z-index: 1;
+		}
+
+		.wps-ui-switch__track {
+			display: block;
+			width: 34px;
+			height: 20px;
+			border-radius: 999px;
+			background: var(--wps-ui-control-line);
+			transition: background-color .15s ease;
+
+			&::after {
+				content: "";
+				position: absolute;
+				inset-inline-start: 2px;
+				top: 2px;
+				width: 16px;
+				height: 16px;
+				border-radius: 50%;
+				background: var(--wps-ui-on-strong);
+				box-shadow: var(--wps-ui-shadow-knob);
+				transition: inset-inline-start .15s ease;
+			}
+		}
+
+		&.is-on .wps-ui-switch__track {
+			background: var(--wps-ui-cobalt);
+
+			&::after {
+				inset-inline-start: 16px;
+			}
+		}
+
+		input:focus-visible + .wps-ui-switch__track {
+			box-shadow: var(--wps-ui-focus);
+		}
+
+		&.is-disabled {
+			opacity: .55;
+			cursor: not-allowed;
+
+			input {
+				cursor: not-allowed;
+			}
+		}
+	}
+
+	// ---- Segmented control ------------------------------------------------
+	.wps-ui-seg {
+		display: inline-flex;
+		gap: 2px;
+		padding: 3px;
+		border-radius: var(--wps-ui-radius);
+		background: var(--wps-ui-tint);
+
+		&.wps-ui-seg--block {
+			display: flex;
+		}
+
+		.wps-ui-seg__item {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+			flex: 1 1 auto;
+			min-height: 30px;
+			padding: 0 10px;
+			border: 0;
+			border-radius: 7px;
+			background: none;
+			color: var(--wps-ui-muted);
+			font: 500 12.5px/1 var(--wps-ui-font);
+			white-space: nowrap;
+			cursor: pointer;
+			outline: 0;
+			box-shadow: none;
+
+			&:hover {
+				color: var(--wps-ui-ink);
+			}
+
+			&:focus-visible {
+				box-shadow: var(--wps-ui-focus);
+			}
+
+			&.is-on {
+				background: var(--wps-ui-surface);
+				color: var(--wps-ui-cobalt);
+				font-weight: 600;
+				box-shadow: var(--wps-ui-shadow-1);
+			}
+
+			&:disabled {
+				opacity: .5;
+				cursor: not-allowed;
+			}
+		}
+
+		&.wps-ui-seg--icons .wps-ui-seg__item {
+			padding: 0 9px;
+			min-width: 36px;
+		}
+	}
+
+	// ---- Badges -----------------------------------------------------------
+	.wps-ui-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		padding: 2px 7px;
+		border-radius: 999px;
+		background: var(--wps-ui-tint);
+		color: var(--wps-ui-subtle);
+		font-size: 10.5px;
+		font-weight: 700;
+		letter-spacing: .04em;
+		line-height: 1.4;
+		text-transform: uppercase;
+		white-space: nowrap;
+
+		&.wps-ui-badge--pro {
+			background: var(--wps-ui-pro-bg);
+			color: var(--wps-ui-pro-text);
+		}
+
+		&.wps-ui-badge--new {
+			background: var(--wps-ui-cobalt-soft);
+			color: var(--wps-ui-cobalt);
+		}
+
+		&.wps-ui-badge--success {
+			background: var(--wps-ui-success-bg);
+			color: var(--wps-ui-success);
+		}
+
+		&.wps-ui-badge--danger {
+			background: var(--wps-ui-danger-bg);
+			color: var(--wps-ui-danger);
+		}
+
+		&.wps-ui-badge--warn {
+			background: var(--wps-ui-warn-bg);
+			color: var(--wps-ui-warn);
+		}
+
+		.wps-ui-spinner {
+			width: 10px;
+			height: 10px;
+			border-width: 1.5px;
+		}
+	}
+
+	// A switch that turns something off when on (field class wps-ui-field--danger-on).
+	.wps-ui-field--danger-on .wps-ui-switch.is-on .wps-ui-switch__track {
+		background: var(--wps-ui-switch-danger, #E5584D);
+	}
+
+	// The small lock that marks a Pro control.
+	.wps-ui-lock {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 17px;
+		height: 17px;
+		border-radius: 5px;
+		background: var(--wps-ui-pro-bg);
+		color: var(--wps-ui-pro-text);
+	}
+
+	.wps-ui-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 5px;
+		padding: 3px 8px;
+		border-radius: 6px;
+		background: var(--wps-ui-tint);
+		color: var(--wps-ui-ink);
+		font-size: var(--wps-ui-text-sm);
+		white-space: nowrap;
+	}
+
+	.wps-ui-kbd {
+		padding: 1px 5px;
+		border: 1px solid var(--wps-ui-control-line);
+		border-radius: 5px;
+		color: var(--wps-ui-muted);
+		font-size: 11px;
+	}
+
+	// ---- Box --------------------------------------------------------------
+	.wps-ui-box {
+		background: var(--wps-ui-surface);
+		border: 1px solid var(--wps-ui-line);
+		border-radius: var(--wps-ui-radius-box);
+	}
+
+	.wps-ui-box__head {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 16px 20px;
+		border-bottom: 1px solid var(--wps-ui-line-soft);
+	}
+
+	.wps-ui-box__body {
+		padding: 20px;
+	}
+
+	.wps-ui-note {
+		display: flex;
+		gap: 10px;
+		padding: 12px 14px;
+		border-radius: 10px;
+		background: var(--wps-ui-tint);
+		color: var(--wps-ui-ink-2);
+		font-size: var(--wps-ui-text-sm);
+		line-height: 1.5;
+
+		&.wps-ui-note--pro {
+			background: var(--wps-ui-pro-bg);
+			color: var(--wps-ui-pro-text);
+		}
+
+		&.wps-ui-note--danger {
+			background: var(--wps-ui-danger-bg);
+			color: var(--wps-ui-danger);
+		}
+
+		&.wps-ui-note--warn {
+			background: var(--wps-ui-warn-bg);
+			color: var(--wps-ui-warn);
+		}
+
+		> .wps-ui-icon {
+			flex: none;
+			margin-top: 1px;
+		}
+
+		a {
+			color: inherit;
+			font-weight: 600;
+			text-decoration: underline;
+		}
+	}
+
+	// ---- Tooltip (attribute, no script) -----------------------------------
+	[data-wps-ui-tip] {
+		position: relative;
+
+		&::after {
+			content: attr( data-wps-ui-tip );
+			position: absolute;
+			top: calc( 100% + 6px );
+			left: 50%;
+			transform: translateX( -50% );
+			z-index: var(--wps-ui-z-popover);
+			padding: 5px 8px;
+			border-radius: 6px;
+			background: var(--wps-ui-ink);
+			color: var(--wps-ui-on-strong);
+			font: 500 11.5px/1.3 var(--wps-ui-font);
+			letter-spacing: 0;
+			text-transform: none;
+			white-space: nowrap;
+			pointer-events: none;
+			// Not drawn until it shows: a hidden tip next to the edge of the
+			// window must not make the page scroll sideways.
+			display: none;
+		}
+
+		// The arrow: always at the middle of the element, so it shows what
+		// the tip is about, wherever the tip itself sits.
+		&::before {
+			content: "";
+			position: absolute;
+			top: calc( 100% + 1px );
+			left: 50%;
+			z-index: var(--wps-ui-z-popover);
+			width: 0;
+			height: 0;
+			margin-left: -5px;
+			border: 5px solid transparent;
+			border-top-width: 0;
+			border-bottom-color: var(--wps-ui-ink);
+			pointer-events: none;
+			display: none;
+		}
+
+		&:hover::after,
+		&:focus-visible::after,
+		&:hover::before,
+		&:focus-visible::before {
+			display: block;
+			animation: wps-ui-tip-in .1s ease .25s both;
+		}
+
+		&[data-wps-ui-tip-pos="top"]::after {
+			top: auto;
+			bottom: calc( 100% + 6px );
+		}
+
+		&[data-wps-ui-tip-pos="top"]::before {
+			top: auto;
+			bottom: calc( 100% + 1px );
+			border-top-width: 5px;
+			border-bottom-width: 0;
+			border-top-color: var(--wps-ui-ink);
+			border-bottom-color: transparent;
+		}
+
+		// For a button at the start edge of the window: the tip begins at the
+		// button and runs toward the middle.
+		&[data-wps-ui-tip-pos="start"]::after {
+			left: auto;
+			inset-inline-start: 0;
+			transform: none;
+		}
+
+		// For a button at the end edge of the window.
+		&[data-wps-ui-tip-pos="end"]::after {
+			left: auto;
+			inset-inline-end: 0;
+			transform: none;
+		}
+
+		// A sentence or two: it wraps.
+		&[data-wps-ui-tip-wrap]::after {
+			width: max-content;
+			max-width: 260px;
+			white-space: normal;
+			line-height: 1.45;
+		}
+	}
+
+	// ---- Dropdown menu ----------------------------------------------------
+	.wps-ui-menu {
+		position: relative;
+		display: inline-block;
+	}
+
+	.wps-ui-menu__list {
+		position: absolute;
+		top: calc( 100% + 6px );
+		inset-inline-end: 0;
+		z-index: var(--wps-ui-z-popover);
+		min-width: 170px;
+		padding: 5px;
+		border: 1px solid var(--wps-ui-line);
+		border-radius: 10px;
+		background: var(--wps-ui-surface);
+		box-shadow: var(--wps-ui-shadow-2);
+
+		&.wps-ui-menu__list--start {
+			inset-inline-end: auto;
+			inset-inline-start: 0;
+		}
+
+		&.wps-ui-menu__list--up {
+			top: auto;
+			bottom: calc( 100% + 6px );
+		}
+	}
+
+	.wps-ui-menu__item {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		width: 100%;
+		padding: 7px 9px;
+		border: 0;
+		border-radius: 6px;
+		background: none;
+		color: var(--wps-ui-ink);
+		font: 500 13px/1.3 var(--wps-ui-font);
+		text-align: start;
+		text-decoration: none;
+		white-space: nowrap;
+		cursor: pointer;
+		outline: 0;
+
+		&:hover,
+		&:focus-visible {
+			background: var(--wps-ui-tint);
+			color: var(--wps-ui-ink);
+		}
+
+		&.is-on {
+			background: var(--wps-ui-cobalt-soft);
+			color: var(--wps-ui-cobalt);
+			font-weight: 600;
+		}
+
+		&.wps-ui-menu__item--danger {
+			color: var(--wps-ui-danger);
+
+			&:hover,
+			&:focus-visible {
+				background: var(--wps-ui-danger-bg);
+			}
+		}
+	}
+
+	// ---- Dropdown: one value out of a short list, in the look of a menu ----
+	.wps-ui-dropdown__trigger {
+		gap: 8px;
+		padding: 0 10px 0 12px;
+		font-weight: 500;
+
+		&.is-open {
+			border-color: var(--wps-ui-cobalt);
+			box-shadow: 0 0 0 3px var(--wps-ui-cobalt-soft);
+		}
+	}
+
+	.wps-ui-dropdown__icon,
+	.wps-ui-dropdown__chevron {
+		flex: none;
+		color: var(--wps-ui-muted);
+	}
+
+	.wps-ui-dropdown__chevron {
+		transition: transform .15s ease;
+	}
+
+	.wps-ui-dropdown__trigger.is-open .wps-ui-dropdown__chevron {
+		transform: rotate( 180deg );
+	}
+
+	.wps-ui-dropdown .wps-ui-menu__list {
+		min-width: 100%;
+	}
+
+	.wps-ui-dropdown__title {
+		padding: 6px 9px 5px;
+		color: var(--wps-ui-muted);
+		font-size: 11px;
+		font-weight: 600;
+		letter-spacing: .04em;
+		text-transform: uppercase;
+	}
+
+	.wps-ui-dropdown__item {
+		gap: 16px;
+
+		&:disabled {
+			opacity: .55;
+			cursor: not-allowed;
+		}
+	}
+
+	.wps-ui-dropdown__item-icon {
+		flex: none;
+		width: 16px;
+		margin-inline-end: -6px;
+		color: var(--wps-ui-muted);
+		font-size: 13px;
+		text-align: center;
+	}
+
+	.wps-ui-dropdown__item.is-on .wps-ui-dropdown__item-icon {
+		color: inherit;
+	}
+
+	.wps-ui-dropdown__note {
+		flex: none;
+	}
+
+	// In a form: as wide as the column, the height and border of an input.
+	.wps-ui-dropdown.wps-ui-dropdown--block {
+		display: block;
+
+		.wps-ui-dropdown__trigger {
+			justify-content: flex-start;
+			width: 100%;
+			height: var(--wps-ui-control-height);
+			border-color: var(--wps-ui-control-line);
+			font-weight: 400;
+		}
+
+		.wps-ui-dropdown__value {
+			flex: 1 1 auto;
+			text-align: start;
+		}
+
+		.wps-ui-menu__list {
+			max-height: 320px;
+			overflow-y: auto;
+		}
+
+		// The label of the form says it already.
+		.wps-ui-dropdown__title {
+			display: none;
+		}
+	}
+
+	.wps-ui-menu__sep {
+		height: 1px;
+		margin: 4px 0;
+		background: var(--wps-ui-line-soft);
+	}
+
+	// ---- Tabs (underline) -------------------------------------------------
+	.wps-ui-tabs {
+		display: flex;
+		gap: 4px;
+		border-bottom: 1px solid var(--wps-ui-line);
+
+		.wps-ui-tabs__item {
+			display: inline-flex;
+			align-items: center;
+			gap: 7px;
+			padding: 10px 12px;
+			margin-bottom: -1px;
+			border: 0;
+			border-bottom: 2px solid transparent;
+			background: none;
+			color: var(--wps-ui-muted);
+			font: 600 13.5px/1.2 var(--wps-ui-font);
+			text-decoration: none;
+			cursor: pointer;
+			outline: 0;
+
+			&:hover {
+				color: var(--wps-ui-ink);
+			}
+
+			&.is-on {
+				color: var(--wps-ui-cobalt);
+				border-bottom-color: var(--wps-ui-cobalt);
+			}
+		}
+	}
+
+	// ---- Table ------------------------------------------------------------
+	.wps-ui-table {
+		width: 100%;
+		border-collapse: separate;
+		border-spacing: 0;
+		font-size: 13.5px;
+
+		th,
+		td {
+			padding: 12px 14px;
+			text-align: start;
+			vertical-align: middle;
+			border-bottom: 1px solid var(--wps-ui-line-soft);
+		}
+
+		th {
+			padding-top: 10px;
+			padding-bottom: 10px;
+			background: var(--wps-ui-surface-2);
+			color: var(--wps-ui-muted);
+			font-size: 12px;
+			font-weight: 600;
+			letter-spacing: .05em;
+			text-transform: uppercase;
+			white-space: nowrap;
+		}
+
+		tbody tr:last-child td {
+			border-bottom: 0;
+		}
+
+		tbody tr:hover td {
+			background: var(--wps-ui-surface-2);
+		}
+
+		// A row that opens something when it is clicked anywhere.
+		tbody tr.is-link {
+			cursor: pointer;
+
+			input[type='text'] {
+				cursor: text;
+			}
+		}
+
+		tbody tr.is-selected td {
+			background: var(--wps-ui-cobalt-soft);
+		}
+	}
+
+	// What stands over a list: search on one side, a few choices on the other.
+	.wps-ui-toolbar {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin-bottom: 16px;
+
+		.wps-ui-search {
+			flex: 0 1 300px;
+		}
+
+		.wps-ui-toolbar__space {
+			flex: 1 1 auto;
+		}
+
+		.wps-ui-select {
+			width: auto;
+		}
+	}
+
+	// A small square with an icon, in front of a name.
+	.wps-ui-tile {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 30px;
+		height: 30px;
+		border-radius: 8px;
+		background: var(--wps-ui-cobalt-soft);
+		color: var(--wps-ui-cobalt);
+	}
+
+	.wps-ui-table tr.is-selected .wps-ui-tile {
+		background: var(--wps-ui-surface);
+	}
+
+	// A table in a box of its own; wide tables scroll inside it. Relative, so
+	// what is placed absolute in a cell (screen reader text) stays in the box
+	// and does not widen the page on a phone.
+	.wps-ui-tablebox {
+		position: relative;
+		border: 1px solid var(--wps-ui-line);
+		border-radius: var(--wps-ui-radius-box);
+		background: var(--wps-ui-surface);
+		overflow-x: auto;
+
+		.wps-ui-table th:first-child,
+		.wps-ui-table td:first-child {
+			padding-inline-start: 18px;
+		}
+
+		.wps-ui-table th:last-child,
+		.wps-ui-table td:last-child {
+			padding-inline-end: 18px;
+		}
+	}
+
+	// A row that was just added.
+	.wps-ui-table tbody tr.is-new td {
+		animation: wps-ui-row-new 2.4s ease-out;
+	}
+
+	// ---- What is selected, and what to do with it ---------------------------
+	.wps-ui-bulk {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 10px 14px;
+		margin-bottom: 16px;
+		padding: 10px 14px;
+		padding-inline-start: 16px;
+		border: 1px solid var(--wps-ui-cobalt-line);
+		border-radius: var(--wps-ui-radius-box);
+		background: var(--wps-ui-cobalt-soft);
+		font-size: 14px;
+
+		strong {
+			font-weight: 600;
+		}
+
+		.wps-ui-bulk__space {
+			flex: 1 1 auto;
+		}
+	}
+
+	// A button that reads as a link.
+	.wps-ui-linkbtn {
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--wps-ui-cobalt);
+		font: inherit;
+		font-weight: 500;
+		text-decoration: underline;
+		cursor: pointer;
+		outline: 0;
+
+		&:hover {
+			color: var(--wps-ui-cobalt-hover);
+		}
+
+		&:focus-visible {
+			box-shadow: var(--wps-ui-focus);
+			border-radius: 4px;
+		}
+	}
+
+	// ---- Select (the browser's own) -----------------------------------------
+	.wps-ui-select {
+		appearance: none;
+		-webkit-appearance: none;
+		display: block;
+		width: 100%;
+		min-width: 0;
+		max-width: none;
+		height: var(--wps-ui-control-height);
+		min-height: 0;
+		padding: 0 34px 0 11px;
+		border: 1px solid var(--wps-ui-control-line);
+		border-radius: var(--wps-ui-radius);
+		background: var(--wps-ui-surface) url( "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B0D33' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E" ) no-repeat right 10px center / 16px 16px;
+		color: var(--wps-ui-ink);
+		font: 400 14px/1.4 var(--wps-ui-font);
+		box-shadow: none;
+		cursor: pointer;
+		outline: 0;
+
+		&:hover {
+			border-color: var(--wps-ui-ink-2);
+			color: var(--wps-ui-ink);
+		}
+
+		&:focus {
+			border-color: var(--wps-ui-cobalt);
+			box-shadow: var(--wps-ui-focus);
+			color: var(--wps-ui-ink);
+		}
+	}
+
+	[dir="rtl"] & .wps-ui-select {
+		padding: 0 11px 0 34px;
+		background-position: left 10px center;
+	}
+
+	// ---- A line of code with its Copy button ----------------------------------
+	.wps-ui-copy {
+		display: flex;
+		align-items: center;
+		min-width: 0;
+		height: 32px;
+		border: 1px solid var(--wps-ui-control-line);
+		border-radius: 8px;
+		background: var(--wps-ui-surface);
+
+		&:focus-within {
+			border-color: var(--wps-ui-cobalt);
+			box-shadow: var(--wps-ui-focus);
+		}
+
+		input {
+			flex: 1 1 auto;
+			width: 100%;
+			min-width: 0;
+			height: 100%;
+			min-height: 0;
+			padding: 0 0 0 10px;
+			border: 0;
+			border-radius: 8px;
+			background: none;
+			color: var(--wps-ui-ink);
+			font: 400 12.5px/1 var(--wps-ui-font-mono);
+			box-shadow: none;
+			outline: 0;
+			text-overflow: ellipsis;
+			// Code reads from left to right in every language.
+			direction: ltr;
+		}
+
+		button {
+			flex: none;
+			height: 100%;
+			padding: 0 10px;
+			border: 0;
+			border-radius: 0;
+			border-start-end-radius: 7px;
+			border-end-end-radius: 7px;
+			background: none;
+			color: var(--wps-ui-cobalt);
+			font: 600 12.5px/1 var(--wps-ui-font);
+			cursor: pointer;
+			outline: 0;
+
+			&:hover {
+				background: var(--wps-ui-cobalt-soft);
+			}
+
+			&:focus-visible {
+				box-shadow: var(--wps-ui-focus);
+			}
+		}
+
+		&.is-copied button {
+			color: var(--wps-ui-success);
+		}
+	}
+
+	// The button is on the other side: the code keeps a space on both.
+	[dir="rtl"] & .wps-ui-copy input {
+		padding: 0 10px;
+	}
+
+	// ---- Pages --------------------------------------------------------------
+	.wps-ui-pager {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 6px;
+
+		button {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			min-width: 34px;
+			height: 34px;
+			padding: 0 8px;
+			border: 1px solid var(--wps-ui-control-line);
+			border-radius: 8px;
+			background: var(--wps-ui-surface);
+			color: var(--wps-ui-ink);
+			font: 600 13.5px/1 var(--wps-ui-font);
+			cursor: pointer;
+			outline: 0;
+
+			&:hover:not(:disabled) {
+				border-color: var(--wps-ui-ink);
+			}
+
+			&:focus-visible {
+				box-shadow: var(--wps-ui-focus);
+			}
+
+			&:disabled {
+				border-color: var(--wps-ui-line);
+				color: var(--wps-ui-disabled);
+				cursor: default;
+			}
+
+			&.is-on {
+				border-color: var(--wps-ui-cobalt);
+				background: var(--wps-ui-cobalt);
+				color: var(--wps-ui-on-strong);
+			}
+		}
+	}
+
+	// Pages left out between the numbers.
+	.wps-ui-pager__gap {
+		min-width: 20px;
+		color: var(--wps-ui-muted);
+		font: 600 13.5px/1 var(--wps-ui-font);
+		text-align: center;
+	}
+
+	// Type a page number and press Enter.
+	.wps-ui-pager__jump {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		margin-inline-start: 6px;
+		color: var(--wps-ui-muted);
+		font: 500 13px/1 var(--wps-ui-font);
+
+		input {
+			width: 64px;
+			height: 34px;
+			min-height: 34px;
+			margin: 0;
+			padding: 0 8px;
+			border: 1px solid var(--wps-ui-control-line);
+			border-radius: 8px;
+			background: var(--wps-ui-surface);
+			color: var(--wps-ui-ink);
+			font: 600 13.5px/1 var(--wps-ui-font);
+			text-align: center;
+			box-shadow: none;
+			-moz-appearance: textfield;
+			appearance: textfield;
+
+			&::-webkit-outer-spin-button,
+			&::-webkit-inner-spin-button {
+				margin: 0;
+				-webkit-appearance: none;
+			}
+
+			&:focus {
+				border-color: var(--wps-ui-cobalt);
+				box-shadow: var(--wps-ui-focus);
+				outline: 0;
+			}
+		}
+	}
+
+	// ---- A list screen: what stands in its table and around it ---------------
+	.wps-ui-table {
+		.wps-ui-col-check {
+			width: 44px;
+			padding-inline-end: 0;
+		}
+
+		.wps-ui-col-menu {
+			width: 56px;
+			text-align: end;
+		}
+
+		.wps-ui-table__empty:hover td {
+			background: none;
+		}
+	}
+
+	.wps-ui-list__type {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		color: var(--wps-ui-ink-2);
+		white-space: nowrap;
+	}
+
+	.wps-ui-list__name {
+		color: var(--wps-ui-ink);
+		font-size: 14px;
+		font-weight: 600;
+
+		&:hover {
+			color: var(--wps-ui-cobalt);
+		}
+	}
+
+	.wps-ui-list__id {
+		margin-inline-start: 6px;
+		color: var(--wps-ui-muted);
+		font-size: var(--wps-ui-text-sm);
+		font-variant-numeric: tabular-nums;
+		// Stays after the name whatever language the name is in.
+		unicode-bidi: isolate;
+	}
+
+	.wps-ui-list__muted {
+		color: var(--wps-ui-muted);
+		font-size: 13px;
+
+		&.wps-ui-list__muted--danger {
+			color: var(--wps-ui-danger);
+		}
+	}
+
+	.wps-ui-list__note {
+		align-items: center;
+		margin-bottom: 16px;
+	}
+
+	.wps-ui-list__foot {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 12px;
+		margin-top: 16px;
+	}
+
+	.wps-ui-list__error {
+		margin-top: 8px;
+		color: var(--wps-ui-danger);
+		font-size: 13px;
+	}
+
+	// ---- Checkbox ---------------------------------------------------------
+	.wps-ui-check {
+		appearance: none;
+		-webkit-appearance: none;
+		display: inline-block;
+		flex: none;
+		width: 16px;
+		min-width: 16px;
+		height: 16px;
+		margin: 0;
+		border: 1.5px solid var(--wps-ui-control-line);
+		border-radius: 4px;
+		background: var(--wps-ui-surface);
+		box-shadow: none;
+		cursor: pointer;
+		outline: 0;
+		vertical-align: middle;
+
+		&::before {
+			content: none;
+		}
+
+		&:checked,
+		&:indeterminate {
+			border-color: var(--wps-ui-cobalt);
+			background-color: var(--wps-ui-cobalt);
+			background-repeat: no-repeat;
+			background-position: center;
+			background-size: 12px 12px;
+		}
+
+		&:checked {
+			background-image: url( "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E" );
+		}
+
+		&:indeterminate {
+			background-image: url( "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E" );
+		}
+
+		&:focus-visible {
+			box-shadow: var(--wps-ui-focus);
+			border-color: var(--wps-ui-cobalt);
+		}
+	}
+
+	// ---- Empty state ------------------------------------------------------
+	.wps-ui-empty {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 10px;
+		padding: 48px 20px;
+		text-align: center;
+		color: var(--wps-ui-muted);
+
+		.wps-ui-empty__icon {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 48px;
+			height: 48px;
+			border-radius: 14px;
+			background: var(--wps-ui-cobalt-soft);
+			color: var(--wps-ui-cobalt);
+		}
+
+		.wps-ui-empty__title {
+			font: 700 16px/1.3 var(--wps-ui-font-heading);
+			color: var(--wps-ui-ink);
+		}
+
+		.wps-ui-empty__text {
+			max-width: 420px;
+			font-size: 13.5px;
+			line-height: 1.5;
+		}
+	}
+
+	// ---- Spinner ----------------------------------------------------------
+	.wps-ui-spinner {
+		display: inline-block;
+		width: 18px;
+		height: 18px;
+		border: 2px solid var(--wps-ui-line);
+		border-top-color: var(--wps-ui-cobalt);
+		border-radius: 50%;
+		animation: wps-ui-spin .7s linear infinite;
+	}
+}
+
+@keyframes wps-ui-tip-in {
+	from {
+		opacity: 0;
+	}
+
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes wps-ui-spin {
+	to {
+		transform: rotate( 360deg );
+	}
+}
+
+// ---- Modal and side panel (mounted on body, so they carry .wps-ui themselves)
+// The tip for a `title` (tooltip.js). It sits on <body>, so it carries the
+// class wps-ui itself; the look is the one of data-wps-ui-tip.
+.wps-ui.wps-ui-tooltip {
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: calc( var(--wps-ui-z-modal) + 10 );
+	display: none;
+	max-width: 260px;
+	padding: 5px 8px;
+	border-radius: 6px;
+	background: var(--wps-ui-ink);
+	color: var(--wps-ui-on-strong);
+	font: 500 11.5px/1.45 var(--wps-ui-font);
+	letter-spacing: 0;
+	text-align: center;
+	overflow-wrap: break-word;
+	pointer-events: none;
+
+	&.is-on {
+		display: block;
+		animation: wps-ui-tip-in .1s ease both;
+	}
+
+	// The arrow points at the middle of the element (set by tooltip.js).
+	&::before {
+		content: "";
+		position: absolute;
+		bottom: 100%;
+		left: var(--wps-ui-tooltip-arrow, 50%);
+		margin-left: -5px;
+		border: 5px solid transparent;
+		border-top-width: 0;
+		border-bottom-color: var(--wps-ui-ink);
+	}
+
+	&.is-above::before {
+		top: 100%;
+		bottom: auto;
+		border-top-width: 5px;
+		border-bottom-width: 0;
+		border-top-color: var(--wps-ui-ink);
+		border-bottom-color: transparent;
+	}
+}
+
+.wps-ui.wps-ui-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: var(--wps-ui-z-modal);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+	background: var(--wps-ui-overlay);
+
+	&.wps-ui-overlay--side {
+		align-items: stretch;
+		justify-content: flex-end;
+		padding: 0;
+	}
+
+	// Open: the backdrop fades in, the box rises and grows a little. Close
+	// (is-closing, set by modal.vue) plays it back, a bit faster. Only
+	// "backwards" on the way in, so no transform stays on the box after it,
+	// which would trap position: fixed children.
+	animation: wps-ui-fade-in .2s ease backwards;
+
+	> .wps-ui-modal {
+		animation: wps-ui-modal-in .22s cubic-bezier( .2, .8, .2, 1 ) backwards;
+	}
+
+	> .wps-ui-side {
+		animation: wps-ui-side-in .24s cubic-bezier( .2, .8, .2, 1 ) backwards;
+	}
+
+	&.is-closing {
+		pointer-events: none;
+		animation: wps-ui-fade-out .16s ease forwards;
+
+		> .wps-ui-modal {
+			animation: wps-ui-modal-out .16s ease forwards;
+		}
+
+		> .wps-ui-side {
+			animation: wps-ui-side-out .16s ease forwards;
+		}
+	}
+
+	@media ( prefers-reduced-motion: reduce ) {
+		&,
+		> .wps-ui-modal,
+		> .wps-ui-side {
+			animation: none;
+		}
+	}
+}
+
+@keyframes wps-ui-fade-in {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes wps-ui-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes wps-ui-modal-in {
+	from {
+		opacity: 0;
+		transform: translateY( 10px ) scale( .97 );
+	}
+}
+
+@keyframes wps-ui-modal-out {
+	to {
+		opacity: 0;
+		transform: translateY( 6px ) scale( .98 );
+	}
+}
+
+@keyframes wps-ui-side-in {
+	from {
+		opacity: .4;
+		transform: translateX( 32px );
+	}
+}
+
+@keyframes wps-ui-side-out {
+	to {
+		opacity: 0;
+		transform: translateX( 32px );
+	}
+}
+
+.wps-ui {
+	.wps-ui-modal {
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		max-width: 560px;
+		max-height: calc( 100vh - 48px );
+		border-radius: 16px;
+		background: var(--wps-ui-surface);
+		box-shadow: var(--wps-ui-shadow-4);
+		overflow: hidden;
+
+		&.wps-ui-modal--wide {
+			max-width: 980px;
+		}
+
+		&.wps-ui-modal--sm {
+			max-width: 420px;
+		}
+	}
+
+	.wps-ui-modal__head {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 16px 20px;
+		border-bottom: 1px solid var(--wps-ui-line-soft);
+
+		.wps-ui-modal__title {
+			flex: 1 1 auto;
+			min-width: 0;
+			font: 700 16px/1.3 var(--wps-ui-font-heading);
+		}
+	}
+
+	.wps-ui-modal__body {
+		flex: 1 1 auto;
+		min-height: 0;
+		padding: 20px;
+		overflow: auto;
+
+		// What is inside goes from edge to edge.
+		&.wps-ui-modal__body--flush {
+			padding: 0;
+		}
+	}
+
+	.wps-ui-modal__foot {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 10px;
+		padding: 14px 20px;
+		border-top: 1px solid var(--wps-ui-line-soft);
+		background: var(--wps-ui-surface-2);
+	}
+
+	// Phones: the head and the foot wrap instead of squeezing their parts.
+	@media ( max-width: 600px ) {
+		.wps-ui-modal__head,
+		.wps-ui-modal__foot {
+			flex-wrap: wrap;
+			padding-inline: 16px;
+		}
+
+		.wps-ui-modal__body:not( .wps-ui-modal__body--flush ) {
+			padding: 16px;
+		}
+	}
+
+	.wps-ui-side {
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		max-width: 460px;
+		height: 100%;
+		background: var(--wps-ui-surface);
+		box-shadow: var(--wps-ui-shadow-3);
+
+		&.wps-ui-side--wide {
+			max-width: 760px;
+		}
+	}
+}
+
+// ---- Busy -------------------------------------------------------------------
+// A veil over the screen while a save runs. The page keeps one
+// <div class="wps-ui-busy"> and the body class turns it on.
+.wps-ui .wps-ui-busy {
+	position: fixed;
+	inset: 0;
+	z-index: var(--wps-ui-z-modal);
+	display: none;
+	align-items: center;
+	justify-content: center;
+	background: var(--wps-ui-veil);
+
+	.wps-ui-spinner {
+		width: 34px;
+		height: 34px;
+		border-width: 3px;
+	}
+}
+
+body.wps-loader--active .wps-ui .wps-ui-busy {
+	display: flex;
+}
+
+@keyframes wps-ui-row-new {
+	0%, 35% {
+		background: var(--wps-ui-success-bg);
+	}
+
+	100% {
+		background: transparent;
+	}
+}

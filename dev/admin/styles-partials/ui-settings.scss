@@ -1,0 +1,88 @@
+// Settings page: parts that only one section needs.
+
+.wps-ui {
+
+	// Dark Mode > How Auto Finds Dark Mode: the steps are asked in this order,
+	// so each row shows its number.
+	.wps-ui-form__box[data-box="color_scheme_detection"] {
+
+		.wps-ui-form__rows {
+			counter-reset: wps-step;
+		}
+
+		.wps-ui-form__rows > .wps-ui-fields > .wps-ui-field {
+
+			> .wps-ui-field__main > .wps-ui-field__head::before {
+				counter-increment: wps-step;
+				content: counter( wps-step );
+				display: inline-flex;
+				flex: none;
+				align-items: center;
+				justify-content: center;
+				width: 22px;
+				height: 22px;
+				margin-inline-end: 10px;
+				border-radius: 50%;
+				background: var( --wps-ui-cobalt-soft );
+				color: var( --wps-ui-cobalt );
+				font: 700 12px/1 var( --wps-ui-font-heading );
+			}
+
+			> .wps-ui-field__help {
+				padding-inline-start: 39px;
+			}
+		}
+	}
+
+	// Custom Detection Rules: the rules take the whole width under the label,
+	// one card per rule, so the five boxes of a rule have room.
+	.wps-ui-form__rows > .wps-ui-fields > .wps-ui-field[data-field="color_scheme_rules"] {
+
+		> .wps-ui-field__main > .wps-ui-field__control {
+			grid-column: 1 / -1;
+			grid-row: 3;
+			max-width: 920px;
+			margin-top: 12px;
+			padding-inline-start: 39px;
+		}
+
+		.wps-ui-repeater__row {
+			align-items: flex-end;
+			gap: 10px;
+			padding: 12px 10px 12px 14px;
+		}
+
+		// One line per rule on a wide screen; the name gets the most room.
+		.wps-ui-repeater__cell {
+			flex: 1 1 0;
+		}
+
+		.wps-ui-repeater__cell[data-cell="name"] {
+			flex-grow: 1.6;
+		}
+
+		@media ( min-width: 1100px ) {
+			.wps-ui-repeater__row {
+				flex-wrap: nowrap;
+			}
+		}
+
+		@media ( max-width: 1099px ) {
+			.wps-ui-repeater__cell {
+				flex-basis: 150px;
+			}
+		}
+
+		.wps-ui-repeater__add {
+			align-self: flex-start;
+		}
+	}
+
+	// A row with a list and nothing to set.
+	.wps-ui-field--static .wps-ui-chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		padding: 6px 0;
+	}
+}

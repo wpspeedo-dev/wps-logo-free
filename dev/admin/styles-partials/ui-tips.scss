@@ -1,0 +1,133 @@
+// The tip of a setting (includes/setting-tips.js), on the editor, the Settings
+// page and the logo form, which has no tokens of its own: hence the fallbacks.
+
+.wps-tip {
+	position: fixed;
+	z-index: 100110;
+	top: 0;
+	left: 0;
+	display: none;
+	box-sizing: border-box;
+	width: max-content;
+	max-width: min( 260px, calc( 100vw - 16px ) );
+	padding: 8px 11px;
+	border-radius: 8px;
+	background: var(--wps-ui-ink, #0B0D33);
+	box-shadow: 0 8px 24px rgba( 11, 13, 51, .22 );
+	color: var(--wps-ui-on-strong, #fff);
+	font: 500 12.5px/1.45 var(--wps-ui-font, inherit);
+	text-align: start;
+	overflow-wrap: break-word;
+	pointer-events: none;
+
+	&.is-on {
+		display: block;
+		animation: wps-tip-in .12s ease both;
+	}
+
+	&::before {
+		content: "";
+		position: absolute;
+		bottom: 100%;
+		left: var(--wps-tip-arrow, 50%);
+		margin-left: -6px;
+		border: 6px solid transparent;
+		border-top-width: 0;
+		border-bottom-color: var(--wps-ui-ink, #0B0D33);
+	}
+
+	&.is-above::before {
+		top: 100%;
+		bottom: auto;
+		border-top-width: 6px;
+		border-bottom-width: 0;
+		border-top-color: var(--wps-ui-ink, #0B0D33);
+		border-bottom-color: transparent;
+	}
+
+	&.has-pictures {
+		width: 324px;
+		max-width: calc( 100vw - 16px );
+		padding: 12px;
+	}
+}
+
+.wps-tip__pictures {
+	display: grid;
+	grid-template-columns: repeat( 3, minmax( 0, 1fr ) );
+	gap: 10px 8px;
+
+	&.wps-tip__pictures--2 {
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	}
+}
+
+.wps-tip__picture {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	min-width: 0;
+	font-size: 11.5px;
+	line-height: 1.3;
+	text-align: center;
+
+	svg {
+		display: block;
+		width: 100%;
+		border-radius: 6px;
+		background: #fff;
+	}
+
+	.is-t { fill: #E4E7F7; }
+	.is-o { fill: #fff; stroke: #B9BEDA; }
+	.is-a { fill: #2436D9; }
+	.is-l { fill: #9BA1C4; }
+	.is-d { fill: #15183F; }
+	.is-w { fill: #fff; }
+	.is-shade { fill: #15183F; opacity: .16; }
+	.is-line { fill: none; stroke: #9BA1C4; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+	.is-p { fill: #15183F; stroke: #fff; stroke-width: 1; }
+}
+
+.wps-tip__text {
+	display: block;
+
+	.wps-tip__pictures + & {
+		margin-top: 10px;
+	}
+}
+
+@keyframes wps-tip-in {
+	from { opacity: 0; }
+}
+
+// The mark: only our tip shows, not the "What is this?" of the core.
+.wps-ui .wps-ui-field__explain[data-wps-ui-tip]::before,
+.wps-ui .wps-ui-field__explain[data-wps-ui-tip]::after {
+	content: none;
+	display: none;
+}
+
+// The mark in the logo form, as the core draws it in the editor (_fields.scss).
+.wps-meta-box--area .wps-ui-field__explain {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	margin-block: -2px;
+	margin-inline: 4px 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	color: #767B9C;
+	cursor: pointer;
+
+	&:hover,
+	&:focus-visible {
+		outline: 0;
+		background: #EDEFFD;
+		color: #2436D9;
+	}
+}

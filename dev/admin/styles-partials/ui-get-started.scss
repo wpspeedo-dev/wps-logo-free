@@ -1,0 +1,799 @@
+// The Get started screen: the steps on one side, a moving picture of the open
+// step on the other, and where to learn more beside them.
+
+.wps-ui {
+
+	.wps-gs {
+		grid-template-columns: minmax( 0, 2.4fr ) minmax( 0, 1fr );
+	}
+
+	// ---- The box with the steps and the picture -------------------------------
+	.wps-gs__stage {
+		display: grid;
+		grid-template-columns: minmax( 0, 1fr ) minmax( 0, 1.2fr );
+		overflow: hidden;
+	}
+
+	.wps-gs__steps {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding: 16px 14px;
+	}
+
+	.wps-gs__progress {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding: 2px 12px 8px;
+
+		.wps-ui-progress {
+			margin: 0;
+			background: var(--wps-ui-track);
+
+			> span {
+				background: var(--wps-ui-success);
+			}
+		}
+	}
+
+	.wps-gs__step {
+		padding: 6px 12px;
+		border: 1px solid transparent;
+		border-radius: 12px;
+
+		&.is-on {
+			border-color: var(--wps-ui-cobalt-line);
+			background: var(--wps-ui-bg);
+		}
+	}
+
+	.wps-gs__head {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		width: 100%;
+		min-height: 44px;
+		padding: 0;
+		border: 0;
+		border-radius: 8px;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-align: start;
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 0;
+			box-shadow: var(--wps-ui-focus);
+		}
+	}
+
+	.wps-gs__mark {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 30px;
+		height: 30px;
+		border: 1.5px solid var(--wps-ui-control-line);
+		border-radius: 50%;
+		background: var(--wps-ui-surface);
+		color: var(--wps-ui-subtle);
+		font-size: 13.5px;
+		font-weight: 700;
+	}
+
+	.wps-gs__step.is-on .wps-gs__mark {
+		border-color: var(--wps-ui-cobalt);
+		background: var(--wps-ui-cobalt);
+		color: var(--wps-ui-on-strong);
+	}
+
+	.wps-gs__step.is-done .wps-gs__mark {
+		border-color: var(--wps-ui-success);
+		background: var(--wps-ui-success);
+		color: var(--wps-ui-on-strong);
+	}
+
+	.wps-gs__name {
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+		min-width: 0;
+	}
+
+	.wps-gs__title {
+		font: 700 15.5px/1.3 var(--wps-ui-font-heading);
+		color: var(--wps-ui-ink);
+	}
+
+	.wps-gs__done {
+		color: var(--wps-ui-success);
+		font-size: var(--wps-ui-text-sm);
+		font-weight: 600;
+	}
+
+	.wps-gs__body {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		padding: 2px 0 10px 44px;
+
+		p {
+			margin: 0;
+			color: var(--wps-ui-subtle);
+			font-size: 14px;
+			line-height: 1.55;
+		}
+
+		.wps-gs__note {
+			color: var(--wps-ui-muted);
+			font-size: var(--wps-ui-text-sm);
+			line-height: 1.5;
+		}
+	}
+
+	.wps-gs__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+
+		.wps-ui-btn {
+			min-height: 40px;
+			text-decoration: none;
+		}
+	}
+
+	// How long until the next picture.
+	.wps-gs__timer {
+		height: 3px;
+		border-radius: 2px;
+		background: var(--wps-ui-track);
+		overflow: hidden;
+
+		span {
+			display: block;
+			height: 100%;
+			background: var(--wps-ui-cobalt);
+			transform-origin: left;
+			animation: wps-gs-fill 6s linear both;
+		}
+	}
+
+	// ---- The picture ---------------------------------------------------------
+	.wps-gs__scene {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 14px;
+		min-height: 440px;
+		padding: 28px;
+		border-inline-start: 1px solid var(--wps-ui-line);
+		background: var(--wps-ui-tint);
+		color: var(--wps-ui-subtle);
+		font-size: 13px;
+		user-select: none;
+	}
+
+	.wps-gs__pop {
+		animation: wps-gs-pop .5s cubic-bezier( .2, .8, .2, 1 ) both;
+	}
+
+	.wps-gs__scene-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		font-weight: 600;
+	}
+
+	.wps-gs__pill {
+		display: inline-flex;
+		align-items: center;
+		align-self: flex-start;
+		gap: 6px;
+		min-height: 32px;
+		padding: 0 12px;
+		border-radius: var(--wps-ui-radius);
+		font-size: 13px;
+		font-weight: 600;
+
+		&.wps-gs__pill--primary {
+			background: var(--wps-ui-cobalt);
+			color: var(--wps-ui-on-strong);
+		}
+
+		&.wps-gs__pill--ai {
+			background: var(--wps-ui-flame);
+			color: var(--wps-ui-on-flame);
+		}
+	}
+
+	// One logo: a mark and a line.
+	.wps-gs__items {
+		display: flex;
+		gap: 12px;
+	}
+
+	.wps-gs__item {
+		display: flex;
+		flex: 1 1 0;
+		flex-direction: column;
+		align-items: center;
+		gap: 8px;
+		min-width: 0;
+		padding: 16px 10px;
+		border: 1px solid var(--wps-ui-line);
+		border-radius: 12px;
+		background: var(--wps-ui-surface);
+		box-shadow: var(--wps-ui-shadow-1);
+
+		i {
+			width: 44px;
+			height: 44px;
+			border-radius: 50%;
+			background: var(--wps-ui-cobalt);
+		}
+
+		b {
+			width: 70%;
+			height: 7px;
+			border-radius: 4px;
+			background: var(--wps-ui-ink-2);
+		}
+
+		em {
+			width: 46%;
+			height: 6px;
+			border-radius: 4px;
+			background: var(--wps-ui-line-strong);
+		}
+
+		&.wps-gs__item--2 i {
+			background: var(--wps-ui-success);
+		}
+
+		&.wps-gs__item--3 i {
+			background: var(--wps-ui-flame);
+		}
+	}
+
+	// A logo: its mark beside its name.
+	.wps-gs--logos .wps-gs__item {
+		flex-direction: row;
+		justify-content: center;
+		padding: 20px 10px;
+
+		i {
+			width: 22px;
+			height: 22px;
+			border-radius: 6px;
+		}
+
+		b {
+			width: 38%;
+			height: 8px;
+		}
+
+		em {
+			display: none;
+		}
+
+		&.wps-gs__item--1 i {
+			border-radius: 50%;
+		}
+
+		&.wps-gs__item--3 i {
+			border-radius: 6px 6px 6px 50%;
+		}
+	}
+
+	.wps-gs__hint {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 13px 16px;
+		border: 1.5px dashed var(--wps-ui-control-line);
+		border-radius: 12px;
+		font-size: 13.5px;
+
+		svg {
+			flex: none;
+			color: var(--wps-ui-cobalt);
+		}
+	}
+
+	.wps-gs__dialog {
+		display: flex;
+		flex-direction: column;
+		align-self: center;
+		gap: 12px;
+		width: 100%;
+		max-width: 360px;
+		padding: 20px;
+		border: 1px solid var(--wps-ui-line);
+		border-radius: var(--wps-ui-radius-box);
+		background: var(--wps-ui-surface);
+		box-shadow: var(--wps-ui-shadow-2);
+
+		strong {
+			font: 700 15px/1.3 var(--wps-ui-font-heading);
+			color: var(--wps-ui-ink);
+		}
+
+		.wps-gs__pill {
+			align-self: flex-end;
+		}
+	}
+
+	.wps-gs__field {
+		display: flex;
+		align-items: center;
+		height: 38px;
+		padding: 0 12px;
+		border: 1.5px solid var(--wps-ui-cobalt);
+		border-radius: var(--wps-ui-radius);
+		box-shadow: var(--wps-ui-focus);
+		color: var(--wps-ui-ink);
+		font-size: 14px;
+
+		i {
+			width: 1.5px;
+			height: 18px;
+			margin-inline-start: 1px;
+			background: var(--wps-ui-ink);
+		}
+	}
+
+	.wps-gs__type {
+		display: inline-block;
+		max-width: 220px;
+		overflow: hidden;
+		white-space: nowrap;
+		animation: wps-gs-type 1.1s steps( 14 ) .3s both;
+	}
+
+	.wps-gs__arrow {
+		display: flex;
+		align-self: center;
+		color: var(--wps-ui-control-line);
+	}
+
+	.wps-gs__code {
+		display: flex;
+		align-items: center;
+		align-self: center;
+		gap: 10px;
+		padding: 9px 9px 9px 14px;
+		border: 1px solid var(--wps-ui-cobalt-line);
+		border-radius: 10px;
+		background: var(--wps-ui-surface);
+
+		code {
+			padding: 0;
+			background: none;
+			color: var(--wps-ui-cobalt);
+			font: 13.5px var(--wps-ui-font-mono);
+		}
+
+		span {
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			padding: 5px 8px;
+			border-radius: var(--wps-ui-radius-sm);
+			background: var(--wps-ui-tint);
+			font-size: 12px;
+			font-weight: 600;
+		}
+	}
+
+	// The two ways to design: by asking or from a demo.
+	.wps-gs__way {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		padding: 16px;
+		border: 1px solid var(--wps-ui-cobalt-line);
+		border-radius: var(--wps-ui-radius-box);
+		background: var(--wps-ui-surface);
+
+		&.wps-gs__way--ai {
+			border-color: var(--wps-ui-pro-line);
+
+			.wps-gs__way-title {
+				color: var(--wps-ui-pro-text);
+			}
+		}
+	}
+
+	.wps-gs__way-title {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+		color: var(--wps-ui-cobalt);
+		font-weight: 700;
+	}
+
+	.wps-gs__way-note {
+		font-size: var(--wps-ui-text-sm);
+		color: var(--wps-ui-muted);
+	}
+
+	.wps-gs__bubble {
+		align-self: flex-start;
+		max-width: 92%;
+		padding: 9px 12px;
+		border-radius: 12px 12px 12px 3px;
+		background: var(--wps-ui-pro-bg);
+		color: var(--wps-ui-ink-2);
+		line-height: 1.45;
+
+		&.wps-gs__bubble--me {
+			align-self: flex-end;
+			border-radius: 12px 12px 3px 12px;
+			background: var(--wps-ui-ink);
+			color: var(--wps-ui-on-strong);
+		}
+	}
+
+	.wps-gs__or {
+		display: flex;
+		align-items: center;
+		align-self: center;
+		justify-content: center;
+		width: 34px;
+		height: 34px;
+		margin: -8px 0;
+		border: 1px solid var(--wps-ui-line-strong);
+		border-radius: 50%;
+		background: var(--wps-ui-surface);
+		font-size: 12px;
+		font-weight: 700;
+	}
+
+	.wps-gs__demos {
+		display: grid;
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+		gap: 8px;
+	}
+
+	.wps-gs__demo {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 4px;
+		height: 46px;
+		border: 1px solid var(--wps-ui-line);
+		border-radius: var(--wps-ui-radius);
+		background: var(--wps-ui-tint);
+
+		i {
+			width: 14px;
+			height: 22px;
+			border-radius: 3px;
+			background: var(--wps-ui-line-strong);
+		}
+
+		&.wps-gs__demo--round i {
+			width: 16px;
+			height: 16px;
+			border-radius: 50%;
+			background: var(--wps-ui-cobalt);
+		}
+
+		&.wps-gs__demo--dark {
+			border-color: var(--wps-ui-ink);
+			background: var(--wps-ui-ink);
+
+			i {
+				width: 20px;
+				height: 26px;
+				background: var(--wps-ui-ink-2);
+			}
+		}
+
+		&.wps-gs__demo--rows {
+			flex-direction: column;
+
+			i {
+				width: 44px;
+				height: 6px;
+			}
+		}
+
+		&.is-picked {
+			border: 2px solid var(--wps-ui-cobalt);
+			background: var(--wps-ui-cobalt-soft);
+		}
+
+		b {
+			position: absolute;
+			top: -8px;
+			inset-inline-end: -8px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 20px;
+			height: 20px;
+			border-radius: 50%;
+			background: var(--wps-ui-cobalt);
+			color: var(--wps-ui-on-strong);
+		}
+	}
+
+	// A page of the site with the shortcode on it.
+	.wps-gs__browser {
+		border: 1px solid var(--wps-ui-line);
+		border-radius: var(--wps-ui-radius-box);
+		background: var(--wps-ui-surface);
+		box-shadow: var(--wps-ui-shadow-2);
+		overflow: hidden;
+	}
+
+	.wps-gs__browser-bar {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 10px 14px;
+		border-bottom: 1px solid var(--wps-ui-line);
+		background: var(--wps-ui-surface-2);
+
+		i {
+			width: 9px;
+			height: 9px;
+			border-radius: 50%;
+			background: var(--wps-ui-track);
+		}
+
+		span {
+			flex: 1 1 auto;
+			margin-inline-start: 10px;
+			padding: 4px 10px;
+			border: 1px solid var(--wps-ui-line);
+			border-radius: var(--wps-ui-radius-sm);
+			background: var(--wps-ui-surface);
+			color: var(--wps-ui-muted);
+			font-size: 12px;
+		}
+	}
+
+	.wps-gs__browser-page {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		padding: 20px 22px 24px;
+
+		> b {
+			width: 38%;
+			height: 12px;
+			border-radius: 5px;
+			background: var(--wps-ui-ink-2);
+		}
+
+		> em {
+			width: 86%;
+			height: 7px;
+			border-radius: 4px;
+			background: var(--wps-ui-line);
+
+			& + em {
+				width: 64%;
+			}
+		}
+
+		code {
+			align-self: flex-start;
+			padding: 6px 10px;
+			border: 1px dashed var(--wps-ui-cobalt);
+			border-radius: 8px;
+			background: var(--wps-ui-cobalt-soft);
+			color: var(--wps-ui-cobalt);
+			font: 12.5px var(--wps-ui-font-mono);
+		}
+
+		.wps-gs__items {
+			gap: 10px;
+		}
+	}
+
+	// ---- Beside the steps ----------------------------------------------------
+	.wps-gs__video {
+		display: block;
+		overflow: hidden;
+		color: inherit;
+		text-decoration: none;
+
+		&:focus-visible {
+			outline: 0;
+			box-shadow: var(--wps-ui-focus);
+		}
+	}
+
+	.wps-gs__video-thumb {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 22px 18px;
+		background: var(--wps-ui-ink);
+
+		.wps-gs__items {
+			width: 100%;
+			gap: 8px;
+			opacity: .5;
+		}
+
+		.wps-gs__item {
+			padding: 12px 8px;
+		}
+	}
+
+	.wps-gs__play {
+		position: absolute;
+		display: flex;
+		border-radius: 50%;
+		background: var(--wps-ui-cobalt);
+		color: var(--wps-ui-on-strong);
+		box-shadow: var(--wps-ui-shadow-3);
+	}
+
+	.wps-gs__video-text {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+		padding: 14px 18px 16px;
+	}
+
+	.wps-gs__links {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		li {
+			margin: 0;
+		}
+
+		a {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			min-height: 44px;
+			padding: 8px 0;
+			color: var(--wps-ui-faint);
+			text-decoration: none;
+
+			&:hover strong {
+				color: var(--wps-ui-cobalt);
+			}
+		}
+
+		.wps-ui-tile {
+			width: 34px;
+			height: 34px;
+		}
+	}
+
+	.wps-gs__link-text {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		min-width: 0;
+
+		strong {
+			color: var(--wps-ui-ink);
+			font-weight: 600;
+		}
+	}
+
+	.wps-gs__pro {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		padding: 18px;
+		border: 1px solid var(--wps-ui-pro-line);
+		border-radius: var(--wps-ui-radius-box);
+		background: var(--wps-ui-pro-bg);
+
+		ul {
+			display: flex;
+			flex-direction: column;
+			gap: 7px;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+
+		li {
+			display: flex;
+			align-items: flex-start;
+			gap: 8px;
+			margin: 0;
+			color: var(--wps-ui-ink-2);
+			font-size: 13.5px;
+			line-height: 1.45;
+
+			svg {
+				flex: none;
+				margin-top: 3px;
+				color: var(--wps-ui-pro-text);
+			}
+		}
+
+		> a {
+			display: inline-flex;
+			align-items: center;
+			align-self: flex-start;
+			gap: 6px;
+			min-height: 44px;
+			color: var(--wps-ui-pro-text);
+			font-size: 13.5px;
+			font-weight: 600;
+		}
+	}
+
+	.wps-gs__pro-head {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+
+		h2 {
+			margin: 0;
+		}
+	}
+
+	// ---- Narrow screens -------------------------------------------------------
+	@media ( max-width: 1180px ) {
+		.wps-gs {
+			grid-template-columns: minmax( 0, 1fr );
+		}
+	}
+
+	@media ( max-width: 782px ) {
+		.wps-gs__stage {
+			grid-template-columns: minmax( 0, 1fr );
+		}
+
+		.wps-gs__scene {
+			min-height: 0;
+			padding: 20px;
+			border-inline-start: 0;
+			border-top: 1px solid var(--wps-ui-line);
+		}
+
+		.wps-gs__body {
+			padding-inline-start: 0;
+		}
+	}
+
+	// Nothing moves for visitors who asked for less motion.
+	@media ( prefers-reduced-motion: reduce ) {
+		.wps-gs__pop,
+		.wps-gs__type,
+		.wps-gs__timer span {
+			animation: none;
+		}
+	}
+}
+
+// Each starts from its hidden state and ends as the styles above draw it.
+@keyframes wps-gs-pop {
+	from {
+		opacity: 0;
+		transform: translateY( 12px ) scale( .94 );
+	}
+}
+
+@keyframes wps-gs-type {
+	from {
+		max-width: 0;
+	}
+}
+
+@keyframes wps-gs-fill {
+	from {
+		transform: scaleX( 0 );
+	}
+}

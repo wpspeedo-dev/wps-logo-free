@@ -1,0 +1,64 @@
+// Entrance animation (Advance > Animation), with modules/animations.js.
+//
+//   .wps-widget--logo[data-wps-anim="fade-up"][data-wps-anim-order="sequence"]
+//       .wps-widget--item      the column of a logo: the entrance runs here,
+//                              so the hover of the tile inside stays free
+//
+// The script arms the widget (.wps-anim--armed): only then the logos start
+// hidden, so they stay visible when the script does not run. A logo that
+// scrolls into view gets .wps-anim--in and, when it has arrived,
+// .wps-anim--done; no rule here matches a logo that is done. A marquee comes
+// in as one piece: the strip, never each logo.
+//
+// Free: Fade and Fade up, One by one and All together. The rest is Pro.
+
+.wps-widget--logo.wps-anim--armed[data-wps-anim] {
+
+    .wps-widget--item:not(.wps-anim--done),
+    &.wps-logo--type-marquee .wps-logo--marquee:not(.wps-anim--done) {
+        opacity: 0;
+        will-change: opacity, transform;
+    }
+
+    .wps-widget--item.wps-anim--in:not(.wps-anim--done),
+    &.wps-logo--type-marquee .wps-logo--marquee.wps-anim--in:not(.wps-anim--done) {
+        opacity: 1;
+        transform: none;
+        filter: none;
+        clip-path: inset(0 0 0 0);
+        transition:
+            opacity var(--wps-anim-duration) ease,
+            transform var(--wps-anim-duration) cubic-bezier(.2, .7, .2, 1),
+            filter var(--wps-anim-duration) ease,
+            clip-path var(--wps-anim-duration) cubic-bezier(.2, .7, .2, 1);
+        transition-delay: calc(var(--wps-i, 0) * var(--wps-anim-stagger));
+    }
+
+    // In a marquee the logos themselves never hide.
+    &.wps-logo--type-marquee .wps-widget--item {
+        opacity: 1;
+        transform: none;
+        filter: none;
+        clip-path: none;
+        transition: none;
+    }
+}
+
+.wps-anim--armed[data-wps-anim="fade-up"] .wps-widget--item:not(.wps-anim--in),
+.wps-anim--armed[data-wps-anim="fade-up"] .wps-logo--marquee:not(.wps-anim--in) {
+    transform: translate3d(0, var(--wps-anim-distance), 0);
+}
+
+
+// No motion for visitors who ask for none: the script does not arm the
+// widget, and nothing hides even if it did.
+@media (prefers-reduced-motion: reduce) {
+    .wps-widget--logo.wps-anim--armed[data-wps-anim] .wps-widget--item,
+    .wps-widget--logo.wps-anim--armed[data-wps-anim] .wps-logo--marquee {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+        clip-path: none !important;
+        transition: none !important;
+    }
+}

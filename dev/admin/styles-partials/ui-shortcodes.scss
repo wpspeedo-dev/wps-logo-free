@@ -1,0 +1,301 @@
+// The Shortcodes list in the new look: the "Used on" cell and its popover.
+// The rest of the screen is made of core components.
+
+.wps-ui {
+
+	.wps-ui-table--shortcodes {
+		// Name and id stay on one line while the name is short; the table
+		// scrolls inside its box when the window is narrow.
+		td:nth-child(3) {
+			min-width: 190px;
+		}
+
+		.wps-ui-copy {
+			min-width: 176px;
+			max-width: 250px;
+		}
+	}
+
+	// Phones: each row is a card. Check box, type and menu on top, then the
+	// name, the pages it is used on and the shortcode to copy. The PHP code
+	// is for theme files, so it stays on bigger screens.
+	@media ( max-width: 600px ) {
+		.wps-ui-tablebox .wps-ui-table--shortcodes {
+			&,
+			tbody {
+				display: block;
+			}
+
+			thead {
+				display: none;
+			}
+
+			tbody tr {
+				display: grid;
+				grid-template-columns: auto minmax( 0, 1fr ) auto;
+				grid-template-areas:
+					"check type menu"
+					"name name name"
+					"used used used"
+					"code code code";
+				align-items: center;
+				gap: 6px 12px;
+				padding: 14px 16px;
+				border-bottom: 1px solid var(--wps-ui-line-soft);
+
+				&:last-child {
+					border-bottom: 0;
+				}
+
+				&:hover {
+					background: var(--wps-ui-surface-2);
+				}
+
+				&.is-selected {
+					background: var(--wps-ui-cobalt-soft);
+				}
+			}
+
+			// The row takes the hover and selected colour, not each cell.
+			tbody tr:hover td,
+			tbody tr.is-selected td {
+				background: transparent;
+			}
+
+			// Over the padding of the first and last cell of a table box.
+			tbody tr td,
+			tbody tr td:first-child,
+			tbody tr td:last-child {
+				display: block;
+				min-width: 0;
+				padding: 0;
+				border: 0;
+			}
+
+			td:nth-child(1) { grid-area: check; }
+			td:nth-child(2) { grid-area: type; }
+			td:nth-child(3) { grid-area: name; min-width: 0; }
+			td:nth-child(4) { grid-area: used; }
+			td:nth-child(5) { grid-area: code; }
+			td:nth-child(6) { display: none; }
+			td:nth-child(7) { grid-area: menu; }
+
+			.wps-ui-copy {
+				min-width: 0;
+				max-width: none;
+			}
+
+			.wps-usage {
+				max-width: 100%;
+			}
+
+			// The "nothing found" row stays one plain cell.
+			tr.wps-ui-table__empty {
+				display: block;
+
+				td {
+					display: block;
+				}
+			}
+		}
+	}
+
+	// One line of chips, never taller than the row.
+	.wps-usage {
+		display: flex;
+		align-items: center;
+		flex-wrap: nowrap;
+		gap: 6px;
+		min-width: 0;
+		max-width: 300px;
+	}
+
+	.wps-usage-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		flex: 0 0 auto;
+		max-width: 100%;
+		height: 26px;
+		padding: 0 8px;
+		border: 1px solid transparent;
+		border-radius: 6px;
+		background: var(--wps-ui-tint);
+		color: var(--wps-ui-ink);
+		font-size: var(--wps-ui-text-sm);
+		font-weight: 500;
+		line-height: 1;
+		white-space: nowrap;
+		text-decoration: none;
+		font-variant-numeric: tabular-nums;
+
+		&:is(a):hover,
+		&:is(a):focus-visible {
+			border-color: var(--wps-ui-cobalt);
+			background: var(--wps-ui-cobalt-soft);
+			color: var(--wps-ui-cobalt);
+			box-shadow: none;
+		}
+
+		&:is(a):focus-visible {
+			box-shadow: var(--wps-ui-focus);
+		}
+
+		// Draft, pending, private: not on the live site.
+		&.is-draft {
+			border: 1px dashed var(--wps-ui-control-line);
+			background: transparent;
+			color: var(--wps-ui-muted);
+		}
+
+		&--wide {
+			flex: 0 1 auto;
+			min-width: 0;
+		}
+
+		&__id {
+			color: var(--wps-ui-muted);
+		}
+
+		&__title {
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+	}
+
+	.wps-usage-more {
+		flex: 0 0 auto;
+		height: 26px;
+		padding: 0 8px;
+		border: 1px solid var(--wps-ui-cobalt);
+		border-radius: 6px;
+		background: var(--wps-ui-surface);
+		color: var(--wps-ui-cobalt);
+		font: 600 12.5px/1 var(--wps-ui-font);
+		white-space: nowrap;
+		cursor: pointer;
+		outline: 0;
+
+		&:hover,
+		&[aria-expanded="true"] {
+			background: var(--wps-ui-cobalt-soft);
+		}
+
+		&:focus-visible {
+			box-shadow: var(--wps-ui-focus);
+		}
+	}
+}
+
+// The popover is drawn in <body>, outside the screen, so it brings the tokens.
+.wps-usage-popover {
+	@include wps-ui-tokens;
+
+	font-family: var(--wps-ui-font);
+
+	.v-popper__inner {
+		border: 1px solid var(--wps-ui-line);
+		border-radius: 12px;
+		background: var(--wps-ui-surface);
+		box-shadow: var(--wps-ui-shadow-3);
+	}
+
+	.v-popper__arrow-container {
+		display: none;
+	}
+
+	.wps-usage-popover__box {
+		color: var(--wps-ui-ink);
+		font-size: 13.5px;
+	}
+
+	.wps-usage-popover__head {
+		padding: 12px 10px 10px;
+		padding-inline-start: 16px;
+		border-bottom: 1px solid var(--wps-ui-line-soft);
+		font-size: 14px;
+
+		strong {
+			font-family: var(--wps-ui-font-heading);
+			font-weight: 700;
+		}
+	}
+
+	.wps-usage-popover__close {
+		width: 30px;
+		height: 30px;
+		border-radius: 8px;
+		color: var(--wps-ui-muted);
+
+		&:hover,
+		&:focus-visible {
+			background: var(--wps-ui-tint);
+			color: var(--wps-ui-ink);
+			outline: 0;
+		}
+	}
+
+	.wps-usage-popover__filter {
+		padding: 12px 16px 2px;
+
+		input {
+			height: 34px;
+			min-height: 0;
+			padding: 0 10px;
+			border: 1px solid var(--wps-ui-control-line);
+			border-radius: 8px;
+			color: var(--wps-ui-ink);
+			font: 400 13.5px/1.4 var(--wps-ui-font);
+
+			&:focus {
+				border-color: var(--wps-ui-cobalt);
+				box-shadow: var(--wps-ui-focus);
+			}
+		}
+	}
+
+	.wps-usage-popover__item {
+		padding: 7px 16px;
+
+		&:hover {
+			background: var(--wps-ui-surface-2);
+		}
+
+		&.is-draft .wps-usage-popover__title {
+			color: var(--wps-ui-muted);
+		}
+	}
+
+	.wps-usage-popover__id,
+	.wps-usage-popover__meta {
+		color: var(--wps-ui-muted);
+	}
+
+	.wps-usage-popover__actions a {
+		color: var(--wps-ui-cobalt);
+		font-weight: 500;
+		text-decoration: underline;
+		box-shadow: none;
+		outline: 0;
+
+		&:hover {
+			color: var(--wps-ui-cobalt-hover);
+		}
+
+		&:focus-visible {
+			box-shadow: var(--wps-ui-focus);
+			border-radius: 4px;
+		}
+	}
+
+	.wps-usage-popover__none,
+	.wps-usage-popover__foot {
+		padding: 8px 16px;
+		color: var(--wps-ui-muted);
+	}
+
+	.wps-usage-popover__foot {
+		border-top: 1px solid var(--wps-ui-line-soft);
+	}
+}

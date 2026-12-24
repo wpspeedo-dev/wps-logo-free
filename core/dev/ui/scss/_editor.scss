@@ -1,0 +1,570 @@
+// The editor: a bar on top, the tabs on a rail, the settings panel and the
+// live preview. It covers the whole window.
+
+.wps-ui.wps-ui-editor {
+	position: fixed;
+	inset: 0;
+	// Over the admin bar (99999); windows of this UI open over it (--wps-ui-z-modal).
+	z-index: 100000;
+	display: flex;
+	flex-direction: column;
+	background: var(--wps-ui-bg);
+}
+
+.wps-ui {
+
+	// ---- Top bar ------------------------------------------------------------
+	.wps-ui-editor__bar {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		flex: none;
+		height: 56px;
+		padding: 0 12px;
+		border-bottom: 1px solid var(--wps-ui-line);
+		background: var(--wps-ui-surface);
+	}
+
+	.wps-ui-editor__id {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.wps-ui-editor__name {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		max-width: 280px;
+
+		strong {
+			font: 600 14.5px/1.25 var(--wps-ui-font);
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+
+		small {
+			font-size: 12px;
+			line-height: 1.3;
+			color: var(--wps-ui-muted);
+			white-space: nowrap;
+
+			&.is-dirty {
+				color: var(--wps-ui-pro-text);
+			}
+		}
+	}
+
+	.wps-ui-editor__center {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		flex: none;
+	}
+
+	.wps-ui-editor__actions {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 8px;
+		// Never narrower than its buttons: the name on the other side gives way.
+		flex: 1 0 auto;
+	}
+
+	// The preview background: a button, and under it a few colors and a box for any other.
+	.wps-ui-editor__bg-swatch {
+		flex: none;
+		width: 18px;
+		height: 18px;
+		border: 1px solid var(--wps-ui-swatch-line);
+		border-radius: 50%;
+	}
+
+	// Drawn like the other switches of the bar: the swatch says the color, the tip the name.
+	.wps-ui-editor__bg-btn {
+		color: var(--wps-ui-ink);
+
+		.wps-ui-editor__bg-swatch {
+			width: 16px;
+			height: 16px;
+		}
+
+		> .wps-ui-icon {
+			color: var(--wps-ui-muted);
+			transition: transform .15s ease;
+		}
+
+		&:hover,
+		&.is-open {
+			background: var(--wps-ui-surface);
+			box-shadow: var(--wps-ui-shadow-1);
+		}
+
+		&.is-open > .wps-ui-icon {
+			transform: rotate( 180deg );
+		}
+	}
+
+	.wps-ui-editor__bar-sep {
+		flex: none;
+		width: 1px;
+		height: 24px;
+		background: var(--wps-ui-line);
+	}
+
+	.wps-ui-editor__bg-box {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		width: 288px;
+		padding: 6px 6px 4px;
+	}
+
+	.wps-ui-editor__bg-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: 24px;
+
+		strong {
+			font-size: 13.5px;
+		}
+	}
+
+	// Which mode the background is for.
+	.wps-ui-editor__bg-mode {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		margin-inline-start: 8px;
+		color: var(--wps-ui-muted);
+		font-weight: 500;
+		font-size: 12px;
+	}
+
+	.wps-ui-editor__bg-reset {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		padding: 2px 6px;
+		border: 0;
+		border-radius: 6px;
+		background: none;
+		color: var(--wps-ui-muted);
+		font: 500 12px/1.3 var(--wps-ui-font);
+		cursor: pointer;
+
+		&:hover {
+			background: var(--wps-ui-tint);
+			color: var(--wps-ui-ink);
+		}
+	}
+
+	.wps-ui-editor__bg-presets {
+		display: grid;
+		grid-template-columns: repeat( 8, 1fr );
+		gap: 6px;
+
+		button {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			aspect-ratio: 1;
+			width: 100%;
+			padding: 0;
+			border: 1px solid var(--wps-ui-swatch-line);
+			border-radius: 50%;
+			color: var(--wps-ui-ink);
+			cursor: pointer;
+			outline: 0;
+			transition: transform .12s ease;
+
+			.wps-ui-icon {
+				opacity: 0;
+			}
+
+			&.is-dark {
+				color: #fff;
+			}
+
+			&:hover {
+				transform: scale( 1.08 );
+			}
+
+			&:focus-visible,
+			&.is-on {
+				box-shadow: 0 0 0 2px var(--wps-ui-surface), 0 0 0 4px var(--wps-ui-cobalt);
+			}
+
+			&.is-on .wps-ui-icon {
+				opacity: 1;
+			}
+		}
+	}
+
+	.wps-ui-editor__bg-custom {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+
+		.wps-ui-input {
+			flex: 1 1 auto;
+			min-width: 0;
+		}
+	}
+
+	// The color picker of the browser, drawn as a swatch.
+	.wps-ui-editor__bg-picker {
+		position: relative;
+		flex: none;
+		width: 36px;
+		height: 36px;
+		border: 1px solid var(--wps-ui-swatch-line);
+		border-radius: var(--wps-ui-radius);
+		cursor: pointer;
+		box-shadow: inset 0 0 0 2px var(--wps-ui-surface);
+
+		input {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			opacity: 0;
+			cursor: pointer;
+		}
+
+		&:focus-within {
+			box-shadow: inset 0 0 0 2px var(--wps-ui-surface), var(--wps-ui-focus);
+		}
+	}
+
+	.wps-ui-editor__bg-note {
+		display: flex;
+		gap: 6px;
+		margin: 0;
+		padding-top: 10px;
+		border-top: 1px solid var(--wps-ui-line-soft);
+		color: var(--wps-ui-muted);
+		font: 400 12px/1.45 var(--wps-ui-font);
+
+		.wps-ui-icon {
+			flex: none;
+			margin-top: 1px;
+			color: var(--wps-ui-faint);
+		}
+	}
+
+	// Copy buttons: the text to copy sits in a field next to the button, out of sight.
+	.wps-ui-editor__copy {
+		position: relative;
+		display: inline-flex;
+	}
+
+	.wps-ui-editor__code {
+		position: absolute;
+		inset-inline-start: 0;
+		bottom: 0;
+		width: 1px;
+		height: 1px;
+		min-height: 0;
+		padding: 0;
+		border: 0;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.wps-ui-editor__tab-icon {
+		font-size: 16px;
+		line-height: 20px;
+	}
+
+	// ---- Body ---------------------------------------------------------------
+	.wps-ui-editor__body {
+		position: relative;
+		display: flex;
+		flex: 1 1 auto;
+		min-height: 0;
+	}
+
+	.wps-ui-editor__rail {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 2px;
+		flex: none;
+		width: 76px;
+		padding: 10px 7px;
+		border-inline-end: 1px solid var(--wps-ui-line);
+		background: var(--wps-ui-surface);
+		overflow-y: auto;
+	}
+
+	.wps-ui-editor__tab {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 4px;
+		padding: 9px 2px 7px;
+		border: 0;
+		border-radius: 10px;
+		background: none;
+		color: var(--wps-ui-subtle);
+		font: 500 12px/1.2 var(--wps-ui-font);
+		cursor: pointer;
+		outline: 0;
+
+		&:hover {
+			background: var(--wps-ui-tint);
+			color: var(--wps-ui-ink);
+		}
+
+		&:focus-visible {
+			box-shadow: var(--wps-ui-focus);
+		}
+
+		&.is-on {
+			background: var(--wps-ui-cobalt-soft);
+			color: var(--wps-ui-cobalt);
+			font-weight: 600;
+		}
+	}
+
+	.wps-ui-editor__panel {
+		display: flex;
+		flex-direction: column;
+		flex: none;
+		width: 320px;
+		border-inline-end: 1px solid var(--wps-ui-line);
+		background: var(--wps-ui-surface);
+	}
+
+	.wps-ui-editor__panel-head {
+		flex: none;
+		padding: 14px 14px 10px;
+		border-bottom: 1px solid var(--wps-ui-line-soft);
+
+		h2 {
+			margin: 0;
+			font: 700 16px/1.3 var(--wps-ui-font-heading);
+		}
+	}
+
+	.wps-ui-editor__panel-title {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		margin-bottom: 10px;
+	}
+
+	.wps-ui-editor__pin {
+		color: var(--wps-ui-faint);
+
+		.wps-ui-icon {
+			transform: rotate( 45deg );
+			transition: transform .15s ease;
+		}
+
+		&.is-on {
+			background: var(--wps-ui-cobalt-soft);
+			color: var(--wps-ui-cobalt);
+
+			.wps-ui-icon {
+				transform: none;
+			}
+		}
+	}
+
+	// The panel over the preview (the default): it slides out while the mouse
+	// is on the tabs or on it, and the preview keeps the whole width.
+	.wps-ui-editor__body.is-panel-float {
+
+		.wps-ui-editor__rail {
+			position: relative;
+			z-index: 16;
+		}
+
+		.wps-ui-editor__panel {
+			position: absolute;
+			top: 0;
+			bottom: 0;
+			inset-inline-start: 76px;
+			z-index: 15;
+			box-shadow: var(--wps-ui-shadow-3);
+			opacity: 0;
+			visibility: hidden;
+			transform: translateX( -12px );
+			transition: opacity .16s ease, transform .16s ease, visibility 0s linear .16s;
+		}
+
+		&.is-panel-shown .wps-ui-editor__panel {
+			opacity: 1;
+			visibility: visible;
+			transform: none;
+			transition: opacity .16s ease, transform .16s ease, visibility 0s;
+		}
+	}
+
+	[dir="rtl"] & .wps-ui-editor__body.is-panel-float .wps-ui-editor__panel {
+		transform: translateX( 12px );
+	}
+
+	@media ( prefers-reduced-motion: reduce ) {
+		.wps-ui-editor__body.is-panel-float .wps-ui-editor__panel {
+			transform: none;
+			transition: none;
+		}
+	}
+
+	.wps-ui-editor__sections {
+		flex: 1 1 auto;
+		min-height: 0;
+		padding: 2px 14px 40px;
+		overflow-y: auto;
+		scrollbar-width: thin;
+		scrollbar-color: var(--wps-ui-line-strong) transparent;
+	}
+
+	// ---- Preview --------------------------------------------------------------
+	.wps-ui-editor__stage {
+		position: relative;
+		display: flex;
+		align-items: stretch;
+		justify-content: center;
+		flex: 1 1 auto;
+		min-width: 0;
+		padding: 0;
+		background-color: var(--wps-ui-bg);
+		background-image: radial-gradient( var(--wps-ui-track) 1px, transparent 1px );
+		background-size: 16px 16px;
+		overflow: auto;
+	}
+
+	// The box takes the room of the page as it is shown; the page inside has
+	// its own width and is scaled to the box when it is wider.
+	.wps-ui-editor__frame-box {
+		position: relative;
+		flex: none;
+		background: var(--wps-ui-surface);
+		overflow: hidden;
+	}
+
+	.wps-ui-editor__frame {
+		position: absolute;
+		top: 0;
+		left: 0;
+		transform-origin: 0 0;
+
+		iframe {
+			display: block;
+			width: 100%;
+			height: 100%;
+			border: 0;
+		}
+	}
+
+	.wps-ui-editor__stage--desktop {
+		align-items: flex-start;
+		justify-content: flex-start;
+		overflow: hidden;
+	}
+
+	// The preview at its real size: it scrolls sideways instead of scaling.
+	.wps-ui-editor__body.is-actual-size .wps-ui-editor__stage {
+		justify-content: flex-start;
+		overflow-x: auto;
+		overflow-y: hidden;
+
+		.wps-ui-editor__frame-box {
+			margin-inline: auto;
+		}
+	}
+
+	// Only the preview: the tabs, the panel and the side windows step aside.
+	.wps-ui-editor__body.is-focus {
+		.wps-ui-editor__rail,
+		.wps-ui-editor__panel,
+		.wps-ai,
+		.wps-ui-editor__ai-bubble {
+			display: none !important;
+		}
+	}
+
+	.wps-ui-editor__zoom .wps-ui-seg__item {
+		min-width: 46px;
+		font-variant-numeric: tabular-nums;
+	}
+
+	// A device: a dark rim around the page.
+	.wps-ui-editor__stage--tablet,
+	.wps-ui-editor__stage--small_tablet,
+	.wps-ui-editor__stage--mobile {
+		align-items: flex-start;
+		padding: 24px;
+		overflow: hidden;
+
+		.wps-ui-editor__frame-box {
+			box-sizing: content-box;
+			border: 8px solid var(--wps-ui-ink);
+			border-radius: 22px;
+			box-shadow: var(--wps-ui-shadow-3);
+		}
+	}
+
+	.wps-ui-editor__loading {
+		position: absolute;
+		inset: 0;
+		z-index: 5;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: var(--wps-ui-veil);
+		pointer-events: none;
+
+		.wps-ui-spinner {
+			width: 30px;
+			height: 30px;
+			border-width: 3px;
+		}
+	}
+}
+
+@media ( max-width: 1100px ) {
+	.wps-ui {
+		.wps-ui-editor__panel {
+			width: 290px;
+		}
+
+		.wps-ui-editor__hide-narrow {
+			display: none;
+		}
+	}
+}
+
+@media ( max-width: 1000px ) {
+	.wps-ui {
+		.wps-ui-editor__hide-small {
+			display: none;
+		}
+	}
+}
+
+@media ( max-width: 900px ) {
+	.wps-ui {
+		.wps-ui-editor__bar {
+			gap: 8px;
+			padding-inline: 8px;
+		}
+
+		.wps-ui-editor__name {
+			display: none;
+		}
+
+		.wps-ui-editor__panel {
+			width: 260px;
+		}
+	}
+}

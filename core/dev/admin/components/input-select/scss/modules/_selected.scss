@@ -1,0 +1,63 @@
+/* Selected Tags */
+
+.vs__selected {
+  background-color: $vs-selected-bg;
+
+  border: $vs-selected-border-width $vs-selected-border-style $vs-selected-border-color;
+  border: 1px solid #ccc;
+
+  border-radius: $vs-border-radius;
+  border-radius: 4px;
+
+
+  color: map_get($vs-colors, 'dark');
+
+  line-height: $vs-component-line-height;
+  line-height: 20px;
+
+  z-index: 0;
+  margin: 2px;
+  padding: 3px 8px;
+  transition: color .15s ease;
+  display: inline-block;
+}
+
+.vs__deselect {
+  display: inline-flex;
+  appearance: none;
+  margin-left: 4px !important;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  background: none;
+  fill: $vs-controls-color;
+  text-shadow: $vs-controls-deselect-text-shadow;
+}
+
+/* States */
+
+.vs--single {
+  .vs__selected {
+
+    position: absolute;
+    height: $vs__single_selected_height;
+    line-height: $vs__single_selected_height;
+    margin: 0px;
+    padding: 0px $vs__single_selected_x_padding;
+    background-color: transparent;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    width: calc(100% - 30px);
+    border: none;
+    top: 0;
+    left: 0;
+    color: #fff;
+  }
+  &.vs--open .vs__selected {
+    color: $placeholder_color;
+  }
+  &.vs--searching .vs__selected {
+    display: none !important;
+  }
+}

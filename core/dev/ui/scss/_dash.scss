@@ -1,0 +1,312 @@
+// A start screen: what to do first, the latest items, a few numbers, what
+// is new and where to get help.
+
+.wps-ui {
+
+	// ---- Two columns: the wider one first -----------------------------------
+	.wps-ui-dash {
+		display: grid;
+		grid-template-columns: minmax( 0, 1.5fr ) minmax( 0, 1fr );
+		align-items: start;
+		gap: 20px;
+	}
+
+	.wps-ui-dash__col {
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+		min-width: 0;
+
+		&.wps-ui-dash__col--side {
+			gap: 16px;
+		}
+	}
+
+	// ---- A box of the screen: one line on top, then the content --------------
+	.wps-ui-card {
+		padding: 18px 20px;
+	}
+
+	.wps-ui-card__head {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin-bottom: 8px;
+
+		a {
+			font-size: var(--wps-ui-text-sm);
+			font-weight: 500;
+		}
+	}
+
+	// A title that is a small tag ("What's new").
+	.wps-ui-card__tag {
+		display: flex;
+		font: inherit;
+	}
+
+	// The box that asks for a wish in words (orange: the color of the assistant).
+	.wps-ui-card--ai {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		border-color: var(--wps-ui-pro-line);
+		// Starts halfway between the two tokens, ends on the surface.
+		background: linear-gradient( 180deg, var(--wps-ui-pro-bg) -100%, var(--wps-ui-surface) 100% );
+
+		.wps-ui-card__kicker {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			color: var(--wps-ui-pro-text);
+			font-weight: 600;
+		}
+
+		.wps-ui-card__lead {
+			font-size: 18px;
+		}
+
+		.wps-ui-textarea {
+			min-height: 70px;
+		}
+
+		form {
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+		}
+	}
+
+	// ---- How far along: a thin bar --------------------------------------------
+	.wps-ui-progress {
+		height: 6px;
+		margin-bottom: 8px;
+		border-radius: 3px;
+		background: var(--wps-ui-cobalt-soft);
+		overflow: hidden;
+
+		> span {
+			display: block;
+			height: 100%;
+			border-radius: 3px;
+			background: var(--wps-ui-cobalt);
+			transition: width .2s ease;
+		}
+	}
+
+	// ---- Steps: a mark, what to do, where to do it --------------------------
+	.wps-ui-steps {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+	}
+
+	.wps-ui-step {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 10px 4px;
+
+		&.is-done .wps-ui-step__mark {
+			border-color: var(--wps-ui-cobalt);
+			background: var(--wps-ui-cobalt);
+			color: var(--wps-ui-on-strong);
+		}
+
+		&.is-done .wps-ui-step__title {
+			color: var(--wps-ui-muted);
+		}
+	}
+
+	.wps-ui-step__mark {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 24px;
+		height: 24px;
+		border: 1.5px solid var(--wps-ui-control-line);
+		border-radius: 50%;
+		background: var(--wps-ui-surface);
+	}
+
+	.wps-ui-step__text {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.wps-ui-step__title {
+		font-weight: 600;
+	}
+
+	.wps-ui-step__link {
+		flex: none;
+		font-size: var(--wps-ui-text-sm);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	// ---- Rows: an icon, a name, a note, one action --------------------------
+	.wps-ui-rows__item {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 10px 0;
+		border-top: 1px solid var(--wps-ui-tint);
+
+		&:first-child {
+			border-top: 0;
+		}
+
+		.wps-ui-tile {
+			width: 32px;
+			height: 32px;
+		}
+	}
+
+	.wps-ui-rows__name {
+		flex: 1 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		color: var(--wps-ui-ink);
+		font-weight: 600;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+
+		&:hover {
+			color: var(--wps-ui-cobalt);
+		}
+	}
+
+	.wps-ui-rows__note {
+		flex: none;
+		color: var(--wps-ui-muted);
+		font-size: var(--wps-ui-text-sm);
+		white-space: nowrap;
+	}
+
+	// The action of a row is quiet until the row is pointed at or the button has
+	// the focus: a column of full buttons would ask for a click on every line.
+	.wps-ui-rows__item .wps-ui-btn.wps-ui-rows__action {
+		border-color: var(--wps-ui-line);
+		background: transparent;
+		color: var(--wps-ui-subtle);
+		font-weight: 500;
+	}
+
+	.wps-ui-rows__item:hover .wps-ui-btn.wps-ui-rows__action,
+	.wps-ui-rows__item .wps-ui-btn.wps-ui-rows__action:hover,
+	.wps-ui-rows__item .wps-ui-btn.wps-ui-rows__action:focus-visible {
+		border-color: var(--wps-ui-cobalt-line);
+		background: var(--wps-ui-cobalt-soft);
+		color: var(--wps-ui-cobalt);
+	}
+
+	// ---- A few numbers side by side -----------------------------------------
+	.wps-ui-stats {
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax( 0, 1fr );
+		gap: 10px;
+	}
+
+	.wps-ui-stat {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		padding: 12px 14px;
+		border: 1px solid var(--wps-ui-line);
+		border-radius: var(--wps-ui-radius-box);
+		background: var(--wps-ui-surface);
+		color: var(--wps-ui-ink);
+		text-decoration: none;
+
+		&:hover {
+			border-color: var(--wps-ui-cobalt-line);
+			color: var(--wps-ui-ink);
+		}
+
+		&:focus-visible {
+			border-color: var(--wps-ui-cobalt);
+			border-radius: var(--wps-ui-radius-box);
+		}
+	}
+
+	.wps-ui-stat__label {
+		overflow: hidden;
+		color: var(--wps-ui-muted);
+		font-size: var(--wps-ui-text-sm);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.wps-ui-stat__value {
+		font: 700 22px/1.3 var(--wps-ui-font-heading);
+	}
+
+	// ---- A short list: an icon and a line -----------------------------------
+	.wps-ui-lines {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		font-size: var(--wps-ui-text-sm);
+
+		> li,
+		> li > a {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		> li > .wps-ui-icon {
+			color: var(--wps-ui-cobalt);
+		}
+
+		> li.is-ai > .wps-ui-icon {
+			color: var(--wps-ui-pro-text);
+		}
+
+		// Each line with its icon in a tile, and a rule between the lines.
+		&.wps-ui-lines--tiles {
+			gap: 0;
+			color: var(--wps-ui-ink);
+			font-size: var(--wps-ui-text);
+			font-weight: 500;
+
+			> li {
+				gap: 12px;
+				padding: 9px 0;
+				border-top: 1px solid var(--wps-ui-tint);
+
+				&:first-child {
+					padding-top: 0;
+					border-top: 0;
+				}
+
+				&:last-child {
+					padding-bottom: 0;
+				}
+			}
+
+			> li.is-ai > .wps-ui-tile {
+				background: var(--wps-ui-pro-bg);
+				color: var(--wps-ui-pro-text);
+			}
+		}
+	}
+
+	// ---- Narrow windows -----------------------------------------------------
+	@media ( max-width: 960px ) {
+		.wps-ui-dash {
+			grid-template-columns: minmax( 0, 1fr );
+		}
+	}
+
+	@media ( max-width: 600px ) {
+		.wps-ui-rows__note {
+			display: none;
+		}
+	}
+}

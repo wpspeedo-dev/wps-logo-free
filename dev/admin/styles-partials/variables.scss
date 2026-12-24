@@ -1,0 +1,48 @@
+@use "sass:color";
+$wp_body_color              : #edeff3;
+
+$brand_color				: #1f2fd6; // WPSpeedo Cobalt
+$brand_color_dark			: color.adjust($brand_color, $lightness: -6%);
+$brand_color_light			: color.adjust($brand_color, $lightness: 3%);
+
+$primary_color				: #1f2fd6; // WPSpeedo Cobalt
+$primary_color_dark		    : color.adjust($primary_color, $lightness: -6%);
+$primary_color_light		: color.adjust($primary_color, $lightness: 3%);
+
+$secondary_color            : #ff7a45; // WPSpeedo Flame: dark text on it, never white
+$secondary_color_light      : #ff9a70;
+$on_secondary_color         : #1b0c04;
+$secondary_text_color       : #c2410c; // orange text on white
+
+$red_color 					: #f7785b;
+$red_color_dark 			: color.adjust($red_color, $lightness: -8%);
+
+$success_color				: #64d07b;
+$success_color_dark			: color.adjust($success_color, $lightness: -10%);
+
+$warning_color				: #e6ac43;
+$warning_color_dark			: color.adjust($warning_color, $lightness: -10%);
+
+$input_color                : #606067;
+$input_color_white          : #dadbe1;
+$input_color_light          : #3547e8;
+$input_color_focus          : #3547e8;
+
+$text_color					: #606067;
+$text_color_dark			: #37373a;
+
+$dark_color					: #17161f;
+$dark_color_light		    : #3f3e4a;
+
+$dark_color_2		        : #2f2e35;
+
+$placeholder_color 			: #c6c8d4;
+
+$arrow_color 			    : #afaeb9;
+
+
+$mobile: "only screen and (max-width: 767px)";
+
+@function hexToRGBString($hexColor) {
+    @return "#{color.channel($hexColor, "red", $space: rgb)},#{color.channel($hexColor, "green", $space: rgb)},#{color.channel($hexColor, "blue", $space: rgb)}";
+}

@@ -1,0 +1,59 @@
+/**
+    Dropdown Toggle
+
+    The dropdown toggle is the primary wrapper of the component. It
+    has two direct descendants: .vs__selected-options, and .vs__actions.
+
+    .vs__selected-options holds the .vs__selected's as well as the
+    main search input.
+
+    .vs__actions holds the clear button and dropdown toggle.
+ */
+
+$border-width: $vs-border-width;
+$border-style: $vs-border-style;
+$border-color: $vs-border-color;
+$border-radius: $vs-border-radius;
+
+.vs__dropdown-toggle {
+  appearance: none;
+  display: block;
+  padding: 0;
+  border-radius: $border-radius;
+  border-radius: 2px;
+  background-color: rgba(#fff, 0.15);
+  border: 2px solid transparent;
+  min-height: 42px;
+  white-space: normal;
+  transition: border-radius .15s ease;
+}
+
+.vs__selected-options {
+  position: relative;
+  width: 100%;
+  padding: 3px 2px;
+}
+
+.vs__actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 4px 6px 0 3px;
+  z-index: 2;
+}
+
+/* Dropdown Toggle States */
+.vs--searchable .vs__dropdown-toggle {
+  cursor: text;
+}
+.vs--unsearchable .vs__dropdown-toggle {
+  cursor: pointer;
+}
+.vs--open .vs__dropdown-toggle {
+  border-bottom-color: transparent;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}

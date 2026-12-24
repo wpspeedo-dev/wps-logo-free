@@ -1,0 +1,16 @@
+// The new admin UI: the shared WPSpeedo design system (core/DESIGN.md), then
+// what only this plugin's screens need. Everything is under the .wps-ui class.
+
+@import '../../core/dev/ui/scss/index';
+
+@import './styles-partials/ui-editor-panels';
+@import './styles-partials/ui-shortcodes';
+@import './styles-partials/ui-explain';
+@import './styles-partials/ui-fields';
+@import './styles-partials/ui-tips';
+@import './styles-partials/ui-tools';
+@import './styles-partials/ui-settings';
+@import './styles-partials/ui-taxonomies';
+@import './styles-partials/ui-term-screen';
+@import './styles-partials/ui-review';
+@import './styles-partials/ui-get-started';

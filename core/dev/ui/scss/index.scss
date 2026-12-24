@@ -1,0 +1,17 @@
+// The WPSpeedo admin UI. Rules: core/DESIGN.md.
+//
+// A product compiles this file into its admin stylesheet. Everything is under
+// the .wps-ui class, which each new screen puts on its root element.
+
+@import 'tokens';
+@import 'fonts';
+@import 'base';
+@import 'components';
+@import 'toast';
+@import 'fields';
+@import 'icon-picker';
+@import 'form';
+@import 'dash';
+@import 'shell';
+@import 'editor';
+@import 'presets';

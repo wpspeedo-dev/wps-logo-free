@@ -1,0 +1,309 @@
+/**
+ * Admin Sortable
+ *
+ * Styles for the drag-and-drop "Order" column injected into the native
+ * WordPress admin post-list (edit.php) and term-list (edit-tags.php)
+ * screens by WPS Logo.
+ */
+
+/* -------------------------------------------------------------------
+ * Column header & cells
+ * ------------------------------------------------------------------- */
+.wp-list-table {
+
+    th.column-wps_order_pos,
+    th.column-term_order {
+        text-align: center;
+        width: 90px;
+    }
+
+    td.column-wps_order_pos,
+    td.column-term_order {
+        white-space: nowrap;
+    }
+}
+
+/* -------------------------------------------------------------------
+ * Drag handle injected inside td.check-column
+ *
+ * Layout: the check-column cell becomes a flex column so the checkbox
+ * sits on top and the handle icon sits below, both centred. No extra
+ * column width is needed — the 38 px check-column stays the same.
+ * ------------------------------------------------------------------- */
+.wps-logo--sortable-row {
+
+    // Subtle grab-cursor hint on the whole row so users discover they
+    // can drag. Interactive descendants reset to their own cursors.
+    cursor: grab;
+
+    a, button, select, label {
+        cursor: pointer;
+    }
+    input[type="checkbox"] {
+        cursor: pointer;
+    }
+    .wps-logo--order-input:not([readonly]) {
+        cursor: text;
+    }
+    .wps-logo--order-input[readonly] {
+        cursor: not-allowed;
+    }
+
+    &:active {
+        cursor: grabbing;
+    }
+
+    // IMPORTANT: do NOT change the display of .check-column. Cells must
+    // remain `display: table-cell` so they keep aligning with the column
+    // headers (otherwise drag helpers fall apart). The handle stacks
+    // under the checkbox via normal block flow + centered margin.
+    .check-column {
+        text-align: center;
+    }
+}
+
+/* -------------------------------------------------------------------
+ * Drag handle — injected by JS into .check-column, before the checkbox
+ * and on its line, so a row stays one line tall. A grip of six dots,
+ * faint until the row is hovered.
+ * ------------------------------------------------------------------- */
+$wps-logo-grip: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='7' cy='4.5' r='1.6'/%3E%3Ccircle cx='13' cy='4.5' r='1.6'/%3E%3Ccircle cx='7' cy='10' r='1.6'/%3E%3Ccircle cx='13' cy='10' r='1.6'/%3E%3Ccircle cx='7' cy='15.5' r='1.6'/%3E%3Ccircle cx='13' cy='15.5' r='1.6'/%3E%3C/svg%3E";
+
+// Room for the grip and the checkbox side by side, in the header too.
+.wp-list-table:has( .wps-logo--drag-handle ) {
+
+    thead .check-column,
+    tfoot .check-column,
+    tbody .check-column {
+        width: calc( 3.4em + 6px );
+        white-space: nowrap;
+    }
+
+    thead .check-column,
+    tfoot .check-column {
+        padding-inline-start: 25px;
+    }
+
+    tbody .check-column input[type="checkbox"] {
+        margin-inline-start: 2px;
+        vertical-align: middle;
+    }
+}
+
+.wps-logo--drag-handle,
+.wps-logo--drag-handle.dashicons {
+    position: relative;
+    z-index: 5;
+    display: inline-block;
+    width: 26px;
+    height: 30px;
+    margin: 0 2px 0 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #a7aaad;
+    font-size: 16px;
+    line-height: 30px;
+    vertical-align: middle;
+    cursor: grab;
+    transition: background-color .12s ease, color .12s ease, opacity .12s ease;
+    user-select: none;
+
+    // The grip, drawn with the colour of the text.
+    &.dashicons-menu {
+        &::before {
+            content: "";
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: currentColor;
+            -webkit-mask: url( $wps-logo-grip ) center / 16px 16px no-repeat;
+            mask: url( $wps-logo-grip ) center / 16px 16px no-repeat;
+        }
+    }
+
+    &:hover {
+        background: #eef0ff;
+        color: #1f2fd6;
+    }
+
+    &:active {
+        cursor: grabbing;
+    }
+}
+
+.widefat.table-view-list.tags {
+
+    // Keeps row-actions inline so full-row drag does not mis-hit on
+    // edit-tags.php (term taxonomy list tables only).
+    .row-actions {
+        display: inline-block;
+    }
+}
+
+// The grip shows up when the row is hovered or has the focus.
+.wps-logo--sortable-row:hover,
+.wps-logo--sortable-row:focus-within {
+
+    .wps-logo--drag-handle {
+        color: #1f2fd6;
+    }
+}
+
+/* -------------------------------------------------------------------
+ * Editable Order input
+ * ------------------------------------------------------------------- */
+.wps-logo--order-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    position: relative;
+}
+
+body .wps-logo--order-input {
+    width: 60px;
+    height: 30px;
+    padding: 2px 6px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    background: #fff;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+    font-size: 12px;
+
+    &:focus {
+        border-color: #2271b1;
+        box-shadow: 0 0 0 1px #2271b1;
+        outline: none;
+    }
+
+    /* Hide the default browser spinner for a cleaner look on most rows. */
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    -moz-appearance: textfield;
+}
+
+.wps-logo--order-num {
+    display: inline-block;
+    margin-left: 4px;
+    color: #646970;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Spinner sits to the right of the input but only takes space while saving. */
+.wps-logo--order-spinner {
+    visibility: hidden;
+    margin: 0 0 0 4px;
+    float: none;
+    background-position: center;
+}
+
+.wps-logo--row-saving {
+    .wps-logo--order-spinner {
+        visibility: visible;
+    }
+    .wps-logo--order-input {
+        opacity: 0.7;
+    }
+}
+
+/* -------------------------------------------------------------------
+ * Sortable row visual feedback
+ * ------------------------------------------------------------------- */
+.wps-logo--sortable-row {
+    /* The dragged helper is detached from the table by jQuery UI. To stay
+     * laid-out predictably it needs to look like a self-contained table:
+     * box-sizing border-box, fixed cell widths (set by JS), no overflow.
+     * `display: table` here means the cloned <tr> renders as its own
+     * table (browser inserts an anonymous row group), which together with
+     * `table-layout: fixed` honours the explicit cell widths we set in
+     * the helper() callback. */
+    &.ui-sortable-helper {
+        display: table !important;
+        table-layout: fixed !important;
+        box-sizing: border-box;
+        background: #fff !important;
+        box-shadow: 0 12px 28px rgba( 27, 30, 58, .16 ), 0 0 0 1px #c9cef8;
+        border-top: 0;
+        border-bottom: 0;
+        margin: 0;
+        padding: 0;
+
+        // Cells inside the helper: prevent overflow / line-wrap surprises
+        // that could push the helper past its computed width.
+        > th,
+        > td {
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+    }
+
+    &.ui-sortable-helper .wps-logo--drag-handle {
+        background: #eef0ff;
+        color: #1f2fd6;
+        cursor: grabbing;
+    }
+
+    &.wps-logo--being-dragged {
+        opacity: 0.6;
+    }
+
+    &.wps-logo--row-highlight {
+        animation: wps-logo-row-flash 2.4s ease-out;
+    }
+}
+
+@keyframes wps-logo-row-flash {
+    0%   { background-color: #fff8c5; }
+    60%  { background-color: #fff8c5; }
+    100% { background-color: transparent; }
+}
+
+.wps-logo--sortable-placeholder {
+    background: #f5f6ff !important;
+    outline: 2px dashed #8b93ec;
+    outline-offset: -6px;
+    border: 0 !important;
+    visibility: visible !important;
+
+    td {
+        background: transparent;
+        border: 0;
+    }
+}
+
+/* -------------------------------------------------------------------
+ * Loading state while AJAX save is in flight
+ * ------------------------------------------------------------------- */
+.wps-logo--sortable-saving {
+    position: relative;
+    pointer-events: none;
+    cursor: progress;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.55);
+        z-index: 9;
+    }
+}
+
+/* -------------------------------------------------------------------
+ * Mobile / small screens
+ * ------------------------------------------------------------------- */
+@media (max-width: 782px) {
+
+    .wp-list-table {
+        th.column-wps_order_pos,
+        th.column-term_order { width: 72px; }
+    }
+
+    .wps-logo--order-input {
+        height: 36px;
+        width: 56px;
+    }
+}

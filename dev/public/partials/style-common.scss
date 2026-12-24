@@ -1,0 +1,141 @@
+// The widget of a shortcode: container, the row of logos and its columns.
+
+body .wps-widget--logo {
+
+    &,
+    *,
+    *::after,
+    *::before {
+        box-sizing: border-box;
+    }
+
+    position: relative;
+    background: var(--wps-widget-bg-color);
+    padding: var(--wps-widget-padding);
+    border-radius: var(--wps-widget-br-radius);
+    border: var(--wps-widget-line-width) var(--wps-widget-line-style) var(--wps-widget-line-color);
+    box-shadow: var(--wps-widget-shadow);
+
+    img {
+        margin: 0;
+        padding: 0;
+        background: none;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    a {
+        text-decoration: none;
+    }
+
+    button {
+        font-family: inherit;
+        text-transform: none;
+        letter-spacing: normal;
+        box-shadow: none;
+        min-height: 0;
+    }
+
+}
+
+.wps-container {
+    margin: 0 auto;
+    width: 100%;
+    max-width: var(--wps-container-width) !important;
+}
+
+// Grid and Filter: as many columns as the Columns setting says.
+.wps-widget--logo .wps-row {
+    display: grid;
+    grid-template-columns: repeat(var(--wps-item-cols), minmax(0, 1fr));
+    gap: var(--wps-item-col-gap-vert) var(--wps-item-col-gap);
+    margin: 0;
+    padding: 0;
+}
+
+// Last Row: a flex row, so the logos of a row that is not full can stand in
+// the middle (center) or fill the row (stretch).
+.wps-widget--logo.wps-logo-last-row--center .wps-row,
+.wps-widget--logo.wps-logo-last-row--stretch .wps-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    > .wps-col {
+        flex: 0 0 calc((100% - (var(--wps-item-cols) - 1) * var(--wps-item-col-gap)) / var(--wps-item-cols));
+        max-width: calc((100% - (var(--wps-item-cols) - 1) * var(--wps-item-col-gap)) / var(--wps-item-cols));
+    }
+}
+
+.wps-widget--logo.wps-logo-last-row--stretch .wps-row > .wps-col {
+    flex-grow: 1;
+    max-width: none;
+}
+
+.wps-widget--logo .wps-col {
+    display: flex;
+    min-width: 0;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+// The link to the editor that an admin sees above a shortcode.
+.wps-widget--edit-link {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform: translateY(-130%);
+
+    a {
+        background: rgb(125 125 125 / 15%) !important;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        color: rgb(125, 125, 125) !important;
+        transition: background-color .2s ease, color .2s ease;
+        text-decoration: none !important;
+        line-height: 1;
+
+        // A fixed size, whatever the theme sets for links.
+        .wps-icon {
+            font-size: 16px;
+        }
+
+        &:hover {
+            background: rgb(125 125 125 / 60%) !important;
+            color: #fff !important;
+
+            .wps-widget--edit-link-popup {
+                opacity: 1;
+                visibility: visible;
+            }
+        }
+    }
+
+    .wps-widget--edit-link-popup {
+        position: absolute;
+        top: 4px;
+        left: 100%;
+        margin-left: 10px;
+        font-size: 14px;
+        line-height: 1.5;
+        background: rgb(125 125 125 / 15%);
+        color: rgb(125, 125, 125);
+        white-space: nowrap;
+        padding: 6px 10px;
+        border-radius: 4px;
+        visibility: hidden;
+        opacity: 0;
+    }
+
+}
+
+// A logo that a filter hides stays hidden, whatever display its theme gives it
+// on this screen (the rows of a table are cards on phones).
+.wps-widget--logo .wps-widget--item[hidden] { display: none !important; }

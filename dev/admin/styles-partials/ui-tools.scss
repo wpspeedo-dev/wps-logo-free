@@ -1,0 +1,600 @@
+// The Tools screen (pages/tools.vue): the Settings layout, a card per tool.
+
+.wps-ui {
+
+	// ---- A tool card: a head with an icon, a body, and a foot with the actions.
+	.wps-ui-tcard {
+		display: flex;
+		flex-direction: column;
+		margin-bottom: 16px;
+		overflow: hidden;
+	}
+
+	.wps-ui-tcard__head {
+		display: flex;
+		align-items: flex-start;
+		gap: 14px;
+		padding: 20px 22px 0;
+
+		> .wps-ui-tile {
+			width: 40px;
+			height: 40px;
+			border-radius: 11px;
+		}
+	}
+
+	.wps-ui-tcard__heading {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		min-width: 0;
+		max-width: 720px;
+		padding-top: 1px;
+
+		.wps-ui-h3 {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 10px;
+			margin: 0;
+		}
+
+		p {
+			margin: 0;
+			color: var(--wps-ui-subtle);
+			font-size: var(--wps-ui-text-sm);
+			line-height: 1.55;
+		}
+	}
+
+	.wps-ui-tcard__body {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		gap: 14px;
+		padding: 18px 22px 20px;
+
+		p {
+			margin: 0;
+		}
+	}
+
+	.wps-ui-tcard__foot {
+		display: flex;
+		flex-wrap: nowrap;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 8px;
+		margin-top: auto;
+		padding: 14px 22px;
+		border-top: 1px solid var(--wps-ui-line-soft);
+		background: var(--wps-ui-surface-2);
+	}
+
+	.wps-ui-tcard__hint {
+		flex: 1 1 0;
+		min-width: 0;
+		line-height: 1.4;
+		color: var(--wps-ui-muted);
+		font-size: var(--wps-ui-text-sm);
+	}
+
+	// A label over a list of choices, with Select all on the other side.
+	.wps-ui-tcard__label {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		margin-bottom: -6px;
+		color: var(--wps-ui-ink);
+		font-size: 13px;
+		font-weight: 600;
+
+		.wps-ui-linkbtn {
+			font-size: 13px;
+			text-decoration: none;
+
+			&:hover {
+				text-decoration: underline;
+			}
+		}
+	}
+
+	// What a tool does, as short lines with icons.
+	.wps-ui-tcard__facts {
+		display: grid;
+		grid-template-columns: repeat( auto-fit, minmax( 220px, 1fr ) );
+		gap: 10px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		li {
+			display: flex;
+			align-items: flex-start;
+			gap: 10px;
+			margin: 0;
+			padding: 12px 14px;
+			border-radius: var(--wps-ui-radius);
+			background: var(--wps-ui-surface-2);
+			color: var(--wps-ui-ink-2);
+			font-size: var(--wps-ui-text-sm);
+			line-height: 1.45;
+
+			.wps-ui-icon {
+				flex: none;
+				margin-top: 1px;
+				color: var(--wps-ui-cobalt);
+			}
+		}
+	}
+
+	.wps-ui-tcard__preview .wps-ui-table {
+		width: 100%;
+	}
+
+	// Export beside Import, the same height, the actions on one line.
+	.wps-ui-tcard-pair {
+		display: grid;
+		grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+		gap: 16px;
+		align-items: start;
+
+		.wps-ui-tcard {
+			margin: 0;
+		}
+	}
+
+	// Erase: red tile, red edge.
+	.wps-ui-tcard--danger {
+		border-color: var(--wps-ui-danger-line);
+
+		.wps-ui-tcard__head > .wps-ui-tile {
+			background: var(--wps-ui-danger-bg);
+			color: var(--wps-ui-danger);
+		}
+
+		.wps-ui-tcard__heading p a {
+			color: var(--wps-ui-danger);
+			font-weight: 600;
+			white-space: nowrap;
+		}
+
+		.wps-ui-option.is-on {
+			border-color: var(--wps-ui-danger-line);
+			background: var(--wps-ui-danger-bg);
+
+			.wps-ui-tile {
+				background: var(--wps-ui-surface);
+				color: var(--wps-ui-danger);
+			}
+		}
+
+		.wps-ui-check:checked {
+			border-color: var(--wps-ui-danger);
+			background-color: var(--wps-ui-danger);
+		}
+	}
+
+	// ---- A list of choices: each one a row with an icon, a name and a line.
+	.wps-ui-options {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+
+		&.wps-ui-options--grid {
+			display: grid;
+			grid-template-columns: repeat( auto-fill, minmax( 260px, 1fr ) );
+		}
+	}
+
+	.wps-ui-option {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin: 0;
+		padding: 11px 14px;
+		border: 1px solid var(--wps-ui-line);
+		border-radius: var(--wps-ui-radius);
+		background: var(--wps-ui-surface);
+		cursor: pointer;
+		transition: border-color .15s ease, background-color .15s ease;
+
+		&:hover {
+			border-color: var(--wps-ui-line-strong);
+		}
+
+		&:focus-within {
+			box-shadow: var(--wps-ui-focus);
+		}
+
+		&.is-on {
+			border-color: var(--wps-ui-cobalt-line);
+			background: var(--wps-ui-cobalt-soft);
+
+			.wps-ui-tile {
+				background: var(--wps-ui-surface);
+			}
+		}
+
+		> .wps-ui-check {
+			flex: none;
+			margin: 0;
+		}
+	}
+
+	.wps-ui-option__text {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+		font-size: var(--wps-ui-text-sm);
+		line-height: 1.4;
+
+		strong {
+			color: var(--wps-ui-ink);
+			font-weight: 600;
+		}
+
+		span {
+			color: var(--wps-ui-muted);
+			font-size: 12.5px;
+		}
+	}
+
+	// A round choice, drawn like the checkbox.
+	.wps-ui-radio {
+		appearance: none;
+		flex: none;
+		box-sizing: border-box;
+		width: 18px;
+		min-width: 18px;
+		height: 18px;
+		margin: 0;
+		border: 1.5px solid var(--wps-ui-control-line);
+		border-radius: 50%;
+		background: var(--wps-ui-surface);
+		box-shadow: none;
+		cursor: pointer;
+		transition: border-color .15s ease;
+
+		&:checked {
+			border-color: var(--wps-ui-cobalt);
+			background: radial-gradient( circle, var(--wps-ui-cobalt) 0 4px, var(--wps-ui-surface) 4.5px );
+		}
+
+		&:focus {
+			outline: none;
+			box-shadow: none;
+		}
+
+		&::before,
+		&:checked::before {
+			content: none;
+			display: none;
+		}
+	}
+
+	// ---- The file of Import: a box to click or drop on, then the file.
+	.wps-ui-drop {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		min-height: 128px;
+		padding: 18px;
+		border: 1.5px dashed var(--wps-ui-line-strong);
+		border-radius: var(--wps-ui-radius);
+		background: var(--wps-ui-surface-2);
+		text-align: center;
+		cursor: pointer;
+		transition: border-color .15s ease, background-color .15s ease;
+
+		&:hover,
+		&.is-over,
+		&:focus-within {
+			border-color: var(--wps-ui-cobalt);
+			background: var(--wps-ui-cobalt-soft);
+		}
+	}
+
+	.wps-ui-drop__icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 42px;
+		height: 42px;
+		margin-bottom: 4px;
+		border-radius: 50%;
+		background: var(--wps-ui-surface);
+		box-shadow: var(--wps-ui-shadow-1);
+		color: var(--wps-ui-cobalt);
+	}
+
+	.wps-ui-drop__title {
+		color: var(--wps-ui-muted);
+		font-size: 14px;
+
+		strong {
+			color: var(--wps-ui-cobalt);
+			font-weight: 600;
+		}
+	}
+
+	.wps-ui-drop__hint {
+		color: var(--wps-ui-faint);
+		font-size: 12px;
+	}
+
+	.wps-ui-file {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		padding: 10px 10px 10px 14px;
+		border: 1px solid var(--wps-ui-cobalt-line);
+		border-radius: var(--wps-ui-radius);
+		background: var(--wps-ui-cobalt-soft);
+
+		.wps-ui-tile {
+			background: var(--wps-ui-surface);
+		}
+	}
+
+	.wps-ui-file__name {
+		flex: 1 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		color: var(--wps-ui-ink);
+		font-size: 14px;
+		font-weight: 600;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	// Bulk import: the steps.
+	.wps-ui-tool__steps {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		li {
+			display: flex;
+			gap: 12px;
+			margin: 0;
+			color: var(--wps-ui-ink-2);
+			font-size: 13.5px;
+			line-height: 1.55;
+
+			> div {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 8px 12px;
+			}
+		}
+	}
+
+	.wps-ui-tool__num {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: 24px;
+		height: 24px;
+		border-radius: 50%;
+		background: var(--wps-ui-cobalt-soft);
+		color: var(--wps-ui-cobalt);
+		font-size: 12px;
+		font-weight: 700;
+	}
+
+	.wps-ui-tool__details {
+		border: 1px solid var(--wps-ui-line);
+		border-radius: var(--wps-ui-radius);
+
+		summary {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			padding: 10px 12px;
+			color: var(--wps-ui-ink);
+			font-size: 13px;
+			font-weight: 600;
+			list-style: none;
+			cursor: pointer;
+
+			&::-webkit-details-marker {
+				display: none;
+			}
+
+			.wps-ui-icon {
+				transition: transform .15s ease;
+			}
+		}
+
+		&[open] summary .wps-ui-icon {
+			transform: rotate( 90deg );
+		}
+	}
+
+	.wps-ui-tool__columns {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		padding: 0 12px 12px;
+
+		code {
+			padding: 2px 7px;
+			border-radius: var(--wps-ui-radius-sm);
+			background: var(--wps-ui-tint);
+			color: var(--wps-ui-ink-2);
+			font: 12px/1.5 var(--wps-ui-font-mono);
+		}
+	}
+
+	.wps-ui-tool__formats {
+		display: grid;
+		grid-template-columns: max-content minmax( 0, 1fr );
+		gap: 8px 16px;
+		margin: 0;
+		padding: 12px;
+		border-top: 1px solid var(--wps-ui-line-soft);
+		font-size: 12.5px;
+		line-height: 1.5;
+
+		dt {
+			color: var(--wps-ui-ink);
+		}
+
+		dd {
+			margin: 0;
+			color: var(--wps-ui-muted);
+		}
+
+		code {
+			font: 12px/1.5 var(--wps-ui-font-mono);
+		}
+	}
+
+	// Bulk import: the rows of the file.
+	.wps-ui-tool__alert {
+		align-items: flex-start;
+		margin-bottom: 16px;
+
+		p {
+			margin: 0 0 6px;
+		}
+	}
+
+	.wps-ui-tool__chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin-bottom: 6px;
+	}
+
+	.wps-ui-tool__toolbar {
+		gap: 12px;
+	}
+
+	.wps-ui-tool__end {
+		text-align: end;
+	}
+
+	.wps-ui-tool__row-error {
+		max-width: 240px;
+		margin: 6px 0 0 auto;
+		color: var(--wps-ui-danger);
+		font-size: 12px;
+		line-height: 1.4;
+		white-space: normal;
+	}
+
+	// Template overrides.
+	.wps-ui-tool__path {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px;
+		color: var(--wps-ui-muted);
+		font-size: var(--wps-ui-text-sm);
+	}
+
+	.wps-ui-tool__path code {
+		display: inline-block;
+		padding: 5px 10px;
+		border-radius: var(--wps-ui-radius-sm);
+		background: var(--wps-ui-tint);
+		color: var(--wps-ui-ink);
+		font: 12.5px/1.5 var(--wps-ui-font-mono);
+		direction: ltr;
+	}
+
+	.wps-ui-tool__stats {
+		margin-bottom: 16px;
+
+		.wps-ui-stat.is-alert {
+			border-color: var(--wps-ui-danger-line);
+			background: var(--wps-ui-danger-bg);
+
+			.wps-ui-stat__value {
+				color: var(--wps-ui-danger);
+			}
+		}
+	}
+
+	.wps-ui-tool__tpl {
+		color: var(--wps-ui-ink);
+		font: 600 12.5px/1.5 var(--wps-ui-font-mono);
+		direction: ltr;
+	}
+
+	.wps-ui-table--templates {
+		th,
+		td {
+			white-space: nowrap;
+		}
+
+		td:first-child {
+			width: 100%;
+			white-space: normal;
+		}
+	}
+
+	.wps-ui-tool__sub {
+		max-width: 420px;
+		overflow: hidden;
+		margin-top: 2px;
+		color: var(--wps-ui-muted);
+		font-size: 12px;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+
+		&.wps-ui-tool__sub--note {
+			color: var(--wps-ui-warn);
+			white-space: normal;
+		}
+
+		&.wps-ui-tool__sub--warn {
+			color: var(--wps-ui-danger);
+			white-space: normal;
+		}
+	}
+
+	.wps-ui-tool__num-cell {
+		font-variant-numeric: tabular-nums;
+	}
+
+	.wps-ui-table--templates tr.is-outdated td:first-child {
+		box-shadow: inset 3px 0 0 var(--wps-ui-danger);
+	}
+
+	@media ( max-width: 1100px ) {
+		.wps-ui-tcard-pair {
+			grid-template-columns: minmax( 0, 1fr );
+		}
+	}
+
+	@media ( max-width: 600px ) {
+		.wps-ui-tcard__foot {
+			flex-wrap: wrap;
+		}
+
+		.wps-ui-tcard__head {
+			padding: 16px 16px 0;
+		}
+
+		.wps-ui-tcard__body {
+			padding: 16px;
+		}
+
+		.wps-ui-tcard__foot {
+			padding: 12px 16px;
+		}
+	}
+}

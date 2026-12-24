@@ -1,0 +1,104 @@
+// WPSpeedo design tokens. The rules are in core/DESIGN.md.
+//
+// Every value of the admin UI comes from here. Components read the CSS custom
+// properties (set on the .wps-ui root), so a product can tune a value without
+// touching a component.
+
+// Where the bundled fonts are, relative to the compiled CSS file.
+$wps-ui-font-path: '../../../core/assets/fonts' !default;
+
+@mixin wps-ui-tokens {
+	// Brand
+	--wps-ui-cobalt: #1F2FD6;
+	--wps-ui-cobalt-hover: #1626B0;
+	--wps-ui-cobalt-soft: #EEF0FF;
+	--wps-ui-cobalt-line: #C9CEF8;
+	--wps-ui-flame: #FF7A45;
+	--wps-ui-flame-strong: #FF6A2B;
+	--wps-ui-on-flame: #1b0c04;
+
+	// Text
+	--wps-ui-ink: #0B0D33;
+	--wps-ui-ink-2: #2A2D55;
+	--wps-ui-muted: #5B607F;
+	--wps-ui-subtle: #4A4F72;
+	// A placeholder; what cannot be picked; text and marks on cobalt, ink or red.
+	--wps-ui-faint: #8A8FAD;
+	--wps-ui-disabled: #9A9EB8;
+	--wps-ui-on-strong: #fff;
+
+	// Surfaces and lines
+	--wps-ui-bg: #F6F7FB;
+	--wps-ui-surface: #fff;
+	// The head of a table, a row under the pointer, the foot of a window.
+	--wps-ui-surface-2: #FAFAFD;
+	--wps-ui-tint: #F1F2F8;
+	--wps-ui-line: #E3E5F0;
+	--wps-ui-line-soft: #E9EBF3;
+	// A control that cannot be used, a scrollbar.
+	--wps-ui-line-strong: #C9CDE0;
+	--wps-ui-control-line: #868BA9;
+	// The rail of a slider, the squares behind a color you can see through.
+	--wps-ui-track: #D9DCEA;
+	// Around a sample of a color; behind a window; over a screen that is busy.
+	--wps-ui-swatch-line: rgba(11, 13, 51, .22);
+	--wps-ui-overlay: rgba(11, 13, 51, .45);
+	--wps-ui-veil: rgba(246, 247, 251, .6);
+
+	// Pro and AI (orange). Orange text is #C2410C; text on orange is never white.
+	--wps-ui-pro-bg: #FFF1EA;
+	--wps-ui-pro-bg-hover: #FFE6D9;
+	--wps-ui-pro-text: #C2410C;
+	--wps-ui-pro-line: #FFD3BF;
+
+	// Status
+	--wps-ui-danger: #B42318;
+	--wps-ui-danger-hover: #912018;
+	--wps-ui-danger-line: #F3C4BF;
+	--wps-ui-danger-bg: #FEF3F2;
+	--wps-ui-success: #0E7A4B;
+	--wps-ui-success-bg: #E8F6EF;
+	--wps-ui-warn: #8A5300;
+	--wps-ui-warn-bg: #FEF4E0;
+
+	// Type
+	--wps-ui-font: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+	--wps-ui-font-heading: 'Sora Variable', 'Sora', var(--wps-ui-font);
+	--wps-ui-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	--wps-ui-text: 14px;
+	--wps-ui-text-sm: 12.5px;
+	--wps-ui-text-xs: 11px;
+	--wps-ui-label: 13px;
+
+	// Shape
+	--wps-ui-radius: 9px;
+	--wps-ui-radius-sm: 6px;
+	--wps-ui-radius-box: 14px;
+	--wps-ui-control-height: 36px;
+
+	// Space (4px steps)
+	--wps-ui-space-1: 4px;
+	--wps-ui-space-2: 8px;
+	--wps-ui-space-3: 12px;
+	--wps-ui-space-4: 16px;
+	--wps-ui-space-5: 20px;
+	--wps-ui-space-6: 24px;
+	--wps-ui-space-8: 32px;
+
+	// Shadow
+	--wps-ui-shadow-1: 0 1px 2px rgba(11, 13, 51, .12);
+	--wps-ui-shadow-2: 0 8px 20px rgba(11, 13, 51, .14);
+	--wps-ui-shadow-3: 0 18px 40px rgba(11, 13, 51, .2);
+	// A window; the handle of a switch or of a slider.
+	--wps-ui-shadow-4: 0 30px 80px rgba(11, 13, 51, .35);
+	--wps-ui-shadow-knob: 0 1px 2px rgba(11, 13, 51, .2);
+
+	// Focus ring
+	--wps-ui-focus: 0 0 0 3px rgba(31, 47, 214, .22);
+
+	// Layers
+	--wps-ui-z-popover: 100000;
+	--wps-ui-z-modal: 100100;
+	// Over everything, also a window and the loader of a screen that is busy.
+	--wps-ui-z-toast: 2147483647;
+}

@@ -1,0 +1,315 @@
+// The themes after Tile 01. Each one is a structure of the tile; its box
+// (Tile Style, paddings, radius, shadow, colours) stays a setting, and the
+// values a theme starts with are in Theme_Presets (PHP).
+
+.wps-widget--logo {
+
+    // Font of the Showcase, and the Soft Color of small parts.
+    font-family: var(--wps-font, inherit);
+    --wps-tint: var(--wps-tint-color, color-mix(in srgb, var(--wps-accent-color) 10%, var(--wps-tile-bg-color, #fff)));
+
+    // A short text under or beside the name.
+    .wps-logo--desc {
+        display: block;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--wps-desc-color);
+        overflow-wrap: anywhere;
+    }
+
+    // The words of the link: "Visit website".
+    .wps-logo--more {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.55;
+        color: var(--wps-accent-text, var(--wps-accent-color));
+        white-space: nowrap;
+        text-decoration: none;
+    }
+
+    // In a narrow tile the words wrap.
+    &.wps-logo-family--tile .wps-logo--more { white-space: normal; }
+
+    a.wps-logo--more:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .wps-logo--text {
+        display: block;
+        min-width: 0;
+
+        &:empty { display: none; }
+    }
+}
+
+
+// The category as a pill, in the themes with text beside the logo.
+.wps-logo-theme--tile-02,
+.wps-logo-theme--list-01,
+.wps-logo-theme--list-02,
+.wps-logo-theme--table-02,
+.wps-logo-theme--table-04 {
+
+    .wps-logo--cat {
+        margin: 0;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--wps-accent-color) 13%, var(--wps-tile-bg-color, #fff));
+        font-size: 11px;
+        letter-spacing: .06em;
+        line-height: 1.55;
+        color: var(--wps-accent-text, var(--wps-accent-color));
+        white-space: nowrap;
+    }
+}
+
+
+// A Square Mark fills its place.
+.wps-widget--logo .wps-logo--is-mark .wps-logo--img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: contain;
+}
+
+/* List 01: Simple rows */
+
+.wps-logo-family--list {
+
+    .wps-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.wps-logo-theme--list-01 {
+
+    .wps-row {
+        gap: 0;
+    }
+
+    .wps-logo--tile {
+        display: grid;
+        grid-template-columns: calc(var(--wps-logo-size) * 7.4) minmax(0, 1fr) auto auto;
+        align-items: center;
+        gap: 14px 26px;
+        border-radius: 0;
+        text-align: start;
+    }
+
+    // Thin lines between the rows, unless the Tile Style draws a box.
+    &.wps-logo-tile--plain .wps-logo--tile {
+        border-bottom-width: 1px;
+    }
+
+    &.wps-logo-tile--plain .wps-widget--item:first-child .wps-logo--tile {
+        border-top-width: 1px;
+    }
+
+    // A filter may hide the first row: the first one in sight has the line then.
+    &.wps-logo-tile--plain.wps-logo--type-filter .wps-widget--item:nth-child(1 of :not([hidden])) .wps-logo--tile {
+        border-top-width: 1px;
+    }
+
+    &:not(.wps-logo-tile--plain) .wps-row {
+        gap: var(--wps-item-col-gap-vert);
+    }
+
+    .wps-logo--img-wrap {
+        justify-content: flex-start;
+    }
+
+    .wps-logo--name {
+        display: block;
+        font-size: 16.5px;
+    }
+
+    .wps-logo--desc { margin-top: 2px; }
+
+    .wps-logo--cat { justify-self: start; }
+
+    @media (max-width: 700px) {
+
+        .wps-logo--tile {
+            grid-template-columns: minmax(0, 1fr) auto;
+        }
+
+        .wps-logo--img-wrap,
+        .wps-logo--text { grid-column: 1 / -1; }
+    }
+
+    // A row follows the width it has in its place (half of a page part, a
+    // timeline, a slide), not only the width of the screen.
+    .wps-widget--item {
+        position: relative;
+        container-type: inline-size;
+
+        // The tooltip of a row stands above the next one.
+        &:hover,
+        &:focus-within { z-index: 2; }
+
+        @container (max-width: 640px) {
+
+            .wps-logo--tile { grid-template-columns: calc(var(--wps-logo-size) * 5) minmax(0, 1fr) auto auto; }
+        }
+
+        @container (max-width: 540px) {
+
+            .wps-logo--tile { grid-template-columns: minmax(0, 1fr) auto; }
+
+            .wps-logo--img-wrap,
+            .wps-logo--text { grid-column: 1 / -1; }
+        }
+
+        @container (max-width: 260px) {
+
+            .wps-logo--tile { grid-template-columns: minmax(0, 1fr); }
+
+            .wps-logo--more { justify-self: start; }
+        }
+    }
+
+    // No row is the first one there: each has its line below only.
+    &.wps-logo-tile--plain :is(.swiper-slide, .wps-logo--marquee-item).wps-widget--item:first-child .wps-logo--tile { border-top-width: 0; }
+}
+
+
+/* Tables */
+
+.wps-logo-family--table {
+
+    .wps-logo--table-wrap {
+        // Holds the words for screen readers (.wps-logo--sr) of the cells: without
+        // it they stand outside the box and widen the page.
+        position: relative;
+        overflow-x: auto;
+    }
+
+    // The logo of a row is what a click acts on; it is not a box.
+    &.wps-widget--logo .wps-logo--cell-tile {
+        display: inline-flex;
+        width: auto;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+    }
+
+    .wps-logo--img-wrap {
+        justify-content: flex-start;
+        min-height: 0;
+    }
+}
+
+.wps-logo-theme--table-01 {
+
+    .wps-logo--table {
+        width: 100%;
+        min-width: 640px;
+        margin: 0;
+        border: 0;
+        border-collapse: collapse;
+        font-size: 14.5px;
+        line-height: 1.55;
+        color: var(--wps-name-color);
+    }
+
+    .wps-logo--table th {
+        padding: 10px 14px;
+        border: 0;
+        border-bottom: 2px solid var(--wps-name-color);
+        background: none;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .1em;
+        text-align: start;
+        text-transform: uppercase;
+        color: var(--wps-table-head-color, color-mix(in srgb, var(--wps-cat-color) 80%, var(--wps-name-color)));
+    }
+
+    .wps-logo--name { font-weight: 700; line-height: inherit; }
+
+    .wps-logo--table td {
+        padding: var(--wps-tile-pad-y) 14px;
+        border: 0;
+        border-bottom: 1px solid var(--wps-tile-line-color);
+        background: none;
+        text-align: start;
+        vertical-align: middle;
+    }
+
+    .wps-logo--table tr[hidden] { display: none; }
+
+    .wps-row { display: table-row-group; }
+
+    .wps-logo--name { font-size: 14.5px; font-weight: 700; }
+
+    .wps-logo--cat {
+        margin: 0;
+        font-size: 14.5px;
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
+        color: var(--wps-name-color);
+    }
+
+    // On a phone every row is a small card.
+    @media (max-width: 600px) {
+
+        // Tables on Phones > Scroll sideways keeps the table as it is.
+        &:not(.wps-logo-table-phone--scroll) {
+    
+            .wps-logo--table { min-width: 0; }
+    
+            .wps-logo--table,
+            .wps-logo--table tbody,
+            .wps-logo--table td { display: block; }
+    
+            .wps-logo--table thead {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip-path: inset(50%);
+            }
+    
+            .wps-logo--table tr {
+                display: block;
+                margin-bottom: 12px;
+                padding: 16px;
+                border: 1px solid var(--wps-tile-line-color);
+                border-radius: 12px;
+            }
+    
+            .wps-logo--table td {
+                padding: 4px 0;
+                border: 0;
+            }
+    
+            .wps-logo--table td:empty { display: none; }
+    
+            .wps-logo--table td[data-label]::before {
+                content: attr(data-label) ": ";
+                color: var(--wps-cat-color);
+            }
+    
+            .wps-logo--table td[data-label] > * { display: inline; }
+        }
+    }
+}
+
+
+// Size of one logo (its Size field): where the logos stand at the start of
+// their place, a larger one grows away from that edge and stays inside.
+.wps-logo-theme--tile-02,
+.wps-logo-theme--tile-06,
+.wps-logo-theme--tile-08,
+.wps-logo-family--list,
+.wps-logo-family--table {
+    --wps-logo-origin: left center;
+
+    [dir="rtl"] & { --wps-logo-origin: right center; }
+}
+

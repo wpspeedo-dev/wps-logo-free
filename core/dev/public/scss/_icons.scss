@@ -1,0 +1,40 @@
+// SVG icons. An icon is <i class="wps-icon"><svg><use href="#wps-i-..."/></svg></i>:
+// the <i> keeps the place, size and colour rules the icon font had, the SVG
+// fills it. The symbols sit in a sprite the widget prints after itself.
+
+.wps-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-style: normal;
+    line-height: 1;
+    vertical-align: -0.125em;
+
+    // Twice the class: a theme rule such as "svg { height: auto }" must not win.
+    &.wps-icon > svg {
+        display: block;
+        flex: none;
+        width: 1em;
+        height: 1em;
+        max-width: none;
+        fill: currentColor;
+        stroke: none;
+        pointer-events: none;
+        // The drawings leave room around them inside their box. Scaled, not
+        // enlarged, so the icon looks as large as the font icon it replaced
+        // while the box (and with it every layout) keeps its size.
+        transform: scale(var(--wps-icon-scale, 1.2));
+    }
+
+    // Icons drawn edge to edge (old icons kept as they were, our own brands).
+    &.wps-icon--flush > svg {
+        transform: none;
+    }
+}
+
+.wps-icon-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}

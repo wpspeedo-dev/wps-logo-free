@@ -1,0 +1,972 @@
+// A settings screen: a list of sections on the left, boxes of controls on
+// the right (label on one side, control on the other), Save at the bottom.
+
+.wps-ui {
+
+	// ---- Two columns --------------------------------------------------------
+	.wps-ui-split {
+		display: flex;
+		align-items: flex-start;
+		gap: 24px;
+	}
+
+	.wps-ui-split__main {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.wps-ui-sidenav {
+		position: sticky;
+		top: 48px;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		flex: 0 0 240px;
+	}
+
+	.wps-ui-sidenav__item {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 9px 12px;
+		border: 1px solid transparent;
+		border-radius: var(--wps-ui-radius);
+		color: var(--wps-ui-subtle);
+		font-size: 14px;
+		font-weight: 500;
+		line-height: 1.3;
+		text-decoration: none;
+
+		&:hover {
+			background: var(--wps-ui-tint);
+			color: var(--wps-ui-ink);
+		}
+
+		&.is-on {
+			border-color: var(--wps-ui-line);
+			background: var(--wps-ui-surface);
+			color: var(--wps-ui-cobalt);
+			font-weight: 600;
+		}
+
+		.wps-ui-badge {
+			margin-inline-start: auto;
+		}
+	}
+
+	// The boxes of the open section, under its name (.wps-ui-sidenav__sub
+	// right after the .is-on item). The box at the top of the window is .is-on.
+	.wps-ui-sidenav__sub {
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+		margin: 6px 0 10px 21px;
+		padding-left: 10px;
+		border-left: 1px solid var(--wps-ui-line);
+	}
+
+	.wps-ui-sidenav__subitem {
+		position: relative;
+		padding: 6px 10px;
+		border: 0;
+		border-radius: 6px;
+		background: none;
+		color: var(--wps-ui-subtle);
+		font: 500 13px/1.35 var(--wps-ui-font);
+		text-align: start;
+		cursor: pointer;
+
+		&::before {
+			content: '';
+			position: absolute;
+			top: 6px;
+			bottom: 6px;
+			left: -11px;
+			width: 2px;
+			border-radius: 2px;
+			background: transparent;
+		}
+
+		&:hover {
+			background: var(--wps-ui-tint);
+			color: var(--wps-ui-ink);
+		}
+
+		&:focus-visible {
+			outline: 0;
+			box-shadow: var(--wps-ui-focus);
+		}
+
+		&.is-on {
+			color: var(--wps-ui-cobalt);
+			font-weight: 600;
+
+			&::before {
+				background: var(--wps-ui-cobalt);
+			}
+		}
+	}
+
+	// ---- Boxes of controls --------------------------------------------------
+	// The name of the section above its boxes: an icon, the name and one line.
+	.wps-ui-form__intro {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		margin-bottom: 18px;
+	}
+
+	// A search over the controls of a long section. It stays at the top while
+	// the page scrolls, on the colour of the page.
+	.wps-ui-form__search {
+		position: sticky;
+		top: 32px;
+		z-index: 4;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px 14px;
+		margin: -6px 0 10px;
+		padding: 6px 0 8px;
+		background: var(--wps-ui-bg);
+
+		.wps-ui-search {
+			flex: 0 1 420px;
+		}
+	}
+
+	.wps-ui-form__search-count {
+		color: var(--wps-ui-muted);
+		font-size: var(--wps-ui-text-sm);
+	}
+
+	.wps-ui-form__icon {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: 42px;
+		height: 42px;
+		box-sizing: border-box;
+		border: 1px solid #DDE1FA;
+		border-radius: 12px;
+		// A tint blends into the gray page and solid cobalt shouts: a white tile, like the cards under it, with a blue edge.
+		background: var(--wps-ui-surface);
+		box-shadow: 0 1px 1px rgba( 11, 13, 51, .04 ), 0 2px 4px rgba( 31, 47, 214, .06 );
+		color: var(--wps-ui-cobalt);
+
+		&.wps-ui-form__icon--danger {
+			border-color: rgba( 220, 38, 38, .25 );
+			box-shadow: 0 1px 1px rgba( 11, 13, 51, .04 ), 0 2px 4px rgba( 220, 38, 38, .06 );
+			color: var(--wps-ui-danger);
+		}
+	}
+
+	.wps-ui-form__title {
+		margin: 0;
+	}
+
+	.wps-ui-form__intro-lead {
+		margin: 3px 0 0;
+		color: var(--wps-ui-subtle);
+		font-size: 13.5px;
+		line-height: 1.45;
+	}
+
+	.wps-ui-form__box[data-box] {
+		scroll-margin-top: 48px;
+	}
+
+	.wps-ui-form__box {
+		margin-bottom: 16px;
+	}
+
+	.wps-ui-form__head {
+		display: block;
+
+		// A box with a heading and nothing under it.
+		&:last-child {
+			border-bottom: 0;
+		}
+	}
+
+	// A heading with a badge right after its words (a control option "badge" on the heading).
+	.wps-ui-form__headline {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.wps-ui-form__badge {
+		flex: none;
+		padding: 4px 9px 3px;
+		// Line height 1 keeps the capitals in the middle of the pill; the icon
+		// moves up 1px so its middle meets the middle of the capitals.
+		line-height: 1;
+
+		> .wps-ui-icon {
+			transform: translateY( -1px );
+		}
+
+		&.wps-ui-form__badge--public {
+			background: var(--wps-ui-cobalt-soft);
+			color: var(--wps-ui-cobalt);
+		}
+
+		// Admin keeps the plain grey of a badge; amber would read as Pro.
+		&.wps-ui-form__badge--admin {
+			background: var(--wps-ui-tint);
+			color: var(--wps-ui-ink-2);
+		}
+	}
+
+	.wps-ui-form__lead {
+		margin-top: 4px;
+		font-size: 13px;
+		line-height: 1.5;
+		color: var(--wps-ui-muted);
+	}
+
+	.wps-ui-form__rows {
+		padding: 4px 20px;
+	}
+
+	// A control is a row: its label and help on the left, the control on the right.
+	.wps-ui-form__rows > .wps-ui-fields > .wps-ui-field,
+	.wps-ui-form .wps-ui-innertabs__content > .wps-ui-fields > .wps-ui-field {
+		display: grid;
+		grid-template-columns: minmax( 160px, 280px ) minmax( 0, 1fr );
+		grid-template-rows: auto 1fr;
+		column-gap: 32px;
+		row-gap: 2px;
+		align-items: start;
+		margin: 0;
+		padding: 14px 0;
+		border-top: 1px solid var(--wps-ui-line-soft);
+
+		> .wps-ui-field__main {
+			display: contents;
+		}
+
+		> .wps-ui-field__main > .wps-ui-field__head {
+			grid-column: 1;
+			grid-row: 1;
+			min-height: var(--wps-ui-control-height);
+		}
+
+		> .wps-ui-field__main > .wps-ui-field__control {
+			grid-column: 2;
+			grid-row: 1 / span 2;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			align-items: stretch;
+			min-height: var(--wps-ui-control-height);
+			max-width: 440px;
+		}
+
+		> .wps-ui-field__help {
+			grid-column: 1;
+			grid-row: 2;
+			margin-top: -6px;
+		}
+
+		.wps-ui-field__label {
+			font-size: 14px;
+		}
+
+		// A switch or a few buttons keep their own width.
+		&.wps-ui-field--switcher > .wps-ui-field__main > .wps-ui-field__control,
+		&.wps-ui-field--choose > .wps-ui-field__main > .wps-ui-field__control,
+		&.wps-ui-field--color > .wps-ui-field__main > .wps-ui-field__control,
+		&.wps-ui-field--number > .wps-ui-field__main > .wps-ui-field__control,
+		&.wps-ui-field--upgrade-notice > .wps-ui-field__main > .wps-ui-field__control {
+			align-items: flex-start;
+		}
+
+		// Wide controls take the room there is.
+		&.wps-ui-field--repeater > .wps-ui-field__main > .wps-ui-field__control,
+		&.wps-ui-field--breakpoint-bar > .wps-ui-field__main > .wps-ui-field__control,
+		&.wps-ui-field--code > .wps-ui-field__main > .wps-ui-field__control {
+			max-width: none;
+		}
+
+		&.wps-ui-field--no-label > .wps-ui-field__main > .wps-ui-field__control {
+			grid-column: 1 / -1;
+			max-width: none;
+		}
+	}
+
+	.wps-ui-form__rows > .wps-ui-fields:first-child > .wps-ui-field,
+	.wps-ui-form .wps-ui-innertabs__content > .wps-ui-fields:first-child > .wps-ui-field {
+		border-top: 0;
+	}
+
+	// The lines between rows replace the line of "separator: before".
+	.wps-ui-form .wps-ui-fields + .wps-ui-fields > .wps-ui-field--sep-before {
+		margin-top: 0;
+		padding-top: 14px;
+	}
+
+	// ---- Zones (fields/zones.vue) ------------------------------------------
+	// One tag field per zone of a view: items to drag inside a zone and to
+	// another one, to remove and to add.
+	.wps-ui-zones {
+		display: flex;
+		flex-direction: column;
+		gap: var(--wps-ui-space-2);
+		width: 100%;
+
+		&.is-loading {
+			opacity: .7;
+		}
+	}
+
+	.wps-ui-zones__state {
+		margin: 0;
+		color: var(--wps-ui-muted);
+		font-size: var(--wps-ui-text-sm);
+	}
+
+	.wps-ui-zones__zone {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		padding: 8px;
+		border: 1px solid var(--wps-ui-line);
+		border-radius: var(--wps-ui-radius);
+		background: var(--wps-ui-surface-2);
+
+		&.is-lines {
+			border-style: dashed;
+		}
+
+		&.is-over {
+			border-color: var(--wps-ui-cobalt);
+			box-shadow: var(--wps-ui-focus);
+		}
+	}
+
+	.wps-ui-zones__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--wps-ui-space-2);
+		min-height: 18px;
+	}
+
+	.wps-ui-zones__name {
+		color: var(--wps-ui-ink);
+		font-size: var(--wps-ui-text-sm);
+		font-weight: 600;
+	}
+
+	.wps-ui-zones__main {
+		color: var(--wps-ui-muted);
+		font-size: 11px;
+	}
+
+	.wps-ui-zones__chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+		min-height: 26px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.wps-ui-zones__chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		max-width: 100%;
+		min-height: 26px;
+		margin: 0;
+		padding: 0 2px 0 5px;
+		border: 1px solid var(--wps-ui-line);
+		border-radius: var(--wps-ui-radius-sm);
+		background: var(--wps-ui-surface);
+		color: var(--wps-ui-ink);
+		font-size: var(--wps-ui-label);
+		cursor: grab;
+
+		&:focus-visible {
+			outline: 0;
+			border-color: var(--wps-ui-cobalt);
+			box-shadow: var(--wps-ui-focus);
+		}
+
+		&.is-dragged {
+			opacity: .45;
+		}
+
+		&.is-before {
+			box-shadow: -3px 0 0 var(--wps-ui-cobalt);
+		}
+	}
+
+	.wps-ui-zones__chip.is-fixed {
+		padding-left: 8px;
+		cursor: default;
+
+		&:not( :has( .wps-ui-zones__remove ) ) {
+			padding-right: 8px;
+			background: transparent;
+			color: var(--wps-ui-muted);
+		}
+	}
+
+	// Under the items of a zone: add on the left, how its info shows on the right.
+	.wps-ui-zones__actions {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--wps-ui-space-2);
+		min-width: 0;
+	}
+
+	.wps-ui-zones__style {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		min-width: 0;
+		min-height: 24px;
+		margin-left: auto;
+		padding: 0 6px;
+		border: 1px solid var(--wps-ui-line);
+		border-radius: var(--wps-ui-radius-sm);
+		color: var(--wps-ui-muted);
+		font-size: var(--wps-ui-text-sm);
+		white-space: nowrap;
+		cursor: pointer;
+
+		&:hover,
+		&:focus-within {
+			border-color: var(--wps-ui-cobalt);
+		}
+
+		&.is-set .wps-ui-zones__style-value {
+			color: var(--wps-ui-cobalt);
+		}
+
+		// The dropdown itself lies over the whole button, unseen.
+		select {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			min-width: 0;
+			max-width: none;
+			height: 100%;
+			min-height: 0;
+			margin: 0;
+			padding: 0;
+			border: 0;
+			opacity: 0;
+			cursor: pointer;
+		}
+	}
+
+	.wps-ui-zones__style-value {
+		min-width: 0;
+		overflow: hidden;
+		color: var(--wps-ui-ink);
+		font-weight: 500;
+		text-overflow: ellipsis;
+	}
+
+	.wps-ui-zones__note {
+		margin: 0;
+		color: var(--wps-ui-muted);
+		font-size: var(--wps-ui-text-sm);
+	}
+
+	.wps-ui-zones__grip {
+		display: inline-flex;
+		color: var(--wps-ui-faint);
+	}
+
+	.wps-ui-zones__label {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.wps-ui-zones__remove {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 20px;
+		height: 20px;
+		padding: 0;
+		border: 0;
+		border-radius: var(--wps-ui-radius-sm);
+		background: transparent;
+		color: var(--wps-ui-muted);
+		cursor: pointer;
+
+		&:hover {
+			background: var(--wps-ui-tint);
+			color: var(--wps-ui-cobalt);
+		}
+	}
+
+	.wps-ui-zones__empty {
+		display: flex;
+		align-items: center;
+		margin: 0;
+		color: var(--wps-ui-muted);
+		font-size: var(--wps-ui-text-sm);
+	}
+
+	.wps-ui-zones__add {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		align-self: flex-start;
+		gap: 4px;
+		min-height: 24px;
+		padding: 0 6px;
+		border: 1px dashed var(--wps-ui-line);
+		border-radius: var(--wps-ui-radius-sm);
+		color: var(--wps-ui-cobalt);
+		font-size: var(--wps-ui-text-sm);
+		cursor: pointer;
+
+		&:hover,
+		&:focus-within {
+			border-color: var(--wps-ui-cobalt);
+		}
+
+		// The dropdown itself lies over the whole button, unseen.
+		select {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			min-width: 0;
+			max-width: none;
+			height: 100%;
+			min-height: 0;
+			margin: 0;
+			padding: 0;
+			border: 0;
+			opacity: 0;
+			cursor: pointer;
+		}
+	}
+
+	.wps-ui-zones__foot {
+		display: flex;
+		justify-content: flex-end;
+		min-height: 20px;
+		font-size: var(--wps-ui-text-sm);
+	}
+
+	.wps-ui-zones__reset {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: var(--wps-ui-cobalt);
+		font: inherit;
+		cursor: pointer;
+
+		&:hover {
+			text-decoration: underline;
+		}
+	}
+
+	// ---- Rows of controls (repeater) ----------------------------------------
+	.wps-ui-repeater__rows {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		margin-bottom: 12px;
+	}
+
+	.wps-ui-repeater__row {
+		display: flex;
+		align-items: flex-end;
+		flex-wrap: wrap;
+		gap: 8px;
+		padding: 10px 8px;
+		padding-inline-start: 12px;
+		border: 1px solid var(--wps-ui-line);
+		border-radius: var(--wps-ui-radius);
+		background: var(--wps-ui-surface-2);
+	}
+
+	.wps-ui-repeater__cell {
+		flex: 1 1 100px;
+		min-width: 0;
+
+		> .wps-ui-field {
+			padding: 0;
+		}
+	}
+
+	.wps-ui-repeater .wps-ui-repeater__cell .wps-ui-field__label {
+		font-size: 12px;
+		color: var(--wps-ui-muted);
+	}
+
+	.wps-ui-repeater__remove {
+		flex: none;
+		margin-bottom: 1px;
+
+		&:hover {
+			background: var(--wps-ui-danger-bg);
+			color: var(--wps-ui-danger);
+		}
+	}
+
+	// ---- The bar of screen widths (fields/breakpoints.vue) -------------------
+	// A rail with one band per screen size, each as wide as its share, and a
+	// handle on each border. Under it one card per size with its box.
+	.wps-ui-bp {
+		max-width: 760px;
+		user-select: none;
+
+		&.is-dragging {
+			cursor: grabbing;
+		}
+
+		// The colour of each size, on its band, its card and its dot.
+		.wps-ui-bp--0 { --wps-ui-bp-tone: color-mix( in srgb, var( --wps-ui-cobalt ) 14%, var( --wps-ui-surface ) ); }
+		.wps-ui-bp--1 { --wps-ui-bp-tone: color-mix( in srgb, var( --wps-ui-cobalt ) 32%, var( --wps-ui-surface ) ); }
+		.wps-ui-bp--2 { --wps-ui-bp-tone: color-mix( in srgb, var( --wps-ui-cobalt ) 55%, var( --wps-ui-surface ) ); }
+		.wps-ui-bp--3 { --wps-ui-bp-tone: var( --wps-ui-cobalt ); }
+	}
+
+	.wps-ui-bp__top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin: -6px 0 4px;
+	}
+
+	.wps-ui-bp__scale {
+		color: var( --wps-ui-muted );
+		font-size: 11px;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.wps-ui-bp__track {
+		position: relative;
+		display: flex;
+		height: 10px;
+		margin: 0 0 34px;
+		border-radius: 999px;
+		background: var( --wps-ui-tint );
+	}
+
+	.wps-ui-bp__band {
+		min-width: 0;
+		background: var( --wps-ui-bp-tone );
+
+		&:first-child {
+			border-radius: 999px 0 0 999px;
+		}
+
+		&:nth-child( 4 ) {
+			border-radius: 0 999px 999px 0;
+		}
+	}
+
+	.wps-ui-bp__handle {
+		position: absolute;
+		top: 50%;
+		width: 22px;
+		height: 22px;
+		margin: -11px 0 0 -11px;
+		padding: 0;
+		border: 2px solid var( --wps-ui-cobalt );
+		border-radius: 50%;
+		background: var( --wps-ui-surface );
+		box-shadow: 0 1px 3px rgba( 16, 24, 40, .2 );
+		cursor: grab;
+		touch-action: none;
+		transition: transform .12s ease;
+		z-index: 2;
+
+		&:hover,
+		&.is-dragging {
+			transform: scale( 1.12 );
+		}
+
+		&:focus-visible {
+			outline: 0;
+			box-shadow: var( --wps-ui-focus );
+		}
+
+		&.is-dragging {
+			cursor: grabbing;
+		}
+	}
+
+	// The width under each handle.
+	.wps-ui-bp__value {
+		position: absolute;
+		top: calc( 100% + 6px );
+		left: 50%;
+		padding: 1px 6px;
+		border-radius: 999px;
+		background: var( --wps-ui-ink );
+		color: var( --wps-ui-on-strong );
+		font: 600 11px/1.5 var( --wps-ui-font );
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+		transform: translateX( -50% );
+		pointer-events: none;
+	}
+
+	.wps-ui-bp__cards {
+		display: grid;
+		grid-template-columns: repeat( 4, minmax( 0, 1fr ) );
+		gap: 8px;
+	}
+
+	.wps-ui-bp__card {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding: 10px 10px 10px 12px;
+		border: 1px solid var( --wps-ui-line );
+		border-top: 3px solid var( --wps-ui-bp-tone );
+		border-radius: var( --wps-ui-radius );
+		background: var( --wps-ui-surface );
+	}
+
+	.wps-ui-bp__name {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		color: var( --wps-ui-ink );
+		font-size: 13px;
+		font-weight: 600;
+		white-space: nowrap;
+
+		.wps-ui-icon {
+			color: var( --wps-ui-cobalt );
+		}
+	}
+
+	.wps-ui-bp__range {
+		color: var( --wps-ui-muted );
+		font-size: 11.5px;
+		font-variant-numeric: tabular-nums;
+	}
+
+	// "Up to [480] px" in one box.
+	.wps-ui-bp__field {
+		display: flex;
+		align-items: center;
+		height: 32px;
+		margin-top: 8px;
+		padding: 0 8px;
+		border: 1px solid var( --wps-ui-control-line );
+		border-radius: var( --wps-ui-radius );
+		background: var( --wps-ui-surface );
+		color: var( --wps-ui-muted );
+		font-size: 12px;
+		cursor: text;
+
+		&:focus-within {
+			border-color: var( --wps-ui-cobalt );
+			box-shadow: var( --wps-ui-focus );
+		}
+
+		&.wps-ui-bp__field--end {
+			border-style: dashed;
+			background: none;
+			cursor: default;
+		}
+
+		input.wps-ui-input {
+			flex: 1 1 auto;
+			width: 0;
+			min-width: 36px;
+			height: 100%;
+			min-height: 0;
+			padding: 0 4px;
+			border: 0;
+			background: none;
+			box-shadow: none;
+			color: var( --wps-ui-ink );
+			font-size: 13.5px;
+			font-weight: 600;
+			font-variant-numeric: tabular-nums;
+			text-align: end;
+			-moz-appearance: textfield;
+
+			&::-webkit-inner-spin-button,
+			&::-webkit-outer-spin-button {
+				-webkit-appearance: none;
+				margin: 0;
+			}
+
+			&:focus {
+				box-shadow: none;
+			}
+		}
+	}
+
+	@media ( max-width: 1100px ) {
+		.wps-ui-bp__cards {
+			grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+		}
+	}
+
+	.wps-ui-bp__reset {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		height: 26px;
+		padding: 0 8px;
+		border: 0;
+		border-radius: var( --wps-ui-radius );
+		background: none;
+		color: var( --wps-ui-subtle );
+		font: 500 13px/1 var( --wps-ui-font );
+		cursor: pointer;
+
+		&:hover:not( :disabled ) {
+			background: var( --wps-ui-tint );
+			color: var( --wps-ui-ink );
+		}
+
+		&:focus-visible {
+			outline: 0;
+			box-shadow: var( --wps-ui-focus );
+		}
+
+		&:disabled {
+			opacity: .45;
+			cursor: default;
+		}
+	}
+
+
+	// A help text under the whole row, for a long one (control option "class").
+	.wps-ui-form__rows > .wps-ui-fields > .wps-ui-field.wps-ui-field--wide-help > .wps-ui-field__help {
+		grid-column: 1 / -1;
+		grid-row: 3;
+		max-width: 760px;
+		margin-top: 2px;
+	}
+
+	// ---- Save ---------------------------------------------------------------
+	// The screen that holds the bar fills the window, so on a short screen the
+	// bar still sits at the bottom of the window, not right under the boxes.
+	.wps-ui-has-savebar {
+		display: flex;
+		flex-direction: column;
+		min-height: calc( 100vh - var( --wp-admin--admin-bar--height, 0px ) );
+
+		// A centred page keeps its full width in the column.
+		> .wps-ui-page {
+			box-sizing: border-box;
+			width: 100%;
+		}
+
+		> .wps-ui-savebar {
+			margin-top: auto;
+		}
+	}
+
+	.wps-ui-savebar {
+		position: sticky;
+		bottom: 0;
+		z-index: 5;
+		border-top: 1px solid var(--wps-ui-line);
+		background: var(--wps-ui-surface);
+	}
+
+	.wps-ui-savebar__inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		max-width: 1400px;
+		margin: 0 auto;
+		padding: 12px 32px;
+	}
+
+	.wps-ui-savebar__state {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 20px;
+		color: var(--wps-ui-ink-2);
+		font-size: 14px;
+		font-weight: 500;
+
+		&.is-dirty::before {
+			content: '';
+			width: 8px;
+			height: 8px;
+			border-radius: 50%;
+			background: var(--wps-ui-flame);
+		}
+	}
+
+	// One column on a narrow window.
+	@media ( max-width: 960px ) {
+		.wps-ui-split {
+			flex-direction: column;
+			align-items: stretch;
+		}
+
+		.wps-ui-sidenav {
+			position: static;
+			flex: none;
+			flex-direction: row;
+			flex-wrap: wrap;
+		}
+
+		.wps-ui-sidenav__sub {
+			flex: 1 0 100%;
+			flex-direction: row;
+			flex-wrap: wrap;
+			order: 1;
+			gap: 6px;
+			margin: 8px 0 0;
+			padding: 0;
+			border: 0;
+		}
+
+		.wps-ui-sidenav__subitem {
+			border: 1px solid var(--wps-ui-line);
+			background: var(--wps-ui-surface);
+
+			&::before {
+				display: none;
+			}
+		}
+	}
+
+	@media ( max-width: 700px ) {
+		.wps-ui-form__rows > .wps-ui-fields > .wps-ui-field,
+		.wps-ui-form .wps-ui-innertabs__content > .wps-ui-fields > .wps-ui-field {
+			grid-template-columns: minmax( 0, 1fr );
+
+			> .wps-ui-field__main > .wps-ui-field__control {
+				grid-column: 1;
+				grid-row: 3;
+			}
+
+			> .wps-ui-field__main > .wps-ui-field__head {
+				min-height: 0;
+			}
+
+			> .wps-ui-field__help {
+				margin-top: 0;
+			}
+		}
+	}
+}

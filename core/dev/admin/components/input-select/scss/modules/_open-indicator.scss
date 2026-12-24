@@ -1,0 +1,42 @@
+//  Open Indicator
+
+//  The open indicator appears as a down facing
+//  caret on the right side of the select.
+
+$transition-timing-function: ease;
+$transition-duration: 150ms;
+
+$open-indicator-color: rgba(#fff, 0.6);
+$open-indicator-size: $vs-controls-size;
+
+.vs__open-indicator {
+  fill: $open-indicator-color;
+  transform: scale($open-indicator-size);
+  transition: transform $transition-duration $transition-timing-function;
+  transition-timing-function: $transition-timing-function;
+
+
+
+  position: absolute;
+  bottom: $open-indicator-pos-bottom;
+  right: 8px;
+  display: inline-block;
+  cursor: pointer;
+  pointer-events: all;
+  opacity: 1;
+  height: 12px;
+  width: 12px;
+
+}
+
+//  Open State
+
+.vs--open .vs__open-indicator {
+  transform: rotate(180deg) scale($open-indicator-size);
+}
+
+//  Loading State
+
+.vs--loading .vs__open-indicator {
+  opacity: 0;
+}

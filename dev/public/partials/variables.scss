@@ -1,0 +1,148 @@
+// ---------------------------------------------------------------------------
+// Responsive tiers: used by @mixin devices() across public SCSS.
+//
+// Default pixel values MUST stay aligned with:
+// - includes/utils.php ::default_settings() (breakpoint_mobile_max,
+//   breakpoint_small_tablet_max, breakpoint_tablet_max)
+// - includes/traits/utils-options.php ::normalize_breakpoint_widths()
+//
+// Settings > Advance can change the saved breakpoints for the shortcode CSS
+// (style-manager), the carousel JS and the admin preview. This file only
+// affects the precompiled bundle.
+// ---------------------------------------------------------------------------
+
+$wps-bp-mobile-max: 480px !default;
+$wps-bp-tablet-small-max: 767px !default;
+$wps-bp-tablet-max: 1024px !default;
+
+@mixin devices ($breakpoint) {
+
+    @if $breakpoint == tablet {
+        @media only screen and (max-width: $wps-bp-tablet-max) {
+            @content;
+        }
+    }
+
+    @if $breakpoint == tablet-small {
+        @media only screen and (max-width: $wps-bp-tablet-small-max) {
+            @content;
+        }
+    }
+
+    @if $breakpoint == mobile {
+        @media only screen and (max-width: $wps-bp-mobile-max) {
+            @content;
+        }
+    }
+
+}
+
+// A logo in one colour, white or black (a brand colour has black words when it is light).
+// --wps-logo-cut is on a logo with a drawing inside: the filter of Shortcode::print_light_filter()
+// takes out its light parts, so a badge or an icon does not become a flat block.
+@mixin logo-one-color($invert: 1) {
+    filter: var(--wps-logo-cut, opacity(1)) brightness(0) invert($invert);
+}
+
+// The same on the box of the image. Always made from the main image: the one for
+// dark backgrounds has light words, which would be taken out.
+@mixin logo-box-one-color($invert: 1) {
+    @include logo-one-color($invert);
+
+    .wps-logo--img-light { display: block !important; filter: none !important; }
+    .wps-logo--img-dark { display: none !important; }
+}
+
+// The settings of a shortcode arrive as these variables on its widget
+// (Assets::generate_css()). A variable without a value here has its default
+// where it is used, because the default depends on the Tile Style.
+.wps-widget--logo {
+
+    // Layout
+    --wps-container-width: 1200px;
+    --wps-item-cols: 4;
+    --wps-item-col-gap: 16px;
+    --wps-item-col-gap-vert: 16px;
+
+    // Container (Pro)
+    --wps-widget-bg-color: transparent;
+    --wps-widget-br-radius: 0px;
+    --wps-widget-padding: 0px;
+    --wps-widget-line-width: 0px;
+    --wps-widget-line-style: solid;
+    --wps-widget-line-color: #e3e6ef;
+    --wps-widget-shadow: none;
+
+    // Tile
+    --wps-tile-pad-y: 30px;
+    --wps-tile-pad-x: 20px;
+    --wps-tile-br-radius: 12px;
+    --wps-tile-line-width: 1px;
+    --wps-tile-line-color: #e3e6ef;
+    --wps-tile-line-style: solid;
+
+    // Logo
+    --wps-logo-height: 40px;
+    // Balanced sizing: the side of the square a logo fills (28px at 40).
+    --wps-logo-size: calc(var(--wps-logo-height) * .7);
+    --wps-logo-tint-color: #0b0d33;
+
+    // Entrance animation
+    --wps-anim-duration: 600ms;
+    --wps-anim-stagger: 70ms;
+    --wps-anim-distance: 24px;
+
+    // Colors
+    --wps-accent-color: #1f2fd6;
+    --wps-name-color: #0b0d33;
+    --wps-cat-color: #6b7089;
+    --wps-desc-color: #6b7089;
+    --wps-tooltip-bg-color: #0b0d33;
+    --wps-tooltip-color: #fff;
+
+    // Details on click (popup, side panel, expand)
+    --wps-detail-bg: #fff;
+    --wps-detail-title: #0b0d33;
+    --wps-detail-text: #4a4f6a;
+    --wps-detail-soft: #f4f5f9;
+    --wps-detail-line: #e3e6ef;
+    --wps-detail-btn-bg: #0b0d33;
+    --wps-detail-btn-color: #fff;
+    --wps-detail-overlay: rgba(11, 13, 51, .5);
+    --wps-detail-radius: 20px;
+    --wps-detail-pad: 24px;
+    --wps-detail-shadow: 0 24px 60px rgba(11, 13, 51, .28);
+    --wps-detail-blur: 0px;
+    // Close, Previous and Next: empty values follow the colours of the detail.
+    --wps-detail-nav-size: 38px;
+    --wps-detail-nav-icon: 16px;
+
+    // Carousel
+    --wps-carousel-nav-size: 38px;
+    --wps-carousel-nav-color: #0b0d33;
+    --wps-carousel-nav-bg-color: #fff;
+    --wps-carousel-dot-color: rgba(107, 112, 137, 0.8);
+    --wps-carousel-dot-color-active: var(--wps-accent-color);
+
+    // Marquee
+    --wps-marquee-btn-color: #6b7089;
+    --wps-marquee-btn-bg-color: transparent;
+
+    // Filter
+    --wps-filters-space: 28px;
+    --wps-filter-color: color-mix(in srgb, var(--wps-cat-color) 80%, var(--wps-name-color));
+    --wps-filter-bg-color: transparent;
+    --wps-filter-color-active: var(--wps-button-color, #fff);
+    --wps-filter-bg-color-active: var(--wps-accent-color);
+
+    @include devices(tablet-small) {
+        --wps-item-cols: 3;
+        --wps-item-col-gap: 12px;
+        --wps-item-col-gap-vert: 12px;
+    }
+
+    @include devices(mobile) {
+        --wps-item-cols: 2;
+    }
+
+}

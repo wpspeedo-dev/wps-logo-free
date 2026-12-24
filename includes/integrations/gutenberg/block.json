@@ -1,0 +1,24 @@
+{
+    "apiVersion": 3,
+    "name": "wpspeedo-logo/shortcodes",
+    "textdomain": "wps-logo",
+    "title": "WPS Logo",
+    "category": "layout",
+    "icon": "groups",
+    "description": "Display Logos in Grid, Carousel, Filter & List Layouts",
+    "keywords": [ "logo", "logos", "client logos", "logo slider", "logo carousel", "logo filter", "logo block" ],
+    "attributes": {
+        "shortcode": {
+            "type": "string",
+            "default": ""
+        },
+        "align": {
+            "type": "string",
+            "default": "wide"
+        }
+    },
+    "supports": {
+        "align": ["wide", "full"]
+    },
+    "editorStyle": "file:./editor.css"
+}

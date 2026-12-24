@@ -1,0 +1,93 @@
+// The root of every new screen. Nothing here reaches outside .wps-ui, so
+// WordPress screens and other plugins keep their own look.
+
+.wps-ui {
+	@include wps-ui-tokens;
+
+	font-family: var(--wps-ui-font);
+	font-size: var(--wps-ui-text);
+	line-height: 1.45;
+	color: var(--wps-ui-ink);
+	-webkit-font-smoothing: antialiased;
+	text-align: start;
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	h1, h2, h3, h4, h5, h6, p, ul, ol, li, figure, form {
+		margin: 0;
+		padding: 0;
+	}
+
+	h1, h2, h3, h4, h5, h6 {
+		font-family: var(--wps-ui-font-heading);
+		font-weight: 700;
+		color: var(--wps-ui-ink);
+		line-height: 1.25;
+	}
+
+	p {
+		font-size: inherit;
+		line-height: inherit;
+	}
+
+	ul, ol {
+		list-style: none;
+	}
+
+	a {
+		color: var(--wps-ui-cobalt);
+		text-decoration: none;
+		box-shadow: none;
+		outline: 0;
+
+		&:hover {
+			color: var(--wps-ui-cobalt-hover);
+		}
+
+		&:focus-visible {
+			box-shadow: var(--wps-ui-focus);
+			border-radius: 4px;
+		}
+	}
+
+	button, input, select, textarea {
+		font-family: inherit;
+		margin: 0;
+	}
+
+	svg {
+		display: block;
+		flex: none;
+	}
+
+	[hidden] {
+		display: none !important;
+	}
+}
+
+// Text helpers.
+.wps-ui {
+	.wps-ui-h1 { font: 700 26px/1.2 var(--wps-ui-font-heading); letter-spacing: -.01em; }
+	.wps-ui-h2 { font: 700 20px/1.25 var(--wps-ui-font-heading); letter-spacing: -.01em; }
+	.wps-ui-h3 { font: 700 16px/1.3 var(--wps-ui-font-heading); }
+	.wps-ui-h4 { font: 700 13.5px/1.3 var(--wps-ui-font-heading); }
+	.wps-ui-muted { color: var(--wps-ui-muted); }
+	.wps-ui-sm { font-size: var(--wps-ui-text-sm); }
+	.wps-ui-mono { font-family: var(--wps-ui-font-mono); font-size: var(--wps-ui-text-sm); }
+	.wps-ui-row { display: flex; align-items: center; gap: 10px; }
+	.wps-ui-col { display: flex; flex-direction: column; }
+	.wps-ui-grow { flex: 1 1 auto; min-width: 0; }
+
+	.wps-ui-sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect( 0 0 0 0 );
+		white-space: nowrap;
+	}
+}

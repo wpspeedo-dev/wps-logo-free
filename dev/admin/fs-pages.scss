@@ -1,0 +1,1058 @@
+// The Freemius screens (Account, Upgrade, Contact) in the look of the plugin.
+// See includes/admin/freemius-pages.php. Colors come from the design system's
+// tokens (core/dev/ui/scss/_tokens.scss): our own markup is inside .wps-ui.
+// The Freemius markup that stays on the Account screen is not, so the same
+// values are repeated here for it.
+
+$ink: #0B0D33;
+$muted: #5B607F;
+$line: #E3E5F0;
+$line-soft: #E9EBF3;
+$bg: #F6F7FB;
+$surface-2: #FAFAFD;
+$cobalt: #1F2FD6;
+$radius-box: 14px;
+
+body.wps-logo-fs-page {
+	background: $bg;
+
+	// Freemius pins this line to the top of the window, over our header. It goes back into the page.
+	.fs-secure-notice {
+		position: static;
+		margin: 0;
+		padding: 10px 24px;
+		border-bottom: 1px solid #CFEBDD;
+		background: #EAF7F0;
+		box-shadow: none;
+		color: #0E7A4B;
+		font-size: 13px;
+		opacity: 1;
+	}
+
+	// The pricing and contact screens of Freemius pull themselves over the padding of the page.
+	.fs-full-size-wrapper {
+		margin: 0;
+	}
+}
+
+.wps-logo-fs-classic-note {
+	margin: 16px 0 0;
+	font-size: 13px;
+}
+
+.wps-ui.wps-logo-fs {
+	color: var(--wps-ui-ink);
+	font-family: var(--wps-ui-font);
+	font-size: var(--wps-ui-text);
+	line-height: 1.5;
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
+
+	a:not(.wps-ui-btn) {
+		color: var(--wps-ui-cobalt);
+	}
+
+	p {
+		margin: 0;
+		font-size: var(--wps-ui-text);
+	}
+
+	.wps-logo-fs__page {
+		display: flex;
+		flex-direction: column;
+		gap: var(--wps-ui-space-6);
+		max-width: 1160px;
+		margin: 0 auto;
+		padding: 28px 12px 24px 0;
+	}
+
+	.wps-logo-fs__loading {
+		padding: 48px 0;
+		color: var(--wps-ui-muted);
+		text-align: center;
+	}
+
+	.wps-logo-fs__head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		gap: var(--wps-ui-space-4);
+
+		> :first-child {
+			flex: 1 1 320px;
+		}
+	}
+
+	.wps-logo-fs__head-actions,
+	.wps-logo-fs__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+	}
+
+	.wps-logo-fs__title {
+		margin: 0;
+		padding: 0;
+		font: 700 26px/1.2 var(--wps-ui-font-heading);
+		color: var(--wps-ui-ink);
+	}
+
+	.wps-logo-fs__sub {
+		margin-top: 6px;
+		color: var(--wps-ui-muted);
+		font-size: 14.5px;
+	}
+
+	.wps-logo-fs__h2 {
+		margin: 0;
+		padding: 0;
+		font: 700 17px/1.3 var(--wps-ui-font-heading);
+		color: var(--wps-ui-ink);
+	}
+
+	.wps-logo-fs__small {
+		display: block;
+		color: var(--wps-ui-muted);
+		font-size: var(--wps-ui-text-sm);
+	}
+
+	.wps-logo-fs__cols {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 340px;
+		gap: var(--wps-ui-space-6);
+		align-items: start;
+
+		@media (max-width: 1100px) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	.wps-logo-fs__main,
+	.wps-logo-fs__side {
+		display: flex;
+		flex-direction: column;
+		gap: var(--wps-ui-space-5);
+		min-width: 0;
+	}
+
+	.wps-logo-fs__card {
+		display: flex;
+		flex-direction: column;
+		gap: var(--wps-ui-space-3);
+		padding: var(--wps-ui-space-5) var(--wps-ui-space-6);
+		border: 1px solid var(--wps-ui-line);
+		border-radius: var(--wps-ui-radius-box);
+		background: var(--wps-ui-surface);
+
+		> p {
+			color: var(--wps-ui-subtle);
+		}
+
+		> .wps-ui-btn {
+			align-self: flex-start;
+		}
+	}
+
+	.wps-logo-fs__card--license {
+		gap: 0;
+		padding: 0;
+		overflow: hidden;
+	}
+
+	.wps-logo-fs__card-head {
+		padding: var(--wps-ui-space-5) var(--wps-ui-space-6);
+
+		// The name of the product, with its plan next to it on the same line.
+		> div {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 8px 12px;
+		}
+
+		.wps-logo-fs__meta {
+			margin-top: 0;
+		}
+	}
+
+	.wps-logo-fs__meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		margin-top: 8px;
+	}
+
+	.wps-logo-fs__tag {
+		display: inline-flex;
+		align-items: center;
+		padding: 2px 8px;
+		border-radius: 999px;
+		font-size: 12px;
+		font-weight: 600;
+
+		&.wps-logo-fs__tag--success {
+			background: var(--wps-ui-success-bg);
+			color: var(--wps-ui-success);
+		}
+
+		&.wps-logo-fs__tag--warn {
+			background: var(--wps-ui-warn-bg);
+			color: var(--wps-ui-warn);
+		}
+
+		&.wps-logo-fs__tag--danger {
+			background: var(--wps-ui-danger-bg);
+			color: var(--wps-ui-danger);
+		}
+	}
+
+	.wps-logo-fs__lines {
+		display: grid;
+		grid-template-columns: minmax(110px, max-content) minmax(0, 1fr);
+		margin: 0;
+		border-top: 1px solid var(--wps-ui-line-soft);
+
+		dt,
+		dd {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 8px;
+			margin: 0;
+			padding: 12px var(--wps-ui-space-6);
+			border-bottom: 1px solid var(--wps-ui-line-soft);
+		}
+
+		dt {
+			padding-inline-end: 8px;
+			color: var(--wps-ui-muted);
+			font-size: var(--wps-ui-label);
+		}
+
+		dd {
+			padding-inline-start: 8px;
+			min-width: 0;
+		}
+
+		dt:nth-last-child(2),
+		dd:last-child {
+			border-bottom: 0;
+		}
+	}
+
+	.wps-logo-fs__code {
+		padding: 3px 8px;
+		border-radius: var(--wps-ui-radius-sm);
+		background: var(--wps-ui-tint);
+		color: var(--wps-ui-ink);
+		font: 12.5px/1.5 var(--wps-ui-font-mono);
+		direction: ltr;
+		unicode-bidi: isolate;
+		overflow-wrap: anywhere;
+	}
+
+	.wps-logo-fs__value {
+		font-weight: 600;
+	}
+
+	.wps-logo-fs__check {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		font-size: var(--wps-ui-text);
+
+		input {
+			width: 18px;
+			height: 18px;
+			margin: 0;
+		}
+	}
+
+	.wps-logo-fs__usage {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+		gap: var(--wps-ui-space-4) var(--wps-ui-space-6);
+	}
+
+	// Two plain figures side by side, with a line between them: no box inside the box.
+	.wps-logo-fs__stat {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+
+		+ .wps-logo-fs__stat {
+			padding-inline-start: var(--wps-ui-space-6);
+			border-inline-start: 1px solid var(--wps-ui-line-soft);
+		}
+
+		> div {
+			display: flex;
+			flex: 1;
+			flex-direction: column;
+			gap: 2px;
+			min-width: 0;
+		}
+	}
+
+	.wps-logo-fs__stat-ico {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		width: 42px;
+		height: 42px;
+		border-radius: 12px;
+		background: var(--wps-ui-cobalt-soft);
+		color: var(--wps-ui-cobalt);
+
+		&.wps-logo-fs__stat-ico--pro {
+			background: var(--wps-ui-pro-bg);
+			color: var(--wps-ui-pro-text);
+		}
+	}
+
+	.wps-logo-fs__stat-num {
+		color: var(--wps-ui-muted);
+		font: 600 15px/1.2 var(--wps-ui-font-heading);
+
+		b {
+			color: var(--wps-ui-ink);
+			font-size: 24px;
+			font-weight: 700;
+		}
+	}
+
+	.wps-logo-fs__stat-label {
+		color: var(--wps-ui-subtle);
+		font-size: 13px;
+	}
+
+	.wps-logo-fs__meter {
+		display: block;
+		height: 6px;
+		margin-top: 8px;
+		border-radius: 6px;
+		background: var(--wps-ui-line);
+		overflow: hidden;
+
+		i {
+			display: block;
+			height: 100%;
+			border-radius: 6px;
+			background: var(--wps-ui-flame);
+		}
+	}
+
+	.wps-logo-fs__card--license > .wps-logo-fs__actions {
+		padding: var(--wps-ui-space-4) var(--wps-ui-space-6);
+		border-top: 1px solid var(--wps-ui-line-soft);
+		background: var(--wps-ui-surface-2);
+	}
+
+	.wps-logo-fs__actions .wps-logo-fs__disconnect {
+		margin-inline-start: auto;
+		background: var(--wps-ui-surface);
+	}
+
+	.wps-logo-fs__danger {
+		padding: var(--wps-ui-space-4) var(--wps-ui-space-6) var(--wps-ui-space-5);
+		border-top: 1px solid #F3C9C9;
+		background: var(--wps-ui-danger-bg);
+	}
+
+	.wps-logo-fs__danger-title {
+		margin: 0;
+		color: var(--wps-ui-danger);
+		font: 700 14px/1.4 var(--wps-ui-font-heading);
+	}
+
+	.wps-logo-fs__danger-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+		gap: var(--wps-ui-space-4);
+		margin-top: 14px;
+
+		> div {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 8px;
+		}
+
+		span {
+			color: var(--wps-ui-ink-2);
+			font-size: 13px;
+		}
+
+		.wps-ui-btn {
+			background: var(--wps-ui-surface);
+		}
+	}
+
+	.wps-logo-fs__fold {
+		gap: 0;
+		padding: 0;
+
+		summary {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: var(--wps-ui-space-4);
+			padding: var(--wps-ui-space-5) var(--wps-ui-space-6);
+			border-radius: var(--wps-ui-radius-box);
+			list-style: none;
+			cursor: pointer;
+
+			&::-webkit-details-marker {
+				display: none;
+			}
+
+			> span {
+				display: flex;
+				flex-direction: column;
+				gap: 2px;
+			}
+
+			&:hover .wps-logo-fs__chevron {
+				background: var(--wps-ui-tint);
+				color: var(--wps-ui-ink);
+			}
+
+			&:focus-visible {
+				outline: 2px solid var(--wps-ui-cobalt);
+				outline-offset: -2px;
+			}
+		}
+
+		.wps-logo-fs__chevron {
+			flex: none;
+			box-sizing: content-box;
+			padding: 6px;
+			border: 1px solid var(--wps-ui-line);
+			border-radius: 50%;
+			color: var(--wps-ui-muted);
+			transition: transform .15s ease;
+		}
+
+		&[open] .wps-logo-fs__chevron {
+			transform: rotate(180deg);
+		}
+
+		> :not(summary) {
+			margin: 0 var(--wps-ui-space-6) var(--wps-ui-space-5);
+		}
+
+		.wps-logo-fs__lines {
+			border: 1px solid var(--wps-ui-line-soft);
+			border-radius: var(--wps-ui-radius);
+
+			dt,
+			dd {
+				padding-block: 10px;
+			}
+
+			dt {
+				padding-inline-start: 14px;
+			}
+		}
+	}
+
+	.wps-logo-fs__person {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		padding-top: var(--wps-ui-space-3);
+		border-top: 1px solid var(--wps-ui-line-soft);
+
+		> div:first-child {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 3px;
+			min-width: 0;
+		}
+
+		strong {
+			overflow-wrap: anywhere;
+		}
+	}
+
+	.wps-logo-fs__person-actions {
+		display: flex;
+		gap: 8px;
+	}
+
+	.wps-logo-fs__foot {
+		color: var(--wps-ui-muted);
+		font-size: var(--wps-ui-text-sm);
+		text-align: center;
+
+		a {
+			color: var(--wps-ui-muted);
+		}
+	}
+
+	/* Contact */
+
+	.wps-logo-fs__card--frame {
+		padding: 0;
+		overflow: hidden;
+
+		#fs_contact,
+		.fs-section {
+			margin: 0;
+		}
+
+		iframe {
+			display: block;
+			width: 100%;
+		}
+	}
+
+	.wps-logo-fs__links {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.wps-logo-fs__link {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		padding: 11px 14px;
+		border: 1px solid var(--wps-ui-line);
+		border-radius: var(--wps-ui-radius);
+		text-decoration: none;
+
+		strong {
+			color: var(--wps-ui-ink);
+		}
+
+		span {
+			color: var(--wps-ui-muted);
+			font-size: 13px;
+		}
+
+		&:hover {
+			border-color: var(--wps-ui-cobalt-line);
+			background: var(--wps-ui-cobalt-soft);
+		}
+	}
+
+	.wps-logo-fs__list {
+		margin: 0;
+		padding-inline-start: 18px;
+		color: var(--wps-ui-subtle);
+		list-style: disc;
+
+		li {
+			margin: 0 0 6px;
+		}
+	}
+
+	&.wps-logo-fs--contact {
+		display: flex;
+		flex-direction: column;
+		gap: var(--wps-ui-space-6);
+		max-width: 1160px;
+		margin: 0 auto;
+		padding: 28px 12px 24px 0;
+	}
+
+	@import './fs-pages/upgrade';
+}
+
+/* The dialog before a cancellation, and the name and email dialogs. */
+
+.wps-ui.wps-ui-overlay.wps-logo-fs-overlay {
+	z-index: 100000;
+
+	// The name dialog opens where the email dialog of Freemius does (12% from the top).
+	&.wps-logo-fs-overlay--top {
+		align-items: flex-start;
+		padding-top: 12vh;
+
+		// Freemius centres its dialog beside the admin menu, not in the whole window.
+		@media ( min-width: 961px ) {
+			padding-inline-start: 184px;
+		}
+	}
+
+	.wps-logo-fs__lead {
+		margin: 0 0 14px;
+		color: var(--wps-ui-subtle);
+	}
+
+	.wps-logo-fs__panel {
+		margin-bottom: 12px;
+		padding: 14px 16px;
+		border-radius: 10px;
+
+		> strong {
+			font-size: 13px;
+		}
+
+		ul {
+			margin: 8px 0 0;
+			padding-inline-start: 18px;
+			color: var(--wps-ui-ink-2);
+			list-style: disc;
+		}
+
+		li {
+			margin: 0 0 5px;
+		}
+
+		&.wps-logo-fs__panel--text {
+			color: var(--wps-ui-ink-2);
+
+			p {
+				margin: 0 0 8px;
+
+				&:last-child {
+					margin-bottom: 0;
+					font-weight: 600;
+				}
+			}
+
+			a {
+				color: inherit;
+			}
+		}
+
+		&.wps-logo-fs__panel--stops {
+			background: var(--wps-ui-danger-bg);
+
+			> strong {
+				color: var(--wps-ui-danger);
+			}
+		}
+
+		&.wps-logo-fs__panel--keeps {
+			background: var(--wps-ui-success-bg);
+
+			> strong {
+				color: var(--wps-ui-success);
+			}
+		}
+	}
+
+	.wps-logo-fs__alts {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+
+		> strong {
+			color: var(--wps-ui-muted);
+			font-size: 13px;
+		}
+	}
+
+	.wps-logo-fs__alt {
+		display: flex;
+		justify-content: space-between;
+		gap: 12px;
+		margin: 0;
+		padding: 11px 14px;
+		border: 1px solid var(--wps-ui-line);
+		border-radius: var(--wps-ui-radius);
+		color: var(--wps-ui-muted);
+		font-size: 13px;
+		text-decoration: none;
+
+		strong {
+			color: var(--wps-ui-ink);
+			font-size: 14px;
+		}
+
+		&[href]:hover {
+			border-color: var(--wps-ui-cobalt-line);
+			background: var(--wps-ui-cobalt-soft);
+		}
+	}
+
+	.wps-logo-fs__fine {
+		margin: 14px 0 0;
+		color: var(--wps-ui-muted);
+		font-size: var(--wps-ui-text-sm);
+	}
+
+	// Both ways out are the same size: we show what changes, we do not hide the exit.
+	.wps-ui-modal__foot .wps-ui-btn {
+		flex: 1 1 160px;
+		justify-content: center;
+	}
+
+	.wps-logo-fs__field {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+
+		span {
+			color: var(--wps-ui-muted);
+			font-size: var(--wps-ui-label);
+		}
+
+		input {
+			width: 100%;
+		}
+	}
+}
+
+/* The Freemius page under our Account cards: what we rebuilt goes out of sight,
+   the boxes that stay (sites, add-ons, billing, payments) get our look. */
+
+.wps-logo-fs-original.is-pending {
+	height: 0;
+	overflow: hidden;
+	visibility: hidden;
+
+	@media (scripting: none) {
+		height: auto;
+		overflow: visible;
+		visibility: visible;
+	}
+}
+
+body.wps-logo-fs-ready .wps-logo-fs-original {
+	max-width: 1160px;
+	margin: 0 auto;
+	padding-inline-end: 12px;
+
+	.wps-logo-fs-replaced {
+		display: none !important;
+	}
+
+	.wrap {
+		margin: 0;
+	}
+
+	#poststuff {
+		min-width: 0;
+		padding-top: 0;
+	}
+
+	.has-sidebar-content {
+		margin: 0;
+	}
+
+	.postbox {
+		margin: 0 0 20px;
+		border: 1px solid $line;
+		border-radius: $radius-box;
+		box-shadow: none;
+		background: #fff;
+		overflow: hidden;
+
+		h3 {
+			margin: 0;
+			padding: 18px 24px;
+			border-bottom: 1px solid $line-soft;
+			color: $ink;
+			font: 700 17px/1.3 'Sora Variable', 'Sora', 'Inter Variable', 'Inter', sans-serif;
+
+			.dashicons {
+				display: none;
+			}
+		}
+
+		.inside {
+			margin: 0;
+			padding: 0;
+		}
+
+		table.widefat {
+			border: 0;
+			box-shadow: none;
+
+			th,
+			td {
+				padding: 12px 24px;
+				border-bottom: 1px solid $line-soft;
+				color: $ink;
+				font-size: 14px;
+			}
+
+			thead th {
+				background: $surface-2;
+				color: $muted;
+				font-size: 13px;
+				font-weight: 600;
+			}
+
+			tr.alternate {
+				background: transparent;
+			}
+		}
+
+		.button {
+			min-height: 32px;
+			padding: 0 12px;
+			border-color: #868BA9;
+			border-radius: 9px;
+			background: #fff;
+			color: $ink;
+			font-size: 13px;
+			line-height: 30px;
+
+			&:hover {
+				background: #F1F2F8;
+				border-color: #868BA9;
+				color: $ink;
+			}
+
+			&.button-primary {
+				border-color: $cobalt;
+				background: $cobalt;
+				color: #fff;
+			}
+		}
+	}
+
+	#fs_billing_address {
+		width: 100%;
+		padding: 12px 16px 16px;
+
+		td {
+			padding: 6px 8px;
+		}
+
+		label span {
+			color: $muted;
+			font-size: 13px;
+		}
+
+		input,
+		select {
+			border-color: #868BA9;
+			border-radius: 9px;
+		}
+	}
+}
+
+/* The email dialog stays Freemius's own (it asks who owns the new address and
+   moves the account), so its steps keep working. It gets the look of the
+   name dialog next to it. */
+
+body.wps-logo-fs-page .fs-modal.fs-modal-email-address-update {
+	background: rgba( 11, 13, 51, .42 );
+	font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+	.fs-modal-dialog {
+		width: 560px;
+		margin-left: -280px;
+		padding-bottom: 0;
+		border-radius: 16px;
+		background: #FFFFFF;
+		box-shadow: 0 24px 64px rgba( 11, 13, 51, .22 ), 0 2px 8px rgba( 11, 13, 51, .08 );
+		overflow: hidden;
+
+		@media ( max-width: 650px ) {
+			width: calc( 100% - 24px );
+			margin-left: calc( -50% + 12px );
+			padding: 0;
+		}
+	}
+
+	&.active .fs-modal-dialog {
+		top: 12%;
+	}
+
+	.fs-modal-header {
+		display: flex;
+		align-items: center;
+		margin: 0;
+		padding: 18px 20px;
+		border-bottom: 1px solid $line-soft;
+		background: #FFFFFF;
+
+		h4 {
+			color: $ink;
+			font: 700 16px/1.3 'Sora Variable', 'Sora', 'Inter Variable', 'Inter', sans-serif;
+			letter-spacing: 0;
+			text-shadow: none;
+			text-transform: none;
+		}
+
+		.fs-close {
+			top: 50%;
+			right: 14px;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 32px;
+			height: 32px;
+			padding: 0;
+			border: 0;
+			border-radius: 8px;
+			color: $muted;
+			text-decoration: none;
+			transform: translateY( -50% );
+
+			&:hover,
+			&:focus {
+				background: $bg;
+				color: $ink;
+				box-shadow: none;
+			}
+
+			.dashicons {
+				font-size: 20px;
+				line-height: 20px;
+			}
+		}
+	}
+
+	.fs-modal-body {
+		padding: 20px;
+		background: #FFFFFF;
+
+		> div {
+			margin-top: 0;
+		}
+
+		p {
+			margin: 0 0 8px;
+			color: $muted;
+			font-size: 13px;
+			line-height: 1.5;
+
+			strong {
+				color: $ink;
+			}
+		}
+
+		input.fs-new-email-address-input {
+			box-sizing: border-box;
+			width: 100%;
+			height: 40px;
+			margin: 0;
+			padding: 0 12px;
+			border: 1px solid #C9CCDD;
+			border-radius: 9px;
+			background: #FFFFFF;
+			color: $ink;
+			font-size: 14px;
+			box-shadow: none;
+
+			&:focus {
+				border-color: $cobalt;
+				box-shadow: 0 0 0 3px rgba( 31, 47, 214, .22 );
+				outline: 0;
+			}
+		}
+
+		.notice.inline {
+			margin: 0 0 12px;
+			border-radius: 8px;
+		}
+	}
+
+	// Who owns the new address, and what moves to it: options as cards.
+	.fs-email-addresses-ownership-options,
+	.fs-assets-transfership-options {
+		margin-top: 18px;
+
+		ul {
+			display: grid;
+			gap: 8px;
+			margin: 10px 0 0;
+		}
+
+		li {
+			margin: 0;
+		}
+
+		label {
+			display: flex;
+			align-items: flex-start;
+			gap: 10px;
+			padding: 11px 14px;
+			border: 1px solid $line;
+			border-radius: 10px;
+			color: $ink;
+			font-size: 13.5px;
+			line-height: 1.45;
+			cursor: pointer;
+			transition: border-color .15s ease, background-color .15s ease;
+
+			&:hover {
+				border-color: #C9CEF8;
+			}
+
+			&:has( input:checked ) {
+				border-color: $cobalt;
+				background: #EEF0FF;
+			}
+
+			> span,
+			> div {
+				float: none;
+				display: block;
+				margin: 0;
+			}
+
+			input[type="radio"] {
+				margin: 2px 0 0;
+				accent-color: $cobalt;
+			}
+		}
+	}
+
+	.fs-modal-footer {
+		display: flex;
+		flex-direction: row-reverse;
+		gap: 10px;
+		padding: 14px 20px;
+		border-top: 1px solid $line-soft;
+		background: #FFFFFF;
+
+		> .button {
+			flex: 1 1 160px;
+			justify-content: center;
+			height: 40px;
+			margin: 0;
+			padding: 0 16px;
+			border: 1px solid #C9CCDD;
+			border-radius: 9px;
+			background: #FFFFFF;
+			color: $ink;
+			font-size: 14px;
+			font-weight: 600;
+			line-height: 38px;
+			box-shadow: none;
+			text-shadow: none;
+		}
+
+		> .button-primary {
+			border-color: $cobalt;
+			background: $cobalt;
+			color: #FFFFFF;
+
+			&:hover,
+			&:focus {
+				border-color: #1626B0;
+				background: #1626B0;
+				color: #FFFFFF;
+			}
+
+			&[disabled] {
+				border-color: #E3E5F0 !important;
+				background: #F1F2F8 !important;
+				color: #9A9EB8 !important;
+			}
+		}
+	}
+}
+
+body.rtl.wps-logo-fs-page .fs-modal.fs-modal-email-address-update .fs-modal-header .fs-close {
+	right: auto;
+	left: 14px;
+}
