@@ -1,0 +1,35 @@
+# Publishes the ZIP of the free plugin as a release.
+#
+# Push a branch release/<version> that adds release/wps-logo.zip. The ZIP becomes the asset of release <version>,
+# and the branch is deleted, so no ZIP stays in the source. A version that is already released is never changed.
+name: Release
+
+on:
+  push:
+    branches: ['release/*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the ZIP
+        run: |
+          version="${GITHUB_REF_NAME#release/}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$version is not a version."; exit 1; }
+          have="$(unzip -p release/wps-logo.zip wps-logo/wps-logo.php | tr -d '\r' | awk '/^ \* Version:/ { print $3; exit }')"
+          [[ "$have" == "$version" ]] || { echo "::error::The ZIP has version $have, not $version."; exit 1; }
+          pro="$(unzip -Z1 release/wps-logo.zip | grep -cE '^wps-logo/(includes|templates)/pro/' || true)"
+          [[ "$pro" == 0 ]] || { echo "::error::This is not the free version."; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$VERSION" release/wps-logo.zip --target main --title "WPS Logo $VERSION" \
+            --notes "The free version of WPS Logo. What is new: https://wpspeedo.com/logo/changelog/"
+          git push origin --delete "$GITHUB_REF_NAME"
