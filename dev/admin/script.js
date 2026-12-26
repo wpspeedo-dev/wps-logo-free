@@ -13,6 +13,7 @@ import Overview 	from './pages/overview.vue';
 import Shortcodes 	from '@core/admin/pages/shortcodes.vue';
 import Shortcode 	from './pages/shortcode.vue';
 import Settings 	from './pages/settings.vue';
+import Stats 		from './pages/stats.vue';
 import Tools 		from './pages/tools.vue';
 import Fields 		from './pages/fields.vue';
 import GetHelp 		from './pages/get-help.vue';
@@ -29,6 +30,7 @@ jQuery(function($) {
 		{ path: '/settings', 			component: Settings, meta: { ui: true } },
 		{ path: '/settings/:tab', 		component: Settings, meta: { ui: true } },
 		{ path: '/fields', 				component: Fields, meta: { ui: true } },
+		{ path: '/statistics', 			component: Stats, meta: { ui: true } },
 		{ path: '/tools', 				component: Tools, meta: { ui: true } },
 		{ path: '/tools/:tool', 		component: Tools, meta: { ui: true } },
 		{ path: '/get-help', 			component: GetHelp, meta: { ui: true } },
@@ -44,6 +46,7 @@ jQuery(function($) {
 		methods: utils,
 		components: {
 			'ui-header': require('./pages-parts/ui-header.vue').default,
+			'logo-picker': require('./pages-parts/logo-picker.vue').default,
 		},
 		legacyWrapClass: 'wpspeedo--plugin-wrap wpspeedo--logos-wrap',
 		tooltipContainer: '.wps-editor--panels, .wps-settings-wrapper',
@@ -59,6 +62,7 @@ jQuery(function($) {
 			if ( path == '/overview' ) return '#/overview';
 			if ( path.indexOf('/settings') > -1 ) return '#/settings';
 			if ( path.indexOf('/fields') > -1 ) return '#/fields';
+			if ( path == '/statistics' ) return '#/statistics';
 			// Not in the menu (the header links to them): no item is the current one.
 			if ( path == '/get-help' || path.indexOf('/tools') > -1 ) return null;
 			return '';

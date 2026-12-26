@@ -262,6 +262,11 @@
         max-height: none;
         flex: none;
     }
+
+    // A shaped tile is as high as it is wide: a compact logo may use that height.
+    &.wps-logo-family--tile:not(.wps-logo-shape--auto) .wps-logo--img {
+        width: calc(var(--wps-logo-size) * var(--wps-logo-w-shaped, var(--wps-logo-w, 4.2)));
+    }
 }
 
 /* Tile Style */
@@ -315,7 +320,7 @@
     }
 
     &.wps-logo--type-grid,
-    &.wps-logo--type-filter {
+    &.wps-logo--type-filter:not(.wps-logo--type-carousel) {
 
         .wps-row {
             gap: 0;
@@ -331,7 +336,7 @@
     // Corner Radius of the Frame: the frame is a round line of its own and
     // the tiles draw only the lines between them.
     &.wps-logo--hairline-framed.wps-logo--type-grid,
-    &.wps-logo--hairline-framed.wps-logo--type-filter {
+    &.wps-logo--hairline-framed.wps-logo--type-filter:not(.wps-logo--type-carousel) {
 
         .wps-row {
             padding: 0;

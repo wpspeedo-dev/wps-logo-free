@@ -521,6 +521,17 @@ jQuery(function ($) {
             }
         }
 
+        handle_list_columns(v, d = '') {
+            if (!is_pro) return;
+            this._setNumber('--wps-list-cols', Number(v) >= 1 ? v : '', d, '');
+            if (!d) $(this.widgetSelector).toggleClass('wps-logo--list-columns', Number(v) > 1);
+        }
+        handle_justified_row_height(v, d = '') { if (is_pro) this._setNumber('--wps-justified-h', v, d); }
+        handle_tier_1_columns(v) { this._tier_columns(1, v); }
+        handle_tier_2_columns(v) { this._tier_columns(2, v); }
+        handle_tier_3_columns(v) { this._tier_columns(3, v); }
+        _tier_columns(tier, v) { if (is_pro) this._setNumber(`--wps-tier-${tier}-cols`, Number(v) >= 1 ? v : '', '', ''); }
+
         handle_gap(value, device = '') {
             this._setNumber('--wps-item-col-gap', value, device);
 
@@ -627,6 +638,21 @@ jQuery(function ($) {
         // Logo
         handle_logo_height(v, d = '') { this._setNumber('--wps-logo-height', v, d); }
         handle_logo_max_width(v, d = '') { this._setNumber('--wps-logo-max-w', parseFloat(v) > 0 ? v : '', d); }
+        handle_logo_blur(v) { this._adjust('--wps-logo-blur', v, 0, 'px'); }
+        handle_logo_brightness(v) { this._adjust('--wps-logo-bright', v, 100, '%'); }
+        handle_logo_hover_blur(v) { this._adjust('--wps-logo-blur-hover', v, 0, 'px'); }
+        handle_logo_hover_brightness(v) { this._adjust('--wps-logo-bright-hover', v, 100, '%'); }
+
+        // The class of the page turns the filter on when one of the four is set.
+        _adjust(name, value, none, unit) {
+            if (!is_pro) return;
+            this._setNumber(name, Number(value) === none ? '' : value, '', unit);
+            const f = this.fields;
+            const set = [['logo_blur', 0], ['logo_brightness', 100], ['logo_hover_blur', 0], ['logo_hover_brightness', 100]]
+                .some(([key, rest]) => f[key] !== '' && f[key] !== null && typeof f[key] !== 'undefined' && Number(f[key]) !== rest);
+            $(this.widgetSelector).toggleClass('wps-logo--adjusted', set && ['color', 'gray', 'gray-color', 'faded'].indexOf(f.logo_color) > -1);
+        }
+
         handle_logo_tint_color(v, d = '') { this._setVar(this.widgetSelector, '--wps-logo-tint-color', v, d); }
 
         // Hover
@@ -836,6 +862,8 @@ jQuery(function ($) {
 
     // Receive updates from the parent builder
     window.addEventListener('message', (event) => {
+        // Only the editor around this frame, no other window.
+        if (event.source !== window.parent) return;
         // Current device is controlled by the parent; default to 'desktop' if absent
         preview_handler.currentDevice = window.parent?.wpsCurrentDevice || 'desktop';
         $('.wpspeedo-logo--customized').remove();

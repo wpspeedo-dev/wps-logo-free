@@ -18,7 +18,7 @@
                 <!-- Custom fields are a Pro feature: without Pro the page only tells so. -->
                 <div class="wps-ui-box wps-ui-fm__empty" v-if="loaded && ! available" data-fields="pro-only">
                     <wps-ui-empty icon="lock" :title="trans_('fields-pro-title')" :text="trans_('fields-pro-text')">
-                        <wps-ui-button v-if="upgradeUrl" variant="primary" :href="upgradeUrl">{{ trans_('fields-pro-button') }}</wps-ui-button>
+                        <wps-ui-button v-if="upgradeUrl" variant="primary" :href="upgradeUrl" target="_blank" rel="noopener">{{ trans_('fields-pro-button') }}</wps-ui-button>
                     </wps-ui-empty>
                 </div>
 
@@ -240,6 +240,7 @@
 
 import FieldPreview from '../pages-parts/field-preview.vue';
 import aiPage from '@core/admin/includes/ai-page';
+import { askBeforeLeaving } from '@core/admin/includes/leaving';
 
 const TYPE_ICONS = {
     text: 'wps:info',
@@ -289,7 +290,7 @@ export default {
         },
 
         upgradeUrl() {
-            return this.showUpgrade() ? this.getAdminURL() + 'edit.php?post_type=wps-logos&page=wps-logo-pricing' : '';
+            return this.showUpgrade() ? this.getUpgradeUrl('fields') : '';
         },
 
         // Saved fields in use: what an export holds.
@@ -628,12 +629,7 @@ export default {
 
     beforeRouteLeave( to, from, next ) {
         if ( ! this.dirty ) return next();
-        this.$confirm( {
-            title: this.trans_('unsaved-title'),
-            message: this.trans_('fields-unsaved'),
-            button: { no: this.trans_('cancel'), yes: this.trans_('unsaved-leave') },
-            callback: confirm => next( confirm ? undefined : false ),
-        } );
+        askBeforeLeaving( this, { message: this.trans_('fields-unsaved'), next } );
     },
 
 }

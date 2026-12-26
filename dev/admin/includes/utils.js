@@ -42,9 +42,11 @@ const utils = {
 		return `<?php echo get_wps_logo(${ id }); ?>`;
 	},
 
-	// Where the plans are.
-	getUpgradeUrl() {
-		return this.getAdminURL() + 'edit.php?post_type=wps-logos&page=wps-logo-pricing';
+	// The Pro pricing page on wpspeedo.com: every "Upgrade to Pro" link goes there,
+	// in a new tab. Only the Upgrade menu item keeps the plugin's own Upgrade page.
+	// `place` says where the link was clicked.
+	getUpgradeUrl( place = 'editor' ) {
+		return 'https://wpspeedo.com/logo/pricing/?utm_source=wp-admin&utm_campaign=plugin&utm_medium=' + encodeURIComponent( place );
 	},
 
 	// The request parameter that asks the site for the preview of a shortcode.

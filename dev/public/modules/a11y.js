@@ -43,7 +43,7 @@ export function wps_logo_status__init( widget ) {
         window.clearTimeout( timer );
         // While someone types in the search box only the last answer counts.
         timer = window.setTimeout( () => {
-            const count = Array.from( widget.querySelectorAll( '.wps-row > .wps-widget--item' ) ).filter( item => item.getClientRects().length ).length;
+            const count = Array.from( widget.querySelectorAll( '.wps-row > .wps-widget--item:not(.wps-logo--slide-copy)' ) ).filter( item => item.getClientRects().length ).length;
             const words = texts();
             status.textContent = count === 1 ? ( words.result || '1 logo shown' ) : ( words.results || '%d logos shown' ).replace( '%d', count );
         }, 500 );

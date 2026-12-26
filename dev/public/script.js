@@ -1,4 +1,5 @@
 import { wps_logo_carousel__init } from "./modules/carousel.js";
+import { wps_logo_marquee__init } from "./modules/marquee.js";
 import { wps_logo_filter__init } from "./modules/filter.js";
 import { wps_logo_status__init } from "./modules/a11y.js";
 import { wps_logo_animations__init } from "./modules/animations.js";
@@ -26,6 +27,11 @@ jQuery(function($) {
                 if ( swiper.animating ) swiper.wrapperEl.dispatchEvent( new Event( 'transitionend' ) );
                 swiper.update();
             });
+        }
+
+        // Marquee
+        if ( $wps_widget.hasClass( 'wps-logo--type-marquee' ) ) {
+            wps_logo_marquee__init( $wps_widget[0] );
         }
 
         // Filter

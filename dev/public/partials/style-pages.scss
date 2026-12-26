@@ -1,0 +1,69 @@
+// Pagination > Page numbers, under the logos.
+
+.wps-widget--logo {
+
+    .wps-logo--pages {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 24px;
+        font-size: 14px;
+        line-height: 1;
+        color: var(--wps-name-color);
+
+        &[hidden] { display: none; }
+    }
+
+    .wps-logo--page {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        height: 36px;
+        padding: 0 10px;
+        border: 1px solid var(--wps-tile-line-color);
+        border-radius: 8px;
+        box-shadow: none;
+        box-sizing: border-box;
+        background: var(--wps-tile-bg-color, transparent);
+        font-weight: 600;
+        color: inherit;
+        text-decoration: none;
+        transition: border-color .2s ease, color .2s ease;
+
+        &:hover {
+            border-color: var(--wps-accent-text, var(--wps-accent-color));
+            color: var(--wps-accent-text, var(--wps-accent-color));
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--wps-accent-color);
+            outline-offset: 2px;
+        }
+
+        &.is-current {
+            border-color: var(--wps-accent-color);
+            background: var(--wps-accent-color);
+            color: var(--wps-button-color, #fff);
+        }
+
+        &.is-prev::before,
+        &.is-next::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border: solid currentColor;
+            border-width: 0 0 2px 2px;
+            transform: translateX(2px) rotate(45deg);
+        }
+
+        &.is-next::before { transform: translateX(-2px) rotate(225deg); }
+
+        [dir="rtl"] &.is-prev::before { transform: translateX(-2px) rotate(225deg); }
+        [dir="rtl"] &.is-next::before { transform: translateX(2px) rotate(45deg); }
+    }
+
+    .wps-logo--page-gap { padding: 0 2px; }
+}

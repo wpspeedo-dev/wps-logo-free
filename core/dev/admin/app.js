@@ -24,6 +24,7 @@ import { createRouter, createWebHashHistory } from 'vue-router';
 import FloatingVue from 'floating-vue';
 import Events from '@core/admin/includes/events';
 import WpsUi from '@core/ui';
+import { followRouter, takeStep, watchSteps } from '@core/admin/includes/leaving';
 import ConfirmDialog from '@core/admin/plugins/confirm-dialog';
 
 // Every input of the editors, by the name the templates use.
@@ -64,6 +65,16 @@ export function createAdminApp( options ) {
 		routes.push( { path: '/ui-preview', component: require( '@core/ui/preview/preview.vue' ).default, meta: { ui: true } } );
 	}
 
+	// WordPress's own router (the command palette) writes into the history state
+	// of every admin page. When it was first, ours takes that state for its own,
+	// without the position it counts the steps from: a Back that a screen stops
+	// (unsaved changes) then ended at the wrong address. With no state it starts right.
+	if ( window.history.state && 'number' !== typeof window.history.state.position ) {
+		window.history.replaceState( null, '' );
+	}
+
+	watchSteps();
+
 	const router = createRouter( {
 		history: createWebHashHistory(),
 		routes,
@@ -103,7 +114,6 @@ export function createAdminApp( options ) {
 		`,
 	} );
 
-	app.use( router );
 	if ( options.pinia ) app.use( options.pinia );
 	app.use( FloatingVue, {
 		themes: {
@@ -129,9 +139,33 @@ export function createAdminApp( options ) {
 	const components = Object.assign( {}, fieldComponents, options.components || {} );
 	Object.keys( components ).forEach( ( name ) => app.component( name, components[ name ] ) );
 
-	app.mount( el );
+	followRouter( router );
+	followPlainLinks( router );
+
+	takeStep( () => {
+		app.use( router );
+		app.mount( el );
+	} );
 
 	return { app, router };
+}
+
+/**
+ * A plain link to a screen of this page (`href="#/settings"`, the items of the
+ * WordPress menu) goes through the router. When the browser follows it alone,
+ * the router does not know which step of the history the screen is, and a Back
+ * that a screen stops (unsaved changes) ends at the wrong address.
+ */
+function followPlainLinks( router ) {
+	document.addEventListener( 'click', ( event ) => {
+		if ( event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ) return;
+		const link = event.target.closest ? event.target.closest( 'a[href*="#/"]' ) : null;
+		if ( ! link || ( link.target && link.target !== '_self' ) || link.hasAttribute( 'download' ) ) return;
+		const [ page, path ] = link.href.split( '#' );
+		if ( ! path || page !== window.location.href.split( '#' )[0] ) return;
+		event.preventDefault();
+		router.push( path );
+	} );
 }
 
 /**

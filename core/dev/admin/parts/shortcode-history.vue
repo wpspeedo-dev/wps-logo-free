@@ -1,8 +1,6 @@
 <template>
     <div class="wps-history" @keydown.esc="$emit('close')">
 
-        <vue-confirm-dialog></vue-confirm-dialog>
-
         <div class="wps-history--backdrop" @click="$emit('close')"></div>
 
         <div class="wps-history--panel" role="dialog" aria-modal="true" :aria-label="trans_('history-title')" tabindex="-1">

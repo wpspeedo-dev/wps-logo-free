@@ -1,0 +1,94 @@
+// Marquee display type: a line of logos that moves by itself
+// (dev/public/modules/marquee.js copies the logos of a line until it is full
+// and sets the time of one round from the Speed setting).
+
+.wps-widget--logo {
+
+    .wps-logo--marquee {
+        // The width of the marquee, set by the script. Until then: the container.
+        --wps-marquee-width: min(100vw, var(--wps-container-width));
+
+        display: grid;
+        gap: var(--wps-item-col-gap-vert);
+        min-width: 0;
+    }
+
+    .wps-logo--marquee-line {
+        overflow: hidden;
+        // Room for the lift and the shadow of a hovered tile.
+        padding: 8px 0 16px;
+        margin: -8px 0 -16px;
+    }
+
+    .wps-logo--marquee-track {
+        display: flex;
+        width: max-content;
+    }
+
+    .wps-logo--marquee-group {
+        display: flex;
+        flex: none;
+        gap: var(--wps-item-col-gap);
+        padding-inline-end: var(--wps-item-col-gap);
+    }
+
+    .wps-logo--marquee-item {
+        display: flex;
+        flex: none;
+        // Width of a Tile, or the share the Columns give.
+        width: var(--wps-marquee-item-w, calc((var(--wps-marquee-width) - (var(--wps-item-cols) - 1) * var(--wps-item-col-gap)) / var(--wps-item-cols)));
+    }
+
+    // The script adds is-ready once the line is full: one round moves the
+    // track by the width of one group, so the loop has no jump.
+    .wps-logo--marquee.is-ready .wps-logo--marquee-track {
+        animation: wps-logo-marquee var(--wps-marquee-duration, 30s) linear infinite;
+    }
+
+    .wps-logo--marquee.is-held .wps-logo--marquee-track,
+    .wps-logo--marquee.is-hover-pause:hover .wps-logo--marquee-track,
+    .wps-logo--marquee.is-hover-pause:focus-within .wps-logo--marquee-track {
+        animation-play-state: paused;
+    }
+}
+
+.wps-logo--has-tooltip .wps-logo--marquee-line {
+    // The tooltip opens above the tile.
+    padding-top: 48px;
+    margin-top: -48px;
+}
+
+@keyframes wps-logo-marquee {
+    to {
+        transform: translateX(calc(var(--wps-marquee-shift, 50%) * -1));
+    }
+}
+
+[dir="rtl"] .wps-widget--logo .wps-logo--marquee-track {
+    // The track is laid out from the right; it moves the other way.
+    animation-name: wps-logo-marquee-rtl;
+}
+
+@keyframes wps-logo-marquee-rtl {
+    to {
+        transform: translateX(var(--wps-marquee-shift, 50%));
+    }
+}
+
+// Visitors who asked for less motion get a row they can scroll themselves.
+@media (prefers-reduced-motion: reduce) {
+    .wps-widget--logo {
+        .wps-logo--marquee.is-ready .wps-logo--marquee-track {
+            animation: none;
+        }
+
+        .wps-logo--marquee-line {
+            overflow-x: auto;
+        }
+
+        .wps-logo--marquee-group[aria-hidden="true"] {
+            display: none;
+        }
+    }
+}
+
