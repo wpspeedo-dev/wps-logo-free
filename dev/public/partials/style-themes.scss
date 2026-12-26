@@ -108,7 +108,7 @@
     }
 
     // A filter may hide the first row: the first one in sight has the line then.
-    &.wps-logo-tile--plain.wps-logo--type-filter .wps-widget--item:nth-child(1 of :not([hidden])) .wps-logo--tile {
+    &.wps-logo-tile--plain.wps-logo--type-filter:not(.wps-logo--type-carousel) .wps-widget--item:nth-child(1 of :not([hidden])) .wps-logo--tile {
         border-top-width: 1px;
     }
 

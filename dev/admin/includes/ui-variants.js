@@ -24,6 +24,14 @@ Object.assign( icons, {
 	'layout-inline': '<path d="M3 6h18M3 18h12M3 12h4M17 12h4"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.5"/>',
 } );
 
+// Three small pictures of what this plugin shows, for the AI assistant: on its
+// first screen and for the designs to pick from.
+export const aiTiles = [
+	'<svg viewBox="0 0 24 24" fill="none" stroke="#1F2FD6" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/></svg>',
+	'<svg viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2l8 9-8 11-8-11z"/><path d="M4 11h16"/></svg>',
+	'<svg viewBox="0 0 24 24" fill="none" stroke="#0E7A4B" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="5"/></svg>',
+];
+
 // The icon of a shortcode's display type, for a list of shortcodes.
 export function displayTypeIcon( shortcode ) {
 	return DISPLAY_TYPE_ICONS[ displayTypeOf( shortcode ) ] || 'layout-grid';
@@ -90,6 +98,10 @@ export default function uiVariants( vm ) {
 				clear: vm.trans_( 'ui-clear' ),
 			},
 		},
+		// Logos by name, from the server: a site can have thousands.
+		include_logos: { component: 'logo-picker', ordered: values => values.orderby === 'post__in' },
+		exclude_logos: { component: 'logo-picker' },
+		hub_center: { component: 'logo-picker', single: true, empty: vm.trans_( 'ui-logo-site' ) },
 		...orderVariants( vm ),
 	};
 }

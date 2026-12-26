@@ -29,6 +29,13 @@ body .wps-widget--logo {
         text-decoration: none;
     }
 
+    // Astra and others underline every link of a page with a stronger rule. The
+    // links in a tooltip and in the details have a line of their own.
+    &.wps-widget--logo a:where(:not(.wps-logo--tooltip a, .wps-logo--detail a)),
+    &.wps-widget--logo a.wps-logo--detail-btn {
+        text-decoration: none;
+    }
+
     button {
         font-family: inherit;
         text-transform: none;

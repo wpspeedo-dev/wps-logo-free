@@ -68,12 +68,29 @@ export function wps_logo__boot( process ) {
         return $( widget ).parent().is( ':visible' );
     }
 
-    function start( widget ) {
+    /*
+     * The Elementor panel makes the elements of the preview in its own window. Swiper takes only
+     * elements of the window it runs in, and leaves the arrows and the dots of the others alone:
+     * a copy made here goes in their place. It has to happen here, right before the start, because
+     * in the editor this script can run before any script of the Elementor integration.
+     */
+    function ownElement( widget ) {
 
+        if ( widget.ownerDocument !== document || widget instanceof window.HTMLElement || ! widget.parentNode ) return widget;
+
+        const copy = document.importNode( widget, true );
+        widget.replaceWith( copy );
+
+        return copy;
+    }
+
+    function start( element ) {
+
+        waiting.delete( element );
+        if ( resizeObserver ) resizeObserver.unobserve( element );
+
+        const widget = ownElement( element );
         const $widget = $( widget );
-
-        waiting.delete( widget );
-        if ( resizeObserver ) resizeObserver.unobserve( widget );
 
         $widget.data( 'wps_widget__processed', 1 );
 

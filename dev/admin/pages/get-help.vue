@@ -146,7 +146,7 @@
                         <ul>
                             <li v-for="( line, index ) in proLines" :key="index"><wps-ui-icon name="check" :size="14" :stroke="2.6"></wps-ui-icon>{{ line }}</li>
                         </ul>
-                        <a :href="upgradeUrl" data-action="upgrade">{{ trans_('gs-pro-link') }}<wps-ui-icon name="arrow-right" :size="15" :stroke="2.2"></wps-ui-icon></a>
+                        <a :href="upgradeUrl" data-action="upgrade" target="_blank" rel="noopener">{{ trans_('gs-pro-link') }}<wps-ui-icon name="arrow-right" :size="15" :stroke="2.2"></wps-ui-icon></a>
                     </section>
 
                 </div>
@@ -175,7 +175,6 @@ const PRODUCT = {
     count: 'logos',
     postType: 'wps-logos',
     code: id => `[wpspeedo-logo id=${ id }]`,
-    pricing: 'wps-logo-pricing',
     // Tools > Demo Import adds sample content.
     sample: true,
     // The editor has its own Demos button: the demos need no AI assistant.
@@ -198,7 +197,7 @@ export default {
         return {
             kind: PRODUCT.kind,
             links: config.overview || {},
-            upgradeUrl: this.getAdminURL() + 'edit.php?post_type=' + PRODUCT.postType + '&page=' + PRODUCT.pricing,
+            upgradeUrl: this.getUpgradeUrl('get-help'),
             hasSample: PRODUCT.sample,
             // Not showUpgrade: every component has a method of that name (utils.js).
             hasUpgrade: !! config.show_upgrade,

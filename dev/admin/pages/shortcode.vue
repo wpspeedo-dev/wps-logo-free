@@ -8,7 +8,7 @@
                 <wps-ui-logo :size="26"></wps-ui-logo>
                 <div class="wps-ui-editor__name">
                     <strong>{{ displayName }}</strong>
-                    <small :class="{ 'is-dirty': hasUnsaved }" aria-live="polite">{{ hasUnsaved ? trans_('ui-unsaved') : trans_('ui-saved') }}</small>
+                    <small :class="{ 'is-dirty': notSavedYet }" aria-live="polite">{{ notSavedYet ? trans_('ui-unsaved') : trans_('ui-saved') }}</small>
                 </div>
             </div>
 
@@ -238,7 +238,7 @@
 
                 <div class="wps-ui-editor__frame-box" :style="frameBoxStyle">
                     <div class="wps-ui-editor__frame" :style="frameStyle">
-                        <iframe v-if="previewReady" id="shortcode--preview-iframe" :title="trans_('preview-frame-title')" :src='previewURL' frameborder="0" @load="onPreviewLoad"></iframe>
+                        <iframe v-if="previewReady" id="shortcode--preview-iframe" :title="trans_('preview-frame-title')" frameborder="0" @load="onPreviewLoad"></iframe>
                     </div>
                 </div>
 
@@ -250,21 +250,23 @@
             <button
                 type="button"
                 class="wps-ui-editor__ai-bubble"
+                :class="{ 'has-changes': aiWaiting }"
                 v-if="aiStarted && aiOpen && ! aiPinned"
                 :aria-hidden="aiExpanded ? 'true' : null"
                 :tabindex="aiExpanded ? -1 : 0"
-                :aria-label="trans_('ai-title')"
+                :aria-label="aiWaiting ? null : trans_('ai-title')"
                 data-action="ai-bubble"
                 @mouseenter="expandAI"
                 @focus="expandAI"
                 @click="expandAI"
-            ><wps-ui-icon name="sparkle" :size="22"></wps-ui-icon></button>
+            ><wps-ui-icon name="sparkle" :size="22"></wps-ui-icon><span v-if="aiWaiting">{{ aiWaiting === 1 ? trans_('ai-waiting-one') : sprintf( trans_('ai-waiting'), aiWaiting ) }}</span></button>
 
             <ai-assistant
                 v-if="aiStarted"
                 v-show="aiOpen"
                 :pinned="aiPinned"
                 @pin="toggleAIPin"
+                @waiting="aiWaiting = $event"
                 @mouseenter="expandAI"
                 @mouseleave="shrinkAISoon"
                 @focusin="expandAI"
@@ -290,6 +292,9 @@
             @use="applyDemo"
         ></demo-picker>
 
+        <!-- One for the whole editor: the question before leaving, and the one of the history panel. -->
+        <vue-confirm-dialog></vue-confirm-dialog>
+
         <shortcode-history
             v-if="historyOpen && id"
             :shortcode-id="id"
@@ -313,6 +318,7 @@ import ShortcodeHistory from '@core/admin/parts/shortcode-history.vue';
 import AiAssistant from '@core/admin/parts/ai-assistant.vue';
 import StylePresets from '@core/admin/parts/style-presets.vue';
 import DemoPicker from '../pages-parts/demo-picker.vue';
+import { askBeforeLeaving } from '@core/admin/includes/leaving';
 import { takeAiRequest } from '@core/admin/includes/ai-request';
 import uiVariants from '../includes/ui-variants';
 import { tipHost } from '../includes/setting-tips';
@@ -420,6 +426,8 @@ export default {
             demosOpen: false,
             historyRefresh: 0,
             aiOpen: false,
+            // Changes of the assistant in the preview that are not saved.
+            aiWaiting: 0,
             // Once opened, the panel stays mounted so the chat and its preview survive closing it.
             aiStarted: false,
             // A request written on the Overview screen, for the assistant to start with.
@@ -442,6 +450,10 @@ export default {
             // The settings as last saved, to tell when the editor has unsaved changes.
             savedSnapshot: null,
             isDirty: false,
+            // The user chose to leave without saving: nothing asks a second time.
+            leaving: false,
+            // The address the preview frame shows, see loadPreviewFrame().
+            loadedPreviewURL: '',
             // Size of the area the preview sits in.
             stageSize: { width: 0, height: 0, page: 0 },
             // The settings panel: pinned beside the preview, or (the default) over
@@ -472,6 +484,7 @@ export default {
         window.addEventListener( 'blur', this.onWindowBlur );
         document.addEventListener( 'mousemove', this.onOutsideMove, { passive: true } );
         document.addEventListener( 'keydown', this.onEditorKey );
+        window.addEventListener( 'beforeunload', this.warnUnsaved );
 
         this.previewTempID = this.getPreviewTempID();
 
@@ -533,6 +546,7 @@ export default {
         window.removeEventListener( 'blur', this.onWindowBlur );
         document.removeEventListener( 'mousemove', this.onOutsideMove );
         document.removeEventListener( 'keydown', this.onEditorKey );
+        window.removeEventListener( 'beforeunload', this.warnUnsaved );
         jQuery('body').removeClass('disable-scroll');
     },
 
@@ -545,6 +559,10 @@ export default {
             if ( ! isEditor || String( to.params.id || '' ) === String( this.id || '' ) ) return;
             this.changeDevice( 'desktop' );
             Events.$emit( 'Screen:Reload' );
+        },
+        // The first save gives the shortcode its id, which is part of the address.
+        previewURL() {
+            this.loadPreviewFrame();
         },
         previewColorMode() {
             this.applyPreviewColorMode();
@@ -710,7 +728,7 @@ export default {
         },
 
         // A shortcode that was never saved has nothing saved yet.
-        hasUnsaved() {
+        notSavedYet() {
             return ! this.id || this.isDirty;
         },
 
@@ -847,8 +865,40 @@ export default {
             this.isDirty = ! this.id || this.savedSnapshot === null || this.savedSnapshot !== this.settingsSnapshot();
         },
 
+        // Compared now, not with isDirty: that one follows a change a moment later.
+        hasChangesToLose() {
+            return ! this.leaving && this.savedSnapshot !== null && this.savedSnapshot !== this.settingsSnapshot();
+        },
+
+        // Another page, a reload or closing the tab: only the browser can ask here.
+        warnUnsaved( event ) {
+            if ( ! this.hasChangesToLose() ) return;
+            event.preventDefault();
+            event.returnValue = '';
+        },
+
+        // Another screen of the app.
+        askBeforeLeaving( next ) {
+            const leave = () => {
+                this.changeDevice( 'desktop' );
+                next();
+            };
+            if ( ! this.hasChangesToLose() ) return leave();
+            askBeforeLeaving( this, {
+                message: this.trans_('ui-unsaved-settings'),
+                next,
+                leave: () => {
+                    this.leaving = true;
+                    leave();
+                },
+            } );
+        },
+
         watchUnsavedChanges() {
-            this.id ? this.markSaved() : this.checkUnsavedChanges();
+            // For a new shortcode this is what the editor started with: leaving
+            // asks only when the user changed something.
+            this.markSaved();
+            if ( ! this.id ) this.checkUnsavedChanges();
             this.$watch( 'fields', () => {
                 this.debounced( () => this.checkUnsavedChanges(), 250, 'shortcode-unsaved-check' );
             }, { deep: true } );
@@ -1494,8 +1544,10 @@ export default {
             // The same editor stays open for the new shortcode, so it has to
             // know the id: without it the next Save made a second shortcode.
             this.id = String( data.id );
-            await this.$router.push('/shortcode/' + data.id );
+            // Saved before the move, so the move does not ask. It replaces the
+            // address: Back goes to the list, not to an empty new shortcode.
             this.markSaved();
+            await this.$router.replace('/shortcode/' + data.id );
         },
 
         update() {
@@ -1782,7 +1834,12 @@ export default {
         aiBusy() {
             const active = document.activeElement;
             const box = this.$el.querySelector( '.wps-ai' );
-            return !! ( box && active && box.contains( active ) && active.matches( 'textarea, input[type="text"], input[type="search"]' ) && active.value );
+            if ( ! box ) return false;
+            // Saving covers the screen, so the mouse seems to leave: what was saved must stay in sight.
+            if ( document.body.classList.contains( 'wps-loader--active' ) || box.matches( ':hover' ) ) return true;
+            // Its options or a sheet are open, or something is being typed.
+            if ( box.querySelector( '.wps-ai-menu, .wps-ai-sheet' ) ) return true;
+            return !! ( active && box.contains( active ) && active.matches( 'textarea, input:not([type="checkbox"])' ) && active.value );
         },
 
         setActualSize( on ) {
@@ -1931,6 +1988,16 @@ export default {
             this.postPreviewMessage( this.get_settings_for_preview() );
         },
 
+        // The preview replaces its page. Setting the src of the frame would add
+        // a step to the history of the browser with every reload, and Back would
+        // turn the preview back before it leaves the editor.
+        loadPreviewFrame() {
+            const frame = this.previewFrame;
+            if ( ! frame || ! frame.contentWindow || this.loadedPreviewURL === this.previewURL ) return;
+            this.loadedPreviewURL = this.previewURL;
+            frame.contentWindow.location.replace( this.previewURL );
+        },
+
         async updatePreview() {
             const currentLoadToken = this.beginPreviewLoad();
 
@@ -1939,7 +2006,7 @@ export default {
             }
 
             const loadTask = this.waitForIframeLoad();
-            this.previewFrame.setAttribute('src', this.previewURL);
+            this.loadPreviewFrame();
 
             try {
                 await loadTask;
@@ -1992,8 +2059,13 @@ export default {
     },
 
     beforeRouteLeave(to, from, next) {
-        this.changeDevice( 'desktop' );
-        next();
+        this.askBeforeLeaving( next );
+    },
+
+    // The address of another shortcode: the router keeps this editor (see $route above).
+    beforeRouteUpdate(to, from, next) {
+        if ( String( to.params.id || '' ) === String( this.id || '' ) ) return next();
+        this.askBeforeLeaving( next );
     },
 
 }

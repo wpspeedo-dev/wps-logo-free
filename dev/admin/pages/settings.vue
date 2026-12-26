@@ -142,6 +142,7 @@ import { hasTip } from '../includes/setting-tips';
 import SettingTip from '../pages-parts/setting-tip.vue';
 import SettingExplain, { EXPLAINED } from '../pages-parts/setting-explain.vue';
 import aiPage from '@core/admin/includes/ai-page';
+import { askBeforeLeaving } from '@core/admin/includes/leaving';
 
 // The icon of each section in the list on the left, by its path.
 const SECTION_ICONS = {
@@ -178,7 +179,7 @@ export default {
                 checkCondition: ( field ) => this.checkCondition( field ),
                 settingsValues: () => this.settingsForSave,
                 currentDevice: () => this.currentDevice,
-                upgradeUrl: this.showUpgrade() ? this.getAdminURL() + 'edit.php?post_type=wps-logos&page=wps-logo-pricing' : '',
+                upgradeUrl: this.showUpgrade() ? this.getUpgradeUrl('settings') : '',
                 lockedPrefix: this.trans_('ui-pro-prefix'),
                 variants,
                 zones: ( context ) => this.readZones( context ),
@@ -500,7 +501,8 @@ export default {
                 this.tool = tab;
                 this.queueSliderRefresh();
             } else {
-                this.$router.push('/settings/general');
+                // In place of /settings: Back would only come here again.
+                this.$router.replace('/settings/general');
             }
         },
 
@@ -624,12 +626,7 @@ export default {
             next();
         };
         if ( ! this.isDirty ) return leave();
-        this.$confirm( {
-            title: this.trans_('unsaved-title'),
-            message: this.trans_('settings-unsaved'),
-            button: { no: this.trans_('cancel'), yes: this.trans_('unsaved-leave') },
-            callback: confirm => confirm ? leave() : next( false ),
-        } );
+        askBeforeLeaving( this, { message: this.trans_('settings-unsaved'), next, leave } );
     },
 
 }

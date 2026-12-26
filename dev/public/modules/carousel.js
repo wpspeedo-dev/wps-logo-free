@@ -17,6 +17,7 @@ export function wps_logo_carousel__init() {
             this.instance = this.initCarousel();
 
             this.$widget.data("wpsCarousel", this.instance);
+            this.$widget.data("wpsCarouselRestart", () => this.restart());
         }
 
         num(v, fallback = 0) {
@@ -110,7 +111,10 @@ export function wps_logo_carousel__init() {
             };
 
             // The words a screen reader says come from the page, in its language.
-            const label = selector => this.$widget.find( selector ).attr( "aria-label" ) || "";
+            // Swiper announces them as HTML, and anybody who can write a post can write
+            // the markup of a carousel: without these two signs there is no tag.
+            const plain = text => String( text || "" ).replace( /[<>]/g, "" );
+            const label = selector => plain( this.$widget.find( selector ).attr( "aria-label" ) );
             const words = settings.words || {};
 
             base.a11y = {
@@ -119,9 +123,9 @@ export function wps_logo_carousel__init() {
                 slideLabelMessage: `{{index}} / ${ slides }`,
                 prevSlideMessage: label( ".swiper-button-prev" ) || "Previous logos",
                 nextSlideMessage: label( ".swiper-button-next" ) || "Next logos",
-                firstSlideMessage: words.first || "",
-                lastSlideMessage: words.last || "",
-                paginationBulletMessage: words.go || "{{index}}",
+                firstSlideMessage: plain( words.first ),
+                lastSlideMessage: plain( words.last ),
+                paginationBulletMessage: plain( words.go ) || "{{index}}",
             };
 
             // Move with the Mouse Wheel (Pro). At the ends of a carousel without a loop the page scrolls on.
@@ -155,6 +159,14 @@ export function wps_logo_carousel__init() {
             if ( settings.center && rows < 2 ) {
                 base.centeredSlides = true;
                 base.slideToClickedSlide = true;
+            }
+
+            // 3D Effect (Pro): the logos beside the middle one turn away, or stand behind it.
+            if ( settings.effect && base.centeredSlides ) {
+                base.effect = 'coverflow';
+                base.coverflowEffect = settings.effect === 'stack'
+                    ? { rotate: 0, stretch: '45%', depth: 170, modifier: 1, slideShadows: false }
+                    : { rotate: 28, stretch: 0, depth: 100, modifier: 1, slideShadows: false };
             }
 
             if ( base.loop ) this.prepareLoop( base, slides );
@@ -366,6 +378,17 @@ export function wps_logo_carousel__init() {
             return swiper;
         }
 
+        // Starts the carousel again, on the logos that stand in it now.
+        restart() {
+            if (this.instance && !this.instance.destroyed) this.instance.destroy(true, true);
+            // Swiper leaves the state of the old arrows: one that had nowhere to go would stay unavailable for a screen reader.
+            this.$widget.find(".swiper-button-prev, .swiper-button-next").removeAttr("aria-disabled");
+            this.settings = this.getCarouselSettings();
+            this.instance = this.initCarousel();
+            this.$widget.data("wpsCarousel", this.instance);
+            if (this.instance) this.instance.init();
+        }
+
         // Another width gives the texts other lines, so the logos in view are counted again.
         refitOnResize(swiper) {
 
@@ -375,11 +398,7 @@ export function wps_logo_carousel__init() {
             const refit = () => {
                 window.removeEventListener("resize", onResize);
                 if (swiper.destroyed || !this.$widget.get(0).isConnected) return;
-                swiper.destroy(true, true);
-                this.settings = this.getCarouselSettings();
-                this.instance = this.initCarousel();
-                this.$widget.data("wpsCarousel", this.instance);
-                if (this.instance) this.instance.init();
+                this.restart();
             };
 
             const onResize = () => {

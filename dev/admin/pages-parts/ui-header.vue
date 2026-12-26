@@ -1,7 +1,7 @@
 <template>
     <wps-ui-header product="Logo" home-to="/overview" :items="items" :menu-label="trans_('ui-menu')">
         <span class="wps-ui-badge wps-ui-badge--pro" v-if="isProActive()">{{ trans_('ui-pro') }}</span>
-        <wps-ui-button v-else-if="showUpgrade()" variant="flame" size="sm" :href="adminPage('page=wps-logo-pricing')">{{ trans_('go-premium') }}</wps-ui-button>
+        <wps-ui-button v-else-if="showUpgrade()" variant="flame" size="sm" :href="getUpgradeUrl('header')" target="_blank" rel="noopener">{{ trans_('go-premium') }}</wps-ui-button>
         <a class="wps-ui-iconbtn" v-if="accountUrl" :href="accountUrl" :aria-label="trans_('ui-account')" :data-wps-ui-tip="trans_('ui-account')" data-wps-ui-tip-pos="end"><wps-ui-icon name="user" :size="20"></wps-ui-icon></a>
         <router-link class="wps-ui-iconbtn" :class="{ 'is-active': isPath('/get-help') }" to="/get-help" :aria-label="trans_('ui-help')" :data-wps-ui-tip="trans_('ui-help')" data-wps-ui-tip-pos="end"><wps-ui-icon name="help" :size="20"></wps-ui-icon></router-link>
     </wps-ui-header>
@@ -35,6 +35,7 @@ export default {
             items.push(
                 { key: 'settings', label: this.trans_('settings'), to: '/settings', active: this.isPath('/settings') },
                 { key: 'fields', label: this.trans_('fields'), to: '/fields', active: this.isPath('/fields') },
+                { key: 'stats', label: this.trans_('stats'), to: '/statistics', active: this.isPath('/statistics') },
                 { key: 'tools', label: this.trans_('tools'), to: '/tools', active: this.isPath('/tools') }
             );
 
