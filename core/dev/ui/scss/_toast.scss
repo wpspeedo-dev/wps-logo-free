@@ -103,6 +103,37 @@
 		line-height: 20px;
 	}
 
+	.wps-ui-toast__title {
+		color: var(--wps-ui-ink);
+		font-size: var(--wps-ui-text);
+		font-weight: 600;
+		line-height: 20px;
+	}
+
+	.wps-ui-toast__text.has-title {
+		margin-top: 2px;
+		color: var(--wps-ui-ink-2);
+		font-weight: 400;
+	}
+
+	.wps-ui-toast__buttons {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 10px;
+
+		&:empty {
+			display: none;
+		}
+	}
+
+	.wps-ui-toast__note {
+		margin-top: 8px;
+		color: var(--wps-ui-muted);
+		font-size: 12px;
+		line-height: 1.5;
+	}
+
 	.wps-ui-toast__close {
 		flex: none;
 		margin: 3px 0;

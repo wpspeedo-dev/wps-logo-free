@@ -17,7 +17,7 @@ npm run dev     # the same files, not minified
 | --- | --- |
 | `dev/public/` | `assets/js/script.min.js`, `assets/css/style.min.css`, `assets/css/style-divi.min.css` |
 | `dev/admin/` | `assets/admin/js/`, `assets/admin/css/` |
-| `core/dev/` | shared code of the admin app, `core/assets/js/color-scheme.min.js` |
+| `core/dev/` | shared code of the admin app |
 | `includes/integrations/` | the scripts of the page builders, next to their source |
 
 Every output file and its source is listed in `webpack.config.js`.

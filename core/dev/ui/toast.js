@@ -11,6 +11,9 @@
  *   default, the others leave by themselves. The time stops while the pointer
  *   or the focus is on the toast.
  * action: { text, url } adds a link that opens in a new tab.
+ * title: a heading above the message. note: a small line below everything.
+ * actions: buttons, each { text, primary, url } or { text, primary, run, keep }:
+ *   a click calls run and closes the toast, unless keep.
  *
  * The message is plain text: tags are dropped, never drawn. The look is in
  * scss/_toast.scss.
@@ -74,7 +77,21 @@ function start( item ) {
 	if ( item.delay > 0 ) item.timer = setTimeout( () => remove( item ), item.delay * 1000 );
 }
 
-function build( { type, text, closeLabel, action } ) {
+function button( { text, primary, url } ) {
+	const el = document.createElement( url ? 'a' : 'button' );
+	el.className = 'wps-ui-btn wps-ui-btn--sm' + ( primary ? ' wps-ui-btn--primary' : '' );
+	el.textContent = text;
+	if ( url ) {
+		el.href = url;
+		el.target = '_blank';
+		el.rel = 'noopener';
+	} else {
+		el.type = 'button';
+	}
+	return el;
+}
+
+function build( { type, text, closeLabel, action, title, note } ) {
 	const el = document.createElement( 'div' );
 	el.className = `wps-ui-toast wps-ui-toast--${ type }`;
 	// A screen reader reads an error at once, the others when it is free.
@@ -89,6 +106,13 @@ function build( { type, text, closeLabel, action } ) {
 	const message = document.createElement( 'p' );
 	message.className = 'wps-ui-toast__text';
 	message.textContent = text;
+	if ( title ) {
+		const heading = document.createElement( 'p' );
+		heading.className = 'wps-ui-toast__title';
+		heading.textContent = title;
+		body.appendChild( heading );
+		message.classList.add( 'has-title' );
+	}
 	body.appendChild( message );
 
 	if ( action && action.url && action.text ) {
@@ -101,6 +125,17 @@ function build( { type, text, closeLabel, action } ) {
 		body.appendChild( link );
 	}
 
+	const row = document.createElement( 'div' );
+	row.className = 'wps-ui-toast__buttons';
+	if ( note ) {
+		const small = document.createElement( 'p' );
+		small.className = 'wps-ui-toast__note';
+		small.textContent = note;
+		body.append( row, small );
+	} else {
+		body.appendChild( row );
+	}
+
 	const close = document.createElement( 'button' );
 	close.type = 'button';
 	close.className = 'wps-ui-iconbtn wps-ui-iconbtn--sm wps-ui-toast__close';
@@ -108,7 +143,7 @@ function build( { type, text, closeLabel, action } ) {
 	close.innerHTML = svg( 'close', 15, 1.8 );
 
 	el.append( mark, body, close );
-	return { el, close };
+	return { el, close, row };
 }
 
 export function dismissToasts( type = '' ) {
@@ -129,7 +164,7 @@ export function toast( options = {} ) {
 	list.filter( item => item.type === type && item.text === text ).forEach( remove );
 	while ( list.length >= MAX ) remove( list[0] );
 
-	const { el, close } = build( { type, text, closeLabel: options.closeLabel || 'Close', action: options.action } );
+	const { el, close, row } = build( { type, text, closeLabel: options.closeLabel || 'Close', action: options.action, title: options.title, note: options.note } );
 	const item = { el, type, text, delay, onClose: options.onClose, timer: 0, leaving: false };
 
 	const hold = () => clearTimeout( item.timer );
@@ -141,6 +176,14 @@ export function toast( options = {} ) {
 	el.addEventListener( 'mouseleave', resume );
 	el.addEventListener( 'focusout', () => setTimeout( resume ) );
 	close.addEventListener( 'click', () => remove( item ) );
+	( options.actions || [] ).forEach( action => {
+		const el = button( action );
+		if ( action.run ) el.addEventListener( 'click', () => {
+			if ( ! action.keep ) remove( item );
+			action.run();
+		} );
+		row.appendChild( el );
+	} );
 
 	list.push( item );
 	container().appendChild( el );
@@ -149,5 +192,3 @@ export function toast( options = {} ) {
 
 	return { close: () => remove( item ) };
 }
-
-export default toast;

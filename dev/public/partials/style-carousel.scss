@@ -35,9 +35,13 @@
 }
 
 .wps-logo--has-tooltip .swiper {
-    // The tooltip opens above the tile.
-    padding-top: 48px;
-    margin-top: -48px;
+    // The tooltip opens above the tile: room for three lines. What stands under
+    // this room, such as the tabs of a filter, stays free to click.
+    padding-top: 78px;
+    margin-top: -78px;
+    pointer-events: none;
+
+    > * { pointer-events: auto; }
 }
 
 .wps-carousel--inner {

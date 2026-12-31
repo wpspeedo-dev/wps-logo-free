@@ -39,7 +39,7 @@
 
 // Taxonomies stays the current item of the menu on the screen of a taxonomy.
 if (window.location.href.indexOf('/edit-tags.php') > -1) {
-	const menuItem = document.querySelector(`a[href='edit.php?post_type=wps-logos&page=taxonomies']`);
+	const menuItem = document.querySelector(`a[href='edit.php?post_type=wps-logos&page=wps-logo-taxonomies']`);
 	if (menuItem && menuItem.parentElement) {
 		menuItem.parentElement.classList.add('current');
 	}

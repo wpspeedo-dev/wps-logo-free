@@ -1,0 +1,233 @@
+// The page of a logo (Settings > General > Logo Pages) in the style Simple, and
+// the parts of it that the details and the other pages of Pro print too
+// (style-details.scss). Markup: Logo_Parts and templates/single.
+
+.wps-logo--detail {
+    position: relative;
+    box-sizing: border-box;
+    color: var(--wps-detail-text);
+    font-size: 15px;
+    line-height: 1.55;
+    text-align: start;
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    .wps-logo--detail-logo {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        min-width: 120px;
+        max-width: 100%;
+        min-height: 72px;
+        padding: var(--wps-detail-logo-pad, 16px) calc(var(--wps-detail-logo-pad, 16px) + 2px);
+        border-radius: var(--wps-detail-box-radius, 12px);
+        background: var(--wps-detail-soft);
+
+        .wps-logo--img-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: auto;
+            height: auto;
+            min-height: 0;
+            filter: none;
+            opacity: 1;
+            transform: none;
+        }
+
+        .wps-logo--img {
+            display: block;
+            width: auto;
+            height: auto;
+            max-width: calc(var(--wps-detail-logo-h, 40px) * 3.75);
+            max-height: var(--wps-detail-logo-h, 40px);
+            object-fit: contain;
+            flex: none;
+        }
+
+        .wps-logo--img-dark {
+            display: none;
+        }
+
+        .wps-logo--img-text {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--wps-detail-title);
+        }
+    }
+
+    .wps-logo--detail-desc {
+        margin: var(--wps-detail-gap, 14px) 0 0;
+        font-size: 14.5px;
+    }
+
+    .wps-logo--detail-note {
+        margin: 8px 0 0;
+        font-size: 14px;
+        font-style: italic;
+    }
+
+    .wps-logo--detail-about {
+        margin: 12px 0 0;
+        font-size: 14.5px;
+
+        > :first-child { margin-top: 0; }
+        > :last-child { margin-bottom: 0; }
+
+        p { margin: 0 0 .8em; }
+        a { color: var(--wps-detail-link, var(--wps-accent-text, var(--wps-accent-color))); }
+        img { max-width: 100%; height: auto; border-radius: 10px; }
+    }
+
+    .wps-logo--detail-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: calc(var(--wps-detail-gap, 14px) + 6px) 0 0;
+
+        &:empty { display: none; }
+    }
+
+    .wps-logo--detail-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        padding: var(--wps-detail-btn-pad, 11px) calc(var(--wps-detail-btn-pad, 11px) * 1.55);
+        border: 1px solid var(--wps-detail-btn-bg);
+        border-radius: var(--wps-detail-btn-radius, 10px);
+        background: var(--wps-detail-btn-bg);
+        color: var(--wps-detail-btn-color);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.3;
+        text-decoration: none;
+        text-transform: none;
+        letter-spacing: 0;
+        box-shadow: none;
+        cursor: pointer;
+        transition: opacity .2s ease, border-color .2s ease;
+
+        &:hover { opacity: .88; }
+
+        &:focus-visible {
+            outline: 2px solid var(--wps-accent-color);
+            outline-offset: 2px;
+        }
+
+        svg { flex: none; }
+    }
+
+    .wps-logo--detail-rows {
+        margin: calc(var(--wps-detail-gap, 14px) + 2px) 0 0;
+        padding: 0;
+        border-top: 1px solid var(--wps-detail-line);
+    }
+
+    .wps-logo--detail-row {
+        display: flex;
+        gap: 16px;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--wps-detail-line);
+        font-size: 13.5px;
+
+        dt {
+            flex: 0 0 38%;
+            margin: 0;
+            font-weight: 400;
+            color: var(--wps-detail-label, inherit);
+        }
+
+        dd {
+            flex: 1;
+            min-width: 0;
+            margin: 0;
+            font-weight: 600;
+            color: var(--wps-detail-title);
+            overflow-wrap: anywhere;
+        }
+
+        a { color: var(--wps-detail-link, inherit); text-decoration: underline; text-underline-offset: 2px; }
+    }
+}
+
+.wps-widget--logo.wps-logo--single {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--wps-single-width, 1080px);
+    margin: 0 auto;
+    padding: 32px 20px 48px;
+    font-size: var(--wps-single-text-size, inherit);
+    background: none;
+    border: 0;
+    box-shadow: none;
+    color: var(--wps-detail-text);
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    .wps-logo--single-title {
+        margin: 0;
+        padding: 0;
+        font-size: var(--wps-single-title-size, clamp(28px, 4vw, 38px));
+        font-weight: var(--wps-single-title-weight, 800);
+        line-height: 1.15;
+        letter-spacing: -.02em;
+        color: var(--wps-detail-title);
+    }
+}
+
+/* Simple */
+
+.wps-widget--logo.wps-logo--single-simple {
+    .wps-logo--single-top {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 40px;
+        align-items: start;
+
+        .wps-logo--detail-logo {
+            display: flex;
+            min-height: 260px;
+            padding: 32px;
+
+            .wps-logo--img {
+                max-width: 100%;
+                max-height: var(--wps-detail-logo-h, 96px);
+            }
+
+            .wps-logo--img-text { font-size: 22px; }
+        }
+    }
+
+    .wps-logo--detail-desc { font-size: 1.0625em; }
+
+    .wps-logo--single-more {
+        margin-top: 36px;
+        padding-top: 28px;
+        border-top: 1px solid var(--wps-detail-line);
+
+        > * + * { margin-top: 28px; }
+    }
+
+    .wps-logo--detail-about {
+        margin-top: 0;
+        font-size: 16px;
+        line-height: 1.65;
+    }
+
+    @media (max-width: 720px) {
+        .wps-logo--single-top { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+        .wps-logo--single-top .wps-logo--detail-logo { min-height: 180px; }
+    }
+}

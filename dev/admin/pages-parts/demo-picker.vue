@@ -29,7 +29,7 @@
 
                 <template v-else>
                     <section v-for="item in shown" :key="item.id" class="wps-demos--theme">
-                        <h3>{{ item.name }} <small>{{ sprintf( trans_('demos-count'), item.demos.length ) }}</small> <span v-if="! item.available" class="wps-demos--pro">{{ trans_('demos-pro') }}</span></h3>
+                        <h3>{{ item.name }} <small>{{ sprintf( trans_('demos-count'), item.demos.length ) }}</small></h3>
                         <ul>
                             <li v-for="demo in item.demos" :key="demo.id" class="wps-demos--item" :data-demo="demo.id">
                                 <span class="wps-demos--swatches" aria-hidden="true">
@@ -39,7 +39,7 @@
                                     <strong>{{ demo.title }}</strong>
                                     <small>{{ demo.description }}</small>
                                 </span>
-                                <button type="button" class="wps-ui-btn wps-ui-btn--primary" :disabled="! item.available" @click="$emit( 'use', { demo, keys } )">{{ trans_('demos-use') }}</button>
+                                <button type="button" class="wps-ui-btn wps-ui-btn--primary" @click="$emit( 'use', { demo, keys } )">{{ trans_('demos-use') }}</button>
                             </li>
                         </ul>
                     </section>

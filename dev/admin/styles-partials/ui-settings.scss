@@ -46,36 +46,6 @@
 			padding-inline-start: 39px;
 		}
 
-		.wps-ui-repeater__row {
-			align-items: flex-end;
-			gap: 10px;
-			padding: 12px 10px 12px 14px;
-		}
-
-		// One line per rule on a wide screen; the name gets the most room.
-		.wps-ui-repeater__cell {
-			flex: 1 1 0;
-		}
-
-		.wps-ui-repeater__cell[data-cell="name"] {
-			flex-grow: 1.6;
-		}
-
-		@media ( min-width: 1100px ) {
-			.wps-ui-repeater__row {
-				flex-wrap: nowrap;
-			}
-		}
-
-		@media ( max-width: 1099px ) {
-			.wps-ui-repeater__cell {
-				flex-basis: 150px;
-			}
-		}
-
-		.wps-ui-repeater__add {
-			align-self: flex-start;
-		}
 	}
 
 	// A row with a list and nothing to set.

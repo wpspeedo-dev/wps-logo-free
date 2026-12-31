@@ -137,21 +137,6 @@
 		white-space: nowrap;
 	}
 
-	.wps-ui-taxbar__fact {
-		overflow: hidden;
-		color: var(--wps-ui-muted);
-		font-size: 13px;
-		text-overflow: ellipsis;
-
-		code {
-			padding: 1px 5px;
-			border-radius: 5px;
-			background: var(--wps-ui-tint);
-			color: var(--wps-ui-ink-2);
-			font: 500 12px/1.4 var(--wps-ui-font-mono);
-		}
-	}
-
 	.wps-ui-taxbar__toggle {
 		flex: none;
 
@@ -301,38 +286,6 @@
 		}
 	}
 
-	// The question mark that shows what archive pages are.
-	.wps-ui-taxbar__explain {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 22px;
-		height: 22px;
-		margin: -3px 0;
-		padding: 0;
-		border: 0;
-		border-radius: 50%;
-		background: none;
-		color: var(--wps-ui-muted);
-		cursor: pointer;
-		transition: color .15s ease, background-color .15s ease;
-
-		&:hover,
-		&:focus-visible {
-			background: var(--wps-ui-cobalt-soft);
-			color: var(--wps-ui-cobalt);
-		}
-
-		&:focus-visible {
-			box-shadow: var(--wps-ui-focus);
-			outline: 0;
-		}
-	}
-
-	.wps-ui-taxbar__field--archive {
-		flex-basis: 240px;
-	}
-
 	.wps-ui-taxbar__field--save {
 		flex: none;
 
@@ -344,47 +297,11 @@
 		}
 	}
 
-	.wps-ui-taxbar__archive {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-	}
-
-	// A slug reads left to right in every language.
-	.wps-ui-taxbar__slug {
-		position: relative;
-		display: block;
-		flex: 1 1 auto;
-		min-width: 0;
-		direction: ltr;
-		transition: opacity .15s ease;
-
-		.wps-ui-input {
-			padding-inline-start: 24px;
-			font: 500 13.5px/1.4 var(--wps-ui-font-mono);
-		}
-	}
-
-	.wps-ui-taxbar__slug-base {
-		position: absolute;
-		top: 50%;
-		inset-inline-start: 11px;
-		color: var(--wps-ui-muted);
-		font: 500 13px/1 var(--wps-ui-font-mono);
-		transform: translateY( -50% );
-		pointer-events: none;
-	}
-
 	// Off: what it turns off is faded and still saved as it is.
 	.is-tax-off .wps-ui-taxbar__dependent {
 		opacity: .45;
 		pointer-events: none;
 		user-select: none;
-	}
-
-	.is-archive-off .wps-ui-taxbar__slug {
-		opacity: .45;
-		pointer-events: none;
 	}
 
 	.wps-ui-taxbar__state {
@@ -407,38 +324,6 @@
 			height: 8px;
 			border-radius: 50%;
 			background: var(--wps-ui-flame);
-		}
-	}
-
-	// ---- A taxonomy of Pro --------------------------------------------------
-	.wps-ui-taxbar__pro {
-		display: flex;
-		align-items: center;
-		gap: 16px;
-		padding: 20px;
-
-		> div {
-			flex: 1 1 auto;
-		}
-
-		h2 {
-			margin: 0 0 4px;
-			padding: 0;
-			font: 700 16px/1.3 var(--wps-ui-font-heading);
-		}
-
-		p {
-			margin: 0;
-			color: var(--wps-ui-muted);
-			font-size: 13.5px;
-		}
-
-		.wps-ui-tile {
-			width: 40px;
-			height: 40px;
-			border-radius: 10px;
-			background: var(--wps-ui-pro-bg);
-			color: var(--wps-ui-pro-text);
 		}
 	}
 
@@ -546,13 +431,6 @@
 			}
 		}
 
-		.wps-ui-taxbar__fact {
-			display: none;
-		}
-
-		.wps-ui-taxbar__pro {
-			flex-wrap: wrap;
-		}
 	}
 
 	// A phone: the bar on two lines (name and Settings on top, what it is set to under them), the

@@ -8,7 +8,6 @@
  * Output paths are relative to the plugin root and match what the PHP enqueues.
  * They are build output and are not committed (see .gitignore).
  */
-const fs = require( 'fs' );
 const path = require( 'path' );
 const webpack = require( 'webpack' );
 const MiniCssExtractPlugin = require( 'mini-css-extract-plugin' );
@@ -21,15 +20,13 @@ const diviStyles = require( './dev/build/postcss-divi.js' );
 /**
  * Output file (without extension) → source files.
  * A JS source becomes `<name>.js`, a SCSS source becomes `<name>.css`.
+ * These files are in the free version.
  */
 const entries = {
 	// Front end
 	'assets/js/script.min': './dev/public/script.js',
 	'assets/css/style.min': './dev/public/style.scss',
 	'assets/css/style-divi.min': './dev/public/style-divi.scss', // Made from style.scss (dev/build/postcss-divi.js)
-
-	// Shared core: light / dark mode detector, printed inline (Core\Color_Scheme)
-	'core/assets/js/color-scheme.min': './core/dev/public/color-scheme.js',
 
 	// Admin app and live preview
 	'assets/admin/js/script.min': './dev/admin/script.js',
@@ -60,44 +57,6 @@ const entries = {
 	'includes/integrations/wpbakery/editor.min': './includes/integrations/wpbakery/editor.js',
 };
 
-// The free version has the sources of the free files only.
-Object.keys( entries ).forEach( ( name ) => {
-	if ( ! fs.existsSync( path.resolve( __dirname, entries[ name ] ) ) ) {
-		delete entries[ name ];
-	}
-} );
-
-/**
- * Minify a stylesheet part by part: the parts are what stands between the
- * fs_premium_only tags, by which Freemius cuts the Pro CSS from the free build.
- *
- * cssnano joins equal rules, also across a tag. In one go it would put a Free
- * selector inside a Pro block (gone in the free build) or a Pro one outside.
- *
- * Runs in a worker, from its source text: use nothing from outside the function.
- */
-const minifyCssBetweenPremiumTags = async ( input, sourceMap, options ) => {
-	const { cssnanoMinify } = require( 'css-minimizer-webpack-plugin' );
-	const [ [ name, css ] ] = Object.entries( input );
-	const result = { code: '', warnings: [], errors: [] };
-
-	for ( const part of css.split( /(\/\*!\s*<\/?fs_premium_only>\s*\*\/)/ ) ) {
-		if ( part.includes( 'fs_premium_only>' ) ) {
-			result.code += part;
-			continue;
-		}
-		if ( ! part.trim() ) {
-			continue;
-		}
-		const minified = await cssnanoMinify( { [ name ]: part }, undefined, options );
-		result.code += minified.code;
-		result.warnings.push( ...( minified.warnings || [] ) );
-		result.errors.push( ...( minified.errors || [] ) );
-	}
-
-	return result;
-};
-
 module.exports = ( env, argv ) => {
 	const isProduction = argv.mode === 'production';
 
@@ -107,13 +66,15 @@ module.exports = ( env, argv ) => {
 		use: 'babel-loader', // .babelrc
 	};
 
-	const styleLoaders = [
+	const styleLoaders = ( edition ) => [
 		// Leave url() as written: images and fonts are referenced relative to the output file.
 		{ loader: 'css-loader', options: { url: false, importLoaders: 2 } },
 		{ loader: 'postcss-loader', options: { postcssOptions: loader => ( {
 			plugins: [ [ 'autoprefixer', { remove: false } ], ...( loader.resourcePath.endsWith( 'style-divi.scss' ) ? [ diviStyles() ] : [] ) ],
 		} ) } },
-		{ loader: 'sass-loader', options: { sassOptions: { silenceDeprecations: [ 'import', 'global-builtin' ] } } },
+		{ loader: 'sass-loader', options: { sassOptions: {
+			silenceDeprecations: [ 'import', 'global-builtin' ],
+		} } },
 	];
 
 	const shared = {
@@ -143,20 +104,27 @@ module.exports = ( env, argv ) => {
 				// The order inside a rule stays as written. Sorted by name, `right: auto`
 				// lands after `inset-inline-end: 12px` and undoes it.
 				new CssMinimizerPlugin( {
-					minify: minifyCssBetweenPremiumTags,
 					minimizerOptions: { preset: [ 'default', { cssDeclarationSorter: false } ] },
 				} ),
 			],
 		},
 	};
 
-	const plugin = {
+	const plugin = ( edition, entry, chunks ) => ( {
 		...shared,
-		name: 'plugin',
-		entry: entries,
+		name: edition,
+		entry,
 		output: {
 			path: __dirname,
 			filename: '[name].js',
+			// The admin screens, loaded when they open (dev/admin/script.js). The
+			// query makes a browser fetch a part again when it changed; the file
+			// on disk has none.
+			chunkFilename: chunks + '[name].min.js?ver=[contenthash:8]',
+			// Where the parts are: worked out from the address of the script.
+			publicPath: 'auto',
+			// Another plugin built with webpack must not share it.
+			chunkLoadingGlobal: 'webpackChunkWpsLogo',
 			// Never clean: the output folders also hold committed files.
 			clean: false,
 		},
@@ -177,10 +145,10 @@ module.exports = ( env, argv ) => {
 						{
 							// <style> blocks in .vue files are injected by the admin bundle at runtime.
 							resourceQuery: /type=style/,
-							use: [ 'style-loader', ...styleLoaders ],
+							use: [ 'style-loader', ...styleLoaders( edition ) ],
 						},
 						{
-							use: [ MiniCssExtractPlugin.loader, ...styleLoaders ],
+							use: [ MiniCssExtractPlugin.loader, ...styleLoaders( edition ) ],
 						},
 					],
 				},
@@ -196,7 +164,7 @@ module.exports = ( env, argv ) => {
 				__VUE_PROD_HYDRATION_MISMATCH_DETAILS__: JSON.stringify( false ),
 			} ),
 		],
-	};
+	} );
 
 	// Divi 5 Visual Builder module. Divi exposes React and WordPress packages on
 	// window.vendor; window.React would load a second React (error #321).
@@ -221,5 +189,8 @@ module.exports = ( env, argv ) => {
 		module: { rules: [ babelRule ] },
 	};
 
-	return [ plugin, divi5 ];
+	return [
+		plugin( 'free', entries, 'assets/admin/js/chunks/' ),
+		divi5,
+	];
 };

@@ -6,61 +6,50 @@
             <p class="wps-ui-presets__lead">{{ group.lead }}</p>
         </div>
 
-        <!-- Pro: the product says so (PHP), this only shows it. -->
-        <p class="wps-ui-note wps-ui-note--pro wps-ui-presets__locked" v-if="group.locked">
-            <wps-ui-icon name="lock" :size="14"></wps-ui-icon>
-            <span>{{ trans_('presets-locked') }}</span>
-            <a v-if="upgradeUrl" :href="upgradeUrl" target="_blank" rel="noopener">{{ trans_('upgrade-to-pro') }}</a>
-        </p>
-
-        <template v-else>
-
-            <div class="wps-ui-presets__grid" role="group" :aria-label="group.title">
-                <button
-                    type="button"
-                    v-for="item in shownItems"
-                    :key="item.id"
-                    class="wps-ui-presets__item"
-                    :class="{ 'is-on': inUse( item ) }"
-                    :data-preset="item.id"
-                    :aria-label="sprintf( trans_('presets-apply'), item.label )"
-                    :aria-pressed="inUse( item ) ? 'true' : 'false'"
-                    @click="apply( item )"
-                >
-                    <span class="wps-ui-presets__swatch" v-if="group.kind == 'colors'" aria-hidden="true">
-                        <span
-                            v-for="mode in modes"
-                            :key="mode"
-                            class="wps-ui-presets__card"
-                            :class="'is-' + mode"
-                            :style="cardStyle( item, mode )"
-                        >
-                            <i class="wps-ui-presets__dot"></i>
-                            <i class="wps-ui-presets__line is-heading"></i>
-                            <i class="wps-ui-presets__line is-accent"></i>
-                            <i class="wps-ui-presets__line is-text"></i>
-                        </span>
+        <div class="wps-ui-presets__grid" role="group" :aria-label="group.title">
+            <button
+                type="button"
+                v-for="item in shownItems"
+                :key="item.id"
+                class="wps-ui-presets__item"
+                :class="{ 'is-on': inUse( item ) }"
+                :data-preset="item.id"
+                :aria-label="sprintf( trans_('presets-apply'), item.label )"
+                :aria-pressed="inUse( item ) ? 'true' : 'false'"
+                @click="apply( item )"
+            >
+                <span class="wps-ui-presets__swatch" v-if="group.kind == 'colors'" aria-hidden="true">
+                    <span
+                        v-for="mode in modes"
+                        :key="mode"
+                        class="wps-ui-presets__card"
+                        :class="'is-' + mode"
+                        :style="cardStyle( item, mode )"
+                    >
+                        <i class="wps-ui-presets__dot"></i>
+                        <i class="wps-ui-presets__line is-heading"></i>
+                        <i class="wps-ui-presets__line is-accent"></i>
+                        <i class="wps-ui-presets__line is-text"></i>
                     </span>
-                    <span class="wps-ui-presets__name">
-                        <strong>{{ item.label }}</strong>
-                        <small v-if="item.note">{{ item.note }}</small>
-                    </span>
-                    <span class="wps-ui-presets__check" v-if="inUse( item )" :data-wps-ui-tip="trans_('presets-in-use')"><wps-ui-icon name="check" :size="13" :stroke="2.6"></wps-ui-icon><span class="wps-ui-sr">{{ trans_('presets-in-use') }}</span></span>
-                </button>
-            </div>
-
-            <button type="button" class="wps-ui-linkbtn wps-ui-presets__more" v-if="items.length > visible" :aria-expanded="expanded ? 'true' : 'false'" @click="expanded = ! expanded">
-                {{ trans_( expanded ? 'presets-show-less' : 'presets-show-all' ) }}
-                <wps-ui-icon :name="expanded ? 'chevron-up' : 'chevron-down'" :size="14"></wps-ui-icon>
+                </span>
+                <span class="wps-ui-presets__name">
+                    <strong>{{ item.label }}</strong>
+                    <small v-if="item.note">{{ item.note }}</small>
+                </span>
+                <span class="wps-ui-presets__check" v-if="inUse( item )" :data-wps-ui-tip="trans_('presets-in-use')"><wps-ui-icon name="check" :size="13" :stroke="2.6"></wps-ui-icon><span class="wps-ui-sr">{{ trans_('presets-in-use') }}</span></span>
             </button>
+        </div>
 
-            <div class="wps-ui-presets__done" v-if="last" role="status">
-                <wps-ui-icon name="check" :size="14"></wps-ui-icon>
-                <span>{{ sprintf( trans_('presets-applied'), last.label ) }}</span>
-                <button type="button" class="wps-ui-linkbtn" data-action="preset-undo" @click="undo">{{ trans_('presets-undo') }}</button>
-            </div>
+        <button type="button" class="wps-ui-linkbtn wps-ui-presets__more" v-if="items.length > visible" :aria-expanded="expanded ? 'true' : 'false'" @click="expanded = ! expanded">
+            {{ trans_( expanded ? 'presets-show-less' : 'presets-show-all' ) }}
+            <wps-ui-icon :name="expanded ? 'chevron-up' : 'chevron-down'" :size="14"></wps-ui-icon>
+        </button>
 
-        </template>
+        <div class="wps-ui-presets__done" v-if="last" role="status">
+            <wps-ui-icon name="check" :size="14"></wps-ui-icon>
+            <span>{{ sprintf( trans_('presets-applied'), last.label ) }}</span>
+            <button type="button" class="wps-ui-linkbtn" data-action="preset-undo" @click="undo">{{ trans_('presets-undo') }}</button>
+        </div>
 
     </div>
 </template>
@@ -89,8 +78,6 @@ export default {
         hasField: { type: Function, required: true },
         applySettings: { type: Function, required: true },
         restoreSettings: { type: Function, required: true },
-        darkColors: { type: Boolean, default: false },
-        upgradeUrl: { type: String, default: '' },
     },
 
     data() {
@@ -108,9 +95,9 @@ export default {
         shownItems() {
             return this.expanded ? this.items : this.items.slice( 0, this.visible );
         },
-        // A palette shows its Dark colors only where colors have a Dark value.
+        // The modes a palette shows its colors in.
         modes() {
-            return this.darkColors ? [ 'light', 'dark' ] : [ 'light' ];
+            return [ 'light' ];
         },
         kind() {
             if ( ! this.variantKey ) return '';

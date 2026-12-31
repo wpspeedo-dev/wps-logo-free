@@ -500,6 +500,13 @@
 	> div span {
 		color: var(--wps-ui-subtle);
 	}
+
+	> div small {
+		display: block;
+		margin-top: 2px;
+		color: var(--wps-ui-subtle);
+		font-size: 12px;
+	}
 }
 
 .wps-logo-fs__seal {

@@ -48,7 +48,7 @@
             </div>
 
             <transition :name="transition">
-                <ul ref="dropdownMenu" v-if="dropdownOpen" :id="`vs${uid}__listbox`" :key="`vs${uid}__listbox`" class="vs__dropdown-menu" role="listbox" @mousedown.prevent="onMousedown" @mouseup="onMouseUp" tabindex="-1" v-append-to-body>
+                <ul ref="dropdownMenu" v-if="dropdownOpen" :id="`vs${uid}__listbox`" :key="`vs${uid}__listbox`" class="vs__dropdown-menu" role="listbox" @mousedown.prevent="onMousedown" @mouseup="onMouseUp" tabindex="-1">
                     <slot name="list-header" v-bind="scope.listHeader" />
                     <li
                         role="option"
@@ -86,7 +86,6 @@
     import typeAheadPointer from '../mixins/typeAheadPointer'
     import ajax from '../mixins/ajax'
     import childComponents from './childComponents';
-    import appendToBody from '../directives/appendToBody';
     import sortAndStringify from '../utility/sortAndStringify'
     import uniqueId from '../utility/uniqueId';
 
@@ -97,8 +96,6 @@
         components: {...childComponents},
 
         mixins: [pointerScroll, typeAheadPointer, ajax],
-
-        directives: {appendToBody},
 
         props: {
 
@@ -526,44 +523,6 @@
                 default: (map, vm) => map,
             },
 
-            /**
-             * Append the dropdown element to the end of the body
-             * and size/position it dynamically. Use it if you have
-             * overflow or z-index issues.
-             * @type {Boolean}
-             */
-            appendToBody: {
-                type: Boolean,
-                default: false
-            },
-
-            /**
-             * When `appendToBody` is true, this function is responsible for
-             * positioning the drop down list.
-             *
-             * If a function is returned from `calculatePosition`, it will
-             * be called when the drop down list is removed from the DOM.
-             * This allows for any garbage collection you may need to do.
-             *
-             * @since v3.7.0
-             * @see http://vue-select.org/guide/positioning.html
-             */
-            calculatePosition: {
-                type: Function,
-                /**
-                 * @param dropdownList {HTMLUListElement}
-                 * @param component {Vue} current instance of vue select
-                 * @param width {string} calculated width in pixels of the dropdown menu
-                 * @param top {string} absolute position top value in pixels relative to the document
-                 * @param left {string} absolute position left value in pixels relative to the document
-                 * @return {function|void}
-                 */
-                default(dropdownList, component, {width, top, left}) {
-                    dropdownList.style.top = top;
-                    dropdownList.style.left = left;
-                    dropdownList.style.width = width;
-                }
-            }
         },
 
         emits: [

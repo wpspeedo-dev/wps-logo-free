@@ -4,10 +4,6 @@
 
 .wps-widget--logo {
 
-    // Font of the Showcase, and the Soft Color of small parts.
-    font-family: var(--wps-font, inherit);
-    --wps-tint: var(--wps-tint-color, color-mix(in srgb, var(--wps-accent-color) 10%, var(--wps-tile-bg-color, #fff)));
-
     // A short text under or beside the name.
     .wps-logo--desc {
         display: block;
@@ -45,34 +41,20 @@
 
 
 // The category as a pill, in the themes with text beside the logo.
-.wps-logo-theme--tile-02,
-.wps-logo-theme--list-01,
-.wps-logo-theme--list-02,
-.wps-logo-theme--table-02,
-.wps-logo-theme--table-04 {
-
-    .wps-logo--cat {
-        margin: 0;
-        padding: 3px 10px;
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--wps-accent-color) 13%, var(--wps-tile-bg-color, #fff));
-        font-size: 11px;
-        letter-spacing: .06em;
-        line-height: 1.55;
-        color: var(--wps-accent-text, var(--wps-accent-color));
-        white-space: nowrap;
-    }
+@mixin category-pill {
+    margin: 0;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--wps-accent-color) 13%, var(--wps-tile-bg-color, #fff));
+    font-size: 11px;
+    letter-spacing: .06em;
+    line-height: 1.55;
+    color: var(--wps-accent-text, var(--wps-accent-color));
+    white-space: nowrap;
 }
 
+.wps-logo-theme--list-01 .wps-logo--cat { @include category-pill; }
 
-// A Square Mark fills its place.
-.wps-widget--logo .wps-logo--is-mark .wps-logo--img {
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    max-height: none;
-    object-fit: contain;
-}
 
 /* List 01: Simple rows */
 
@@ -184,6 +166,9 @@
         // it they stand outside the box and widen the page.
         position: relative;
         overflow-x: auto;
+        // A table turns into cards where its own place is narrow, on a phone or
+        // in a column, so nobody has to scroll it sideways.
+        container-type: inline-size;
     }
 
     // The logo of a row is what a click acts on; it is not a box.
@@ -255,8 +240,8 @@
         color: var(--wps-name-color);
     }
 
-    // On a phone every row is a small card.
-    @media (max-width: 600px) {
+    // In a narrow place, as on a phone, every row is a small card.
+    @container (max-width: 639px) {
 
         // Tables on Phones > Scroll sideways keeps the table as it is.
         &:not(.wps-logo-table-phone--scroll) {
@@ -303,13 +288,12 @@
 
 // Size of one logo (its Size field): where the logos stand at the start of
 // their place, a larger one grows away from that edge and stays inside.
-.wps-logo-theme--tile-02,
-.wps-logo-theme--tile-06,
-.wps-logo-theme--tile-08,
-.wps-logo-family--list,
-.wps-logo-family--table {
+@mixin logo-grows-from-start {
     --wps-logo-origin: left center;
 
     [dir="rtl"] & { --wps-logo-origin: right center; }
 }
+
+.wps-logo-family--list,
+.wps-logo-family--table { @include logo-grows-from-start; }
 

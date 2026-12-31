@@ -46,7 +46,7 @@
             <div class="wps-ai-menu__item">
                 <wps-ui-icon name="heart" :size="17"></wps-ui-icon>
                 <label :for="uid + '-share'">{{ trans_('ai-share-title') }}<small>{{ trans_('ai-share-text') }}</small></label>
-                <wps-ui-switch :id="uid + '-share'" :model-value="status.share_unmet !== false" :disabled="busy" @update:model-value="setShareUnmet"></wps-ui-switch>
+                <wps-ui-switch :id="uid + '-share'" :model-value="status.share_unmet === true" :disabled="busy" @update:model-value="setShareUnmet"></wps-ui-switch>
             </div>
             <button type="button" class="wps-ai-menu__item" data-action="ai-sent" @click="openSheet( 'sent' )"><wps-ui-icon name="shield" :size="17"></wps-ui-icon><span>{{ trans_('ai-sent-title') }}</span></button>
             <button type="button" class="wps-ai-menu__item is-danger" :disabled="busy" data-action="ai-off" @click="openSheet( 'off' )"><wps-ui-icon name="power" :size="17"></wps-ui-icon><span>{{ trans_('ai-turn-off') }}</span></button>
@@ -178,11 +178,16 @@
                         <p v-else-if="item.type === 'error'" class="wps-ai-banner is-error">
                             <wps-ui-icon name="warning" :size="17"></wps-ui-icon><span>{{ item.text }}</span>
                             <button v-if="item.retry && index === messages.length - 1 && ! blocked" type="button" class="wps-ai-link" :disabled="busy" data-action="ai-retry" @click="retry( item )">{{ trans_('ai-try-again') }}</button>
+                            <a v-if="help.kind && help.kind !== 'us'" class="wps-ai-link" :href="help.url" target="_blank" rel="noopener">{{ help.text.link }}</a>
+                            <button v-else-if="help.kind" type="button" class="wps-ai-link" :disabled="contacting" data-action="ai-contact" @click="contact( item )">{{ help.text.link }}</button>
                         </p>
 
                         <template v-else>
 
                             <p v-if="item.text || item.summary" class="wps-ai-say">{{ item.text || item.summary }}</p>
+
+                            <!-- It could not do this: who can. -->
+                            <ai-help v-if="item.help && help.kind" :about="aboutOf( item )"></ai-help>
 
                             <!-- Designs the assistant suggests: the user picks one. -->
                             <template v-if="item.type === 'templates' && demosShown">
@@ -191,43 +196,6 @@
                             </template>
 
                             <template v-if="item.type === 'proposal'">
-
-                                <!-- Custom fields the design shows and this site does not have: the user decides. -->
-                                <div v-if="item.fieldsCard && canAnswerFields( item )" class="wps-ai-card is-ask" :data-fields-state="item.fieldsCard.state">
-                                    <template v-if="item.fieldsCard.state === 'ask'">
-                                        <div class="wps-ai-card__head">
-                                            <div>
-                                                <strong>{{ count( 'ai-fields-missing', item.fieldsCard.missing.length ) }}</strong>
-                                                <span>{{ item.fieldsCard.missing.map( field => field.label ).join( ', ' ) }}</span>
-                                            </div>
-                                        </div>
-                                        <a v-if="! item.fieldsCard.available" class="wps-ai-option" :href="status.upgrade_url || null" target="_blank" rel="noopener noreferrer"><span>{{ trans_('ai-fields-pro') }}</span><wps-ui-icon name="lock" :size="15"></wps-ui-icon></a>
-                                        <template v-else>
-                                            <button type="button" class="wps-ai-option" data-fields-action="create" :disabled="busy" @click="answerFields( item, 'create' )"><span>{{ trans_('ai-fields-create') }}</span><wps-ui-icon name="chevron-right" :size="15"></wps-ui-icon></button>
-                                            <button v-if="item.fieldsCard.own.length" type="button" class="wps-ai-option" data-fields-action="own" :disabled="busy" @click="item.fieldsCard.state = 'map'"><span>{{ trans_('ai-fields-own') }}</span><wps-ui-icon name="chevron-right" :size="15"></wps-ui-icon></button>
-                                            <button type="button" class="wps-ai-option" data-fields-action="skip" :disabled="busy" @click="item.fieldsCard.state = 'skipped'"><span>{{ trans_('ai-fields-skip') }}</span><wps-ui-icon name="chevron-right" :size="15"></wps-ui-icon></button>
-                                        </template>
-                                    </template>
-                                    <template v-else>
-                                        <div class="wps-ai-card__head">
-                                            <button type="button" class="wps-ui-iconbtn wps-ui-iconbtn--sm" :aria-label="trans_('ai-fields-back')" :disabled="busy" @click="item.fieldsCard.state = 'ask'"><wps-ui-icon name="chevron-left" :size="17"></wps-ui-icon></button>
-                                            <strong>{{ trans_('ai-fields-map') }}</strong>
-                                        </div>
-                                        <label v-for="field in item.fieldsCard.missing" :key="field.key" class="wps-ai-pick">
-                                            <span>{{ field.label }}</span>
-                                            <select v-model="item.fieldsCard.picks[ field.key ]" class="wps-ui-select" :disabled="busy" :data-fields-pick="field.key">
-                                                <option value="">{{ trans_('ai-fields-pick-skip') }}</option>
-                                                <option value="+">{{ trans_('ai-fields-pick-create') }}</option>
-                                                <option v-for="own in item.fieldsCard.own" :key="own.key" :value="own.key">{{ own.label }}</option>
-                                            </select>
-                                        </label>
-                                        <div class="wps-ai-card__foot"><button type="button" class="wps-ui-btn wps-ui-btn--primary" data-fields-action="use" :disabled="busy" @click="answerFields( item, 'map' )">{{ trans_('ai-fields-use') }}</button></div>
-                                    </template>
-                                </div>
-                                <p v-else-if="item.fieldsCard && item.fieldsCard.state === 'done'" class="wps-ai-line" data-fields-state="done">
-                                    <wps-ui-icon name="check" :size="17" class="is-good"></wps-ui-icon><span><strong>{{ trans_('ai-fields-done') }}</strong></span>
-                                    <a :href="itemsUrl" target="_blank" rel="noopener noreferrer">{{ trans_('ai-fields-items') }}</a>
-                                </p>
 
                                 <!-- What changes. -->
                                 <div v-if="item.state === 'preview'" class="wps-ai-card" data-ai="proposal">
@@ -238,20 +206,16 @@
                                     </div>
 
                                     <ul v-if="! closedCard( item )" class="wps-ai-changes">
-                                        <li v-for="change in shownChanges( item )" :key="change.key" :class="{ 'is-off': ! change.included, 'has-code': change.css }">
+                                        <li v-for="change in shownChanges( item )" :key="change.key" :class="{ 'is-off': ! change.included }">
                                             <component :is="item.choosing && ! change.auto ? 'label' : 'div'" class="wps-ai-change">
                                                 <input v-if="item.choosing && ! change.auto" type="checkbox" class="wps-ui-check" :checked="change.included" :disabled="busy" @change="toggleChange( item, change )">
-                                                <wps-ui-icon v-else-if="change.action === 'add'" name="plus" :size="15" class="is-good"></wps-ui-icon>
-                                                <span class="wps-ai-change__label" :class="{ 'is-new': change.action === 'add' }">{{ change.label }}<small v-if="change.caution">{{ change.caution }}</small></span>
-                                                <span v-if="change.css" class="wps-ai-change__note">{{ trans_( change.css.mode === 'replace' ? 'ai-css-replace' : 'ai-css-add' ) }}</span>
-                                                <span v-else-if="change.action === 'add'" class="wps-ai-change__note">{{ change.after }}</span>
-                                                <span v-else class="wps-ai-change__values">
+                                                <span class="wps-ai-change__label" :class="{ }">{{ change.label }}<small v-if="change.caution">{{ change.caution }}</small></span>
+                                                <span v-if=" true" class="wps-ai-change__values">
                                                     <span class="is-before"><i v-if="change.beforeColor" class="wps-ai-swatch" :style="{ background: change.beforeColor }"></i>{{ change.before }}</span>
                                                     <wps-ui-icon name="arrow-right" :size="12"></wps-ui-icon>
                                                     <span class="is-after"><i v-if="change.afterColor" class="wps-ai-swatch" :style="{ background: change.afterColor }"></i>{{ change.after }}<small v-if="change.reset"> ({{ trans_('ai-default') }})</small></span>
                                                 </span>
                                             </component>
-                                            <pre v-if="change.css" class="wps-ai-css" tabindex="0"><code>{{ change.css.code }}</code></pre>
                                         </li>
                                     </ul>
                                     <div v-if="! closedCard( item ) && hiddenCount( item )" class="wps-ai-card__more"><button type="button" class="wps-ai-link" @click="item.expanded = true">{{ sprintf( trans_('ai-show-more'), hiddenCount( item ) ) }}</button></div>
@@ -269,21 +233,21 @@
                                 <p v-else-if="item.state === 'merged'" class="wps-ai-line"><wps-ui-icon name="plus" :size="17"></wps-ui-icon><span><strong>{{ trans_('ai-merged') }}</strong></span></p>
                                 <p v-else-if="item.state === 'discarded' || item.state === 'undone'" class="wps-ai-line"><wps-ui-icon name="undo" :size="17"></wps-ui-icon><span><strong>{{ trans_('ai-reverted') }}</strong></span></p>
 
-                                <!-- What was asked and is not among the changes: needs Pro, not possible, set already. -->
+                                <!-- What was asked and is not among the changes: not possible, set already. -->
                                 <ul v-if="hasRest( item )" class="wps-ai-rest">
                                     <li v-for="change in restChanges( item )" :key="change.key">
-                                        <template v-if="change.status === 'pro'">
-                                            <wps-ui-icon name="lock" :size="15"></wps-ui-icon><span>{{ change.label }}</span>
-                                            <a v-if="status.upgrade_url" class="wps-ai-pro" :href="status.upgrade_url" target="_blank" rel="noopener noreferrer" :aria-label="trans_('ai-status-pro')">{{ trans_('ai-demo-pro') }}</a>
-                                            <span v-else class="wps-ai-pro">{{ trans_('ai-demo-pro') }}</span>
-                                        </template>
-                                        <template v-else>
+                                        <template v-if=" true">
                                             <wps-ui-icon :name="change.status === 'same' ? 'check' : 'close'" :size="15"></wps-ui-icon><span>{{ change.label }}: {{ statusLabel( change ) }}</span>
                                         </template>
                                     </li>
                                     <li v-for="( note, n ) in item.skipped" :key="'note-' + n"><wps-ui-icon name="close" :size="15"></wps-ui-icon><span>{{ note }}</span></li>
                                     <li v-if="item.leftOut"><wps-ui-icon name="close" :size="15"></wps-ui-icon><span>{{ sprintf( trans_('ai-left-out'), item.leftOut ) }}</span></li>
                                 </ul>
+                                <p v-if="help.kind && item.state !== 'merged' && item.skipped.length" class="wps-ai-fine">
+                                    {{ help.text.still }}
+                                    <button v-if="help.kind === 'us'" type="button" class="wps-ai-link" :disabled="contacting" data-action="ai-contact" @click="contact( item )">{{ help.text.link }}</button>
+                                    <a v-else class="wps-ai-link" :href="help.url" target="_blank" rel="noopener">{{ help.text.link }}</a>
+                                </p>
 
                                 <template v-for="followUp in item.followUps" :key="followUp.id">
                                     <p class="wps-ai-say">{{ followUp.text }}</p>
@@ -346,6 +310,12 @@
                         <button type="submit" :disabled="busy || ! draft.trim()" :aria-label="trans_('ai-send')"><wps-ui-icon name="arrow-up" :size="17" :stroke="2.2"></wps-ui-icon></button>
                     </div>
                 </form>
+
+                <p v-if="help.kind" class="wps-ai-fine wps-ai-mistakes" data-ai="mistakes">
+                    {{ help.text.mistakes }}
+                    <button v-if="help.kind === 'us'" type="button" class="wps-ai-link" :disabled="contacting" data-action="ai-contact" @click="contact()">{{ help.text.link }}</button>
+                    <a v-else class="wps-ai-link" :href="help.url" target="_blank" rel="noopener">{{ help.text.link }}</a>
+                </p>
             </div>
 
         </template>
@@ -391,6 +361,8 @@
 
 import settingsDiff from '@core/admin/includes/settings-diff';
 import AiDemos from '@core/admin/parts/ai-demos.vue';
+import AiHelp from '@core/admin/parts/ai-help.vue';
+import { help, contactUs } from '@core/admin/includes/help';
 import { aiTiles } from '@plugin/admin/includes/ui-variants';
 
 const SHORTCODE = 'shortcode';
@@ -401,13 +373,6 @@ const SHORTCODE = 'shortcode';
 const EXAMPLES = {
     shortcode: [ 'ai-example-carousel', 'ai-example-columns', 'ai-example-popup', 'ai-example-colors' ],
     settings: [ 'ai-example-settings-texts', 'ai-example-settings-name', 'ai-example-settings-single' ],
-    fields: [ 'ai-example-fields-clinic', 'ai-example-fields-select', 'ai-example-fields-law' ],
-};
-
-// More of them in Pro.
-const PRO_EXAMPLES = {
-    shortcode: [ 'ai-example-css' ],
-    settings: [ 'ai-example-settings-taxonomy', 'ai-example-settings-css' ],
 };
 
 // How many requests to try are shown.
@@ -420,7 +385,7 @@ const ROWS_HIDDEN_MIN = 2;
 
 export default {
 
-    components: { AiDemos },
+    components: { AiDemos, AiHelp },
 
     mixins: [ settingsDiff ],
 
@@ -461,11 +426,6 @@ export default {
             type: Function,
             required: true,
         },
-        // Controls the editor did not have when it loaded (the Show setting of a field just made).
-        addFields: {
-            type: Function,
-            default: null,
-        },
         // A request to start with (written on the Overview screen). It is sent
         // once the assistant is on; before that it waits in the text box.
         firstRequest: {
@@ -504,6 +464,8 @@ export default {
             sheet: '',
             // A message is on its way.
             asking: false,
+            // The support form is being opened.
+            contacting: false,
             // The free assistant is full for now: { title, text }.
             paused: null,
             tiles: aiTiles,
@@ -551,14 +513,17 @@ export default {
     computed: {
 
         examples() {
-            const more = this.status.edition === 'pro' ? ( PRO_EXAMPLES[ this.scope ] || [] ) : [];
-            return ( EXAMPLES[ this.scope ] || [] ).slice( 0, EXAMPLES_SHOWN - more.length ).concat( more ).map( this.exampleText );
+            const examples = EXAMPLES[ this.scope ] || [];
+            return examples.slice( 0, EXAMPLES_SHOWN ).map( this.exampleText );
         },
 
         // The requests in the picture of the first screen.
         artTexts() {
             return ( EXAMPLES[ this.scope ] || [] ).map( this.exampleText );
         },
+
+        // Who helps when the assistant cannot (Core\Help); kind '' shows nothing.
+        help: () => help(),
 
         serverName() {
             return this.status.server || '';
@@ -567,12 +532,15 @@ export default {
         // What goes to the server and what never does.
         sentParts() {
             const kept = this.status.edition === 'pro' ? [] : [ 'ai-sent-email' ];
+            if ( this.status.share_unmet === true ) kept.push( 'ai-sent-unmet' );
             const part = ( title, keys, icon, look ) => ( { title: this.trans_( title ), lines: keys.map( key => this.trans_( key ) ), icon, look } );
-            return [
+            const parts = [
                 part( 'ai-sent-with', [ 'ai-sent-words', 'ai-sent-settings', 'ai-sent-fields', 'ai-sent-site' ], 'check', '' ),
                 part( 'ai-sent-never', [ 'ai-sent-content' ], 'close', 'is-never' ),
-                part( 'ai-sent-kept', kept.concat( 'ai-sent-unmet' ), 'cloud', 'is-kept' ),
-            ];
+                part( 'ai-sent-kept', kept, 'cloud', 'is-kept' ),
+            ].filter( item => item.lines.length );
+            if ( this.help.kind === 'us' ) parts[0].lines.push( this.help.text.sent );
+            return parts;
         },
 
         // No request can be sent now.
@@ -675,9 +643,9 @@ export default {
 
     methods: {
 
-        // A request to try. In Free never one that needs Pro: it would cost a request and change nothing.
+        // A request to try. Never one that this edition cannot do: it would cost a request and change nothing.
         exampleText( key ) {
-            return ( this.status.edition !== 'pro' && this.trans_( key + '-free' ) ) || this.trans_( key );
+            return this.trans_( key + '-free' ) || this.trans_( key );
         },
 
         // A text that is different outside the shortcode editor: `<key>-<scope>`.
@@ -1023,6 +991,24 @@ export default {
             } );
         },
 
+        // What goes along: the request, the answer to it, and where.
+        aboutOf( item ) {
+            const list = this.messages;
+            const end = item ? list.indexOf( item ) : list.length - 1;
+            const asked = list.slice( 0, end + 1 ).filter( message => message.role === 'user' ).pop();
+            const answer = item || ( asked && list.slice( list.indexOf( asked ) + 1 ).pop() );
+            return {
+                ask: asked ? asked.text : '',
+                said: answer ? [ answer.text || answer.summary || '' ].concat( answer.skipped || [] ).filter( Boolean ).join( '\n' ) : '',
+                where: this.isShortcode ? 'AI Assistant, shortcode ' + this.shortcodeId : 'AI Assistant, ' + this.scope,
+            };
+        },
+
+        contact( item ) {
+            this.contacting = true;
+            return contactUs( this.aboutOf( item ) ).then( () => { this.contacting = false; } );
+        },
+
         // Send the request of an error again, in place of the first try.
         retry( item ) {
             const index = this.messages.indexOf( item );
@@ -1057,11 +1043,11 @@ export default {
                 demos: data.demos || [],
                 demosUsed: data.demos_used || [],
                 followUps: data.follow_ups || [],
-                fieldsCard: this.fieldsCardOf( data.fields ),
                 expanded: false,
                 // The user picks which changes to keep.
                 choosing: false,
                 text: data.message || '',
+                help: !! data.help,
                 summary: data.summary || '',
                 requestID: data.request_id || '',
                 items: data.items || [],
@@ -1117,8 +1103,6 @@ export default {
                 if ( ! first ) return added.push( change );
                 // Changed twice: from what it was to what it is now.
                 Object.assign( change, { before: first.before, beforeColor: first.beforeColor } );
-                if ( first.action === 'add' && change.action === 'update' ) Object.assign( change, { action: 'add', label: first.label } );
-                if ( first.css && change.css && change.css.mode !== 'replace' ) change.css = { mode: first.css.mode, code: first.css.code + '\n\n' + change.css.code };
                 changes[ changes.indexOf( first ) ] = change;
             } );
             answer.changes = changes.concat( added );
@@ -1127,101 +1111,9 @@ export default {
             answer.demosUsed = answer.demosUsed.concat( earlier.demosUsed );
         },
 
-        // The question about fields a demo shows: what is missing, the site's own fields to pick from.
-        fieldsCardOf( card ) {
-            if ( ! card || ! Array.isArray( card.missing ) || ! card.missing.length ) return null;
-            const picks = {};
-            card.missing.forEach( field => { picks[ field.key ] = ''; } );
-            return {
-                available: !! card.available,
-                missing: card.missing,
-                own: Array.isArray( card.own ) ? card.own : [],
-                state: 'ask',
-                picks,
-            };
-        },
-
-        // The question stays open while the proposal can still change the editor.
-        canAnswerFields( item ) {
-            const state = item.fieldsCard.state;
-            if ( state !== 'ask' && state !== 'map' ) return false;
-            return this.messages.indexOf( item ) !== -1 && ( item.state === 'preview' || item.state === 'nothing' || item.state === 'applied' );
-        },
-
-        // Make the missing fields ('create'), or use the user's picks ('map'), then show them on the cards.
-        answerFields( item, mode ) {
-            const card = item.fieldsCard;
-            const map = {};
-            let fields = card.missing;
-
-            if ( mode === 'map' ) {
-                fields = card.missing.filter( field => card.picks[ field.key ] );
-                fields.forEach( field => {
-                    if ( card.picks[ field.key ] !== '+' ) map[ field.key ] = card.picks[ field.key ];
-                } );
-                if ( ! fields.length ) {
-                    card.state = 'skipped';
-                    return;
-                }
-            }
-
-            this.busy = true;
-
-            return this.ajax( {
-                data: {
-                    route: 'ai_demo_fields',
-                    fields: JSON.stringify( fields ),
-                    map: JSON.stringify( map ),
-                    settings: JSON.stringify( this.getSettings() ),
-                },
-            } ).then( ( { data } ) => {
-                const controls = data.controls || {};
-                if ( this.addFields ) this.addFields( controls );
-                Object.keys( controls ).forEach( name => {
-                    if ( ! this.fields[ name ] ) this.fields[ name ] = controls[ name ];
-                } );
-
-                const known = item.items.map( change => change.key );
-                const items = ( data.items || [] ).filter( change => ! known.includes( change.key ) );
-                const snapshot = items.length ? this.previewChanges( items ) : {};
-
-                items.forEach( change => {
-                    item.items.push( change );
-                    item.changes.push( this.describe( change ) );
-                } );
-                item.own = Object.assign( {}, snapshot, item.own );
-                item.snapshot = Object.assign( {}, snapshot, item.snapshot || {} );
-                // Something to apply now, also after an earlier Apply.
-                if ( items.length && item.state !== 'preview' ) item.state = 'preview';
-
-                card.state = 'done';
-            } ).fail( res => {
-                this.messages.push( { role: 'assistant', type: 'error', text: this.errorMessage( res ) } );
-            } ).always( () => {
-                this.busy = false;
-                this.scrollDown();
-            } );
-        },
-
         describe( item ) {
             const field = this.fields[ item.key ] || { name: item.key, label: item.label, type: item.type || '' };
-            // A custom field: the texts come ready from the server side.
-            if ( item.action ) {
-                return {
-                    key: item.key,
-                    item,
-                    included: item.status === 'ok',
-                    status: item.status,
-                    reason: item.reason || '',
-                    caution: item.caution || '',
-                    action: item.action,
-                    label: item.action === 'add' ? ( item.label || item.key ) : this.sprintf( this.trans_( 'ai-field-' + item.action ), item.label || item.key ),
-                    before: item.before || this.trans_('history-not-set'),
-                    after: item.after || '',
-                };
-            }
             return {
-                css: item.css || null,
                 caution: item.caution || '',
                 key: item.key,
                 item,
@@ -1241,6 +1133,7 @@ export default {
         statusLabel( change ) {
             if ( change.status === 'same' ) return this.trans_('ai-status-same');
             if ( change.status === 'invalid' ) return change.reason || this.trans_('ai-status-invalid');
+            if ( change.status === 'pro' ) return this.trans_('ai-status-pro');
             return this.trans_('ai-status-unknown');
         },
 
@@ -1252,7 +1145,7 @@ export default {
             return item.changes.filter( change => change.included ).length;
         },
 
-        // The changes that can be saved, and the rest: needs Pro, not possible, set already.
+        // The changes that can be saved, and the rest: not possible, set already.
         okChanges( item ) {
             return item.changes.filter( change => change.status === 'ok' );
         },
@@ -1287,7 +1180,6 @@ export default {
             const all = this.okChanges( item );
             const included = this.includedCount( item );
             if ( included !== all.length ) return this.sprintf( this.trans_('ai-picked'), included, all.length );
-            if ( all.every( change => change.action === 'add' ) ) return this.count( 'ai-new-fields', all.length );
             return all.length === 1 ? this.say('ai-preview-one') : this.sprintf( this.say('ai-preview'), all.length );
         },
 

@@ -152,6 +152,44 @@
 		}
 	}
 
+	// Save button: save icon, loader, check mark, all in one place of one size.
+	.wps-ui-btn.wps-ui-save {
+		.wps-ui-save__mark {
+			display: inline-grid;
+			place-items: center;
+			flex: none;
+			width: 16px;
+			height: 16px;
+		}
+
+		.wps-ui-spinner {
+			box-sizing: border-box;
+			width: 16px;
+			height: 16px;
+			border-color: rgba(255, 255, 255, .35);
+			border-top-color: var(--wps-ui-on-strong);
+		}
+
+		&.is-saving {
+			cursor: progress;
+		}
+
+		&.is-saved .wps-ui-icon {
+			animation: wps-ui-save-done .28s ease-out;
+		}
+
+		@media ( prefers-reduced-motion: reduce ) {
+			&.is-saved .wps-ui-icon {
+				animation: none;
+			}
+
+			// Still turning, or it says nothing; only slower.
+			.wps-ui-spinner {
+				animation-duration: 2s;
+			}
+		}
+	}
+
 	// Icon-only button.
 	.wps-ui-iconbtn {
 		display: inline-flex;
@@ -234,8 +272,7 @@
 			outline: 0;
 		}
 
-		&:disabled,
-		&[readonly].is-locked {
+		&:disabled {
 			background: var(--wps-ui-tint);
 			color: var(--wps-ui-muted);
 			cursor: not-allowed;
@@ -457,19 +494,6 @@
 		background: var(--wps-ui-switch-danger, #E5584D);
 	}
 
-	// The small lock that marks a Pro control.
-	.wps-ui-lock {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		flex: none;
-		width: 17px;
-		height: 17px;
-		border-radius: 5px;
-		background: var(--wps-ui-pro-bg);
-		color: var(--wps-ui-pro-text);
-	}
-
 	.wps-ui-chip {
 		display: inline-flex;
 		align-items: center;
@@ -519,19 +543,9 @@
 		font-size: var(--wps-ui-text-sm);
 		line-height: 1.5;
 
-		&.wps-ui-note--pro {
-			background: var(--wps-ui-pro-bg);
-			color: var(--wps-ui-pro-text);
-		}
-
 		&.wps-ui-note--danger {
 			background: var(--wps-ui-danger-bg);
 			color: var(--wps-ui-danger);
-		}
-
-		&.wps-ui-note--warn {
-			background: var(--wps-ui-warn-bg);
-			color: var(--wps-ui-warn);
 		}
 
 		> .wps-ui-icon {
@@ -1360,6 +1374,18 @@
 	}
 }
 
+@keyframes wps-ui-save-done {
+	from {
+		opacity: 0;
+		transform: scale( .4 );
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
 @keyframes wps-ui-spin {
 	to {
 		transform: rotate( 360deg );
@@ -1611,6 +1637,16 @@
 
 body.wps-loader--active .wps-ui .wps-ui-busy {
 	display: flex;
+}
+
+// The save button shows the loader itself: the page is only locked, not covered.
+.wps-ui:has( .wps-ui-save.is-quiet ) .wps-ui-busy {
+	background: transparent;
+	cursor: progress;
+
+	.wps-ui-spinner {
+		display: none;
+	}
 }
 
 @keyframes wps-ui-row-new {

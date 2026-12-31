@@ -31,39 +31,20 @@ import ConfirmDialog from '@core/admin/plugins/confirm-dialog';
 const fieldComponents = {
 	'field-wrapper': require( '@core/admin/components/field-wrapper.vue' ).default,
 	'unit-template': require( '@core/admin/components/unit-template.vue' ).default,
-	'repeater': require( '@core/admin/components/repeater.vue' ).default,
 	'input-text': require( '@core/admin/components/input-text.vue' ).default,
-	'input-hidden': require( '@core/admin/components/input-hidden.vue' ).default,
-	'input-choose': require( '@core/admin/components/input-choose.vue' ).default,
 	'input-increment': require( '@core/admin/components/input-increment.vue' ).default,
 	'input-select': require( '@core/admin/components/input-select/components/Select.vue' ).default,
 	'input-switcher': require( '@core/admin/components/input-switcher.vue' ).default,
 	'input-slider': require( '@core/admin/components/input-slider.vue' ).default,
-	'input-dimensions': require( '@core/admin/components/input-dimensions.vue' ).default,
-	'custom-image-size': require( '@core/admin/components/custom-image-size.vue' ).default,
 	'input-color': require( '@core/admin/components/input-color.vue' ).default,
-	'input-checkbox': require( '@core/admin/components/input-checkbox.vue' ).default,
 	'input-textarea': require( '@core/admin/components/input-textarea.vue' ).default,
-	'input-icon': require( '@core/admin/components/input-icon/input-icon.vue' ).default,
 	'fields-template': require( '@core/admin/components/fields-template.vue' ).default,
-	'field-tabs': require( '@core/admin/components/field-tabs.vue' ).default,
-	'field-popover': require( '@core/admin/components/field-popover.vue' ).default,
-	'upgrade-notice': require( '@core/admin/components/upgrade-notice.vue' ).default,
 	'field-heading': require( '@core/admin/components/field-heading.vue' ).default,
-	'input-breakpoint-bar': require( '@core/admin/components/input-breakpoint-bar.vue' ).default,
-	'editor-cm': require( '@core/admin/components/editor-codemirror/component/editor-cm.vue' ).default,
 };
 
 export function createAdminApp( options ) {
 
 	const routes = ( options.routes || [] ).slice();
-
-	// Every part of the UI on one page. Development builds only: a
-	// production build drops this branch and the page with it.
-	// eslint-disable-next-line no-undef -- webpack replaces process.env.NODE_ENV at build time.
-	if ( process.env.NODE_ENV !== 'production' ) {
-		routes.push( { path: '/ui-preview', component: require( '@core/ui/preview/preview.vue' ).default, meta: { ui: true } } );
-	}
 
 	// WordPress's own router (the command palette) writes into the history state
 	// of every admin page. When it was first, ours takes that state for its own,

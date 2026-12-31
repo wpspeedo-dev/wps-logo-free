@@ -33,21 +33,18 @@ export function wps_logo_marquee__init( widget ) {
 
     const speed = Math.min( 300, Math.max( 10, parseInt( settings.speed, 10 ) || 50 ) );
 
-    // Upwards and Downwards: every line is a column, and the sizes are heights.
-    const vertical = !! settings.vertical;
-
     if ( settings.pause_on_hover ) marquee.classList.add( 'is-hover-pause' );
 
     const lines = Array.from( marquee.querySelectorAll( '.wps-logo--marquee-line' ) );
 
     // The layout size, to a part of a pixel: an entrance makes the marquee smaller
     // for a moment, so what the eye sees does not count.
-    const lengthOf = el => parseFloat( window.getComputedStyle( el )[ vertical ? 'height' : 'width' ] ) || 0;
+    const lengthOf = el => parseFloat( window.getComputedStyle( el )[ 'width' ] ) || 0;
 
     function fill() {
 
         const width = marquee.clientWidth;
-        const room  = vertical ? marquee.clientHeight : width;
+        const room  = width;
 
         if ( ! width || ! room ) return;
 
@@ -111,7 +108,7 @@ export function wps_logo_marquee__init( widget ) {
     // The keyboard never has to follow a moving logo.
     wps_logo_motion__init( {
         moving: marquee,
-        button: ! widget.querySelector( '.wps-logo--marquee-toggle' ) && ! ( window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ),
+        button: ! ( window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ),
         hold: still => marquee.classList.toggle( 'is-held', still ),
     } );
 }

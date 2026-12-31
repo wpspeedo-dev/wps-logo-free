@@ -1,5 +1,5 @@
 <template>
-    <div class="wps-ui wps-ui-editor" :class="'wps-ui-editor--' + currentDevice">
+    <div class="wps-ui wps-ui-editor" :class="[ 'wps-ui-editor--' + currentDevice, desktopWidths.length && 'has-width-menu' ]">
 
         <header class="wps-ui-editor__bar">
 
@@ -15,7 +15,7 @@
             <div class="wps-ui-editor__center">
 
                 <!-- How big the preview is shown: scaled to fit (with its share), or at its real size. -->
-                <div class="wps-ui-seg wps-ui-editor__zoom" role="group" :aria-label="trans_('ui-zoom')" v-if="previewZoomed || actualSize || focusMode">
+                <div class="wps-ui-seg wps-ui-editor__zoom" role="group" :aria-label="trans_('ui-zoom')" v-if="focusMode ? fitBeforeFocus < 100 : ( previewZoomed || actualSize )">
                     <button
                         type="button"
                         class="wps-ui-seg__item"
@@ -66,21 +66,28 @@
                     ><wps-ui-icon :name="deviceIcon(device.name)" :size="17"></wps-ui-icon></button>
                 </div>
 
-
-                <div class="wps-ui-seg" role="group" v-if="isProActive()">
+                <!-- How wide the previewed page is. Desktop has a choice, the other devices only say theirs. -->
+                <wps-ui-menu align="start" v-if="desktopWidths.length">
+                    <template #trigger="{ open }">
+                        <span class="wps-ui-seg">
+                            <button type="button" class="wps-ui-seg__item wps-ui-editor__bg-btn wps-ui-editor__width-btn" :class="{ 'is-open': open }" :disabled="! frameMetrics.isDesktop" aria-haspopup="menu" :aria-expanded="open ? 'true' : 'false'" data-action="preview-width" :aria-label="trans_('ui-preview-width') + ': ' + widthLabel( frameMetrics.width )" :data-wps-ui-tip="open ? null : trans_('ui-preview-width')">
+                                <span>{{ widthLabel( frameMetrics.width ) }}</span>
+                                <wps-ui-icon name="chevron-down" :size="13" v-if="frameMetrics.isDesktop"></wps-ui-icon>
+                            </button>
+                        </span>
+                    </template>
                     <button
                         type="button"
-                        v-for="mode in ['light', 'dark']"
-                        :key="mode"
-                        class="wps-ui-seg__item"
-                        :class="{ 'is-on': previewColorMode == mode }"
-                        :aria-pressed="previewColorMode == mode ? 'true' : 'false'"
-                        :aria-label="trans_('preview-' + mode)"
-                        :data-wps-ui-tip="trans_('preview-' + mode)"
-                        :data-color-mode="mode"
-                        @click="setPreviewColorMode(mode)"
-                    ><wps-ui-icon :name="mode == 'dark' ? 'moon' : 'sun'" :size="15"></wps-ui-icon><span class="wps-ui-editor__hide-small">{{ trans_('ui-' + mode) }}</span></button>
-                </div>
+                        v-for="item in desktopWidths"
+                        :key="item.width"
+                        class="wps-ui-menu__item wps-ui-editor__width-item"
+                        :class="{ 'is-on': item.width === desktopWidth }"
+                        role="menuitemradio"
+                        :aria-checked="item.width === desktopWidth ? 'true' : 'false'"
+                        :data-width="item.width"
+                        @click="setDesktopWidth( item.width )"
+                    ><strong>{{ widthLabel( item.width ) }}</strong><span>{{ item.label }}</span><wps-ui-icon name="check" :size="14"></wps-ui-icon></button>
+                </wps-ui-menu>
 
                 <span class="wps-ui-editor__bar-sep" aria-hidden="true"></span>
 
@@ -96,7 +103,7 @@
                     </template>
                     <div class="wps-ui-editor__bg-box" @click.stop>
                         <div class="wps-ui-editor__bg-head">
-                            <strong>{{ trans_('ui-preview-bg') }}<span class="wps-ui-editor__bg-mode" v-if="isProActive()"><wps-ui-icon :name="previewColorMode == 'dark' ? 'moon' : 'sun'" :size="13"></wps-ui-icon>{{ trans_('ui-' + previewColorMode) }}</span></strong>
+                            <strong>{{ trans_('ui-preview-bg') }}</strong>
                             <button type="button" class="wps-ui-editor__bg-reset" v-if="! sameColor( previewBackground, previewBackgroundDefault )" @click="setPreviewBackground( '' )"><wps-ui-icon name="reset" :size="13"></wps-ui-icon>{{ trans_('ui-reset') }}</button>
                         </div>
                         <div class="wps-ui-editor__bg-presets" role="group" :aria-label="trans_('ui-preview-bg')">
@@ -117,7 +124,7 @@
                             </label>
                             <input type="text" class="wps-ui-input wps-ui-mono" spellcheck="false" :aria-label="trans_('ui-preview-bg')" :value="previewBackground" @change="setPreviewBackground( $event.target.value )">
                         </div>
-                        <p class="wps-ui-editor__bg-note"><wps-ui-icon name="info" :size="14"></wps-ui-icon><span>{{ trans_( isProActive() ? 'ui-preview-bg-note-modes' : 'ui-preview-bg-note' ) }}</span></p>
+                        <p class="wps-ui-editor__bg-note"><wps-ui-icon name="info" :size="14"></wps-ui-icon><span>{{ trans_('ui-preview-bg-note') }}</span></p>
                     </div>
                 </wps-ui-menu>
 
@@ -142,7 +149,7 @@
                     <input type="text" class="wps-code-input-v2 wps-ui-editor__code" readonly tabindex="-1" aria-hidden="true" :value="getShortcodePhpCode( id )">
                 </div>
 
-                <button type="button" class="wps-ui-btn wps-ui-btn--primary" data-action="save" @click.prevent="save">{{ trans_('save') }}</button>
+                <wps-ui-save data-action="save" :saving="saving" :done="saves" @save="save">{{ trans_('save') }}</wps-ui-save>
 
             </div>
 
@@ -200,8 +207,6 @@
                         :has-field="hasField"
                         :apply-settings="applyPresetSettings"
                         :restore-settings="restorePresetSettings"
-                        :dark-colors="!! isProActive()"
-                        :upgrade-url="showUpgrade() ? getUpgradeUrl() : ''"
                     ></style-presets>
 
                     <template v-for="section in tabSections" :key="section.name">
@@ -216,11 +221,7 @@
 
                             <template v-for="field in getSectionFields(section.name)">
 
-                                <wps-ui-fields :field="field" :key="field.name" :condition-values="settingsValues" v-if="excludeTabs(field) && excludeGroups(field) && checkCondition(field) && fieldMatches(field, section)"></wps-ui-fields>
-
-                                <wps-ui-field-tabs :field="field" :key="field.name" v-if="field.type == 'tabs' && checkCondition(field) && fieldMatches(field, section)" :tab_data="getTabContents(field, section.name)" :condition-values="settingsValues"></wps-ui-field-tabs>
-
-                                <wps-ui-field-group :field="field" :key="field.name" v-if="! field.tabs_wrapper && field.type == 'popover_toggle' && checkCondition(field) && fieldMatches(field, section)" :group_data="getGroupContents(field, section.name)" :condition-values="settingsValues"></wps-ui-field-group>
+                                <wps-ui-fields :field="field" :key="field.name" :condition-values="settingsValues" v-if="excludeGroups(field) && checkCondition(field) && fieldMatches(field, section)"></wps-ui-fields>
 
                             </template>
 
@@ -238,7 +239,7 @@
 
                 <div class="wps-ui-editor__frame-box" :style="frameBoxStyle">
                     <div class="wps-ui-editor__frame" :style="frameStyle">
-                        <iframe v-if="previewReady" id="shortcode--preview-iframe" :title="trans_('preview-frame-title')" frameborder="0" @load="onPreviewLoad"></iframe>
+                        <iframe v-if="previewReady" id="shortcode--preview-iframe" :aria-label="trans_('preview-frame-title')" frameborder="0" @load="onPreviewLoad"></iframe>
                     </div>
                 </div>
 
@@ -277,7 +278,7 @@
                 :restore-values="restoreAIValues"
                 :save-changes="saveAIChanges"
                 :restore-revision="undoAISave"
-                :add-fields="addAIFields"
+                :add-fields=" null"
                 @close="aiOpen = false"
             ></ai-assistant>
 
@@ -311,9 +312,9 @@
 import { mapActions, mapState } from 'pinia';
 import { useShortcodeStore } from '@plugin/admin/store';
 import utils from '@plugin/admin/includes/utils';
+import Events from '@core/admin/includes/events';
 import Cookie from 'js-cookie';
 import { inflateFieldSlices, deflateFieldSlices, normalizeFieldsForEditor, COMMON_SLICE_KEY } from '@core/admin/includes/field-slices';
-import colorMode, { setColorMode } from '@core/admin/color-mode';
 import ShortcodeHistory from '@core/admin/parts/shortcode-history.vue';
 import AiAssistant from '@core/admin/parts/ai-assistant.vue';
 import StylePresets from '@core/admin/parts/style-presets.vue';
@@ -338,10 +339,13 @@ const TAB_ICONS = {
 // the whole window, and it still is: the page is scaled down to the space
 // beside the panel, so the desktop values are the ones on screen and what
 // sits beside the content (carousel arrows) stays in view. Never narrower
-// than DESKTOP_MIN_WIDTH.
+// than DESKTOP_MIN_WIDTH. A plugin that gives `preview_widths` in its admin
+// data shows the desktop page at one of those widths instead, or as wide as
+// the room beside the panels when that is wider.
 // Where the browser keeps the choice of a pinned settings panel.
 const PANEL_PIN_KEY = utils.getStorageKey( 'editor_panel_pinned' );
 const AI_PIN_KEY = utils.getStorageKey( 'editor_ai_pinned' );
+const DESKTOP_WIDTH_KEY = utils.getStorageKey( 'editor_desktop_width' );
 
 function readPinned( key ) {
     try {
@@ -357,6 +361,18 @@ function savePinned( key, pinned ) {
     } catch ( e ) {
         // Private mode: the choice lasts until the page closes.
     }
+}
+
+// The width chosen for the desktop page; the first one of the plugin until then.
+function readDesktopWidth( widths ) {
+    let saved = 0;
+    try {
+        saved = parseInt( window.localStorage.getItem( DESKTOP_WIDTH_KEY ), 10 );
+    } catch ( e ) {
+        // Private mode: the default.
+    }
+    const item = widths.find( ({ width }) => width === saved ) || widths[0];
+    return item ? item.width : 0;
 }
 
 const DEVICE_WIDTHS = { tablet: 920, small_tablet: 640, mobile: 380 };
@@ -381,12 +397,9 @@ export default {
             wpsEditorField: ( name ) => this.fields[ name ],
             // What the controls of the new UI need from this page (core/dev/ui/fields/host.js).
             wpsUiHost: {
-                checkCondition: ( field ) => this.checkCondition( field ),
                 settingsValues: () => this.settingsValues,
                 currentDevice: () => this.currentDevice,
                 setUnit: ( name, unit ) => this.setFieldUnit( name, unit ),
-                upgradeUrl: this.showUpgrade() ? this.getUpgradeUrl() : '',
-                lockedPrefix: this.trans_('ui-pro-prefix'),
                 variants: uiVariants( this ),
                 explain: tipHost( ( name ) => this.fields[ name ] ),
                 zones: ( context ) => this.readZones( context ),
@@ -395,9 +408,12 @@ export default {
     },
     
     data() {
+        // Widths for the desktop page: [ { width, label } ], the default first.
+        const desktopWidths = this.getAdminData( 'preview_widths' ) || [];
+
         return {
-            active_tabs_wrapper: null,
-            active_tab_wrapper: null,
+            desktopWidths,
+            desktopWidth: readDesktopWidth( desktopWidths ),
             id: null,
             code_copied: false,
             php_code_copied: false,
@@ -417,14 +433,15 @@ export default {
             domEventsBound: false,
             tabDerivedCache: {
                 sectionFields: {},
-                tabContents: {},
-                groupContents: {}
             },
             conditionCache: {},
             conditionCacheVersion: 0,
             historyOpen: false,
             demosOpen: false,
             historyRefresh: 0,
+            // For the Save button: a save is on its way, and how many worked.
+            saving: false,
+            saves: 0,
             aiOpen: false,
             // Changes of the assistant in the preview that are not saved.
             aiWaiting: 0,
@@ -443,10 +460,9 @@ export default {
             },
             editorSettings: {
                 body_color: '#f2f3f5',
-                body_color_dark: '#111111'
             },
             previewBackgrounds: [ '#ffffff', '#f2f3f5', '#f1eee8', '#eef2ff', '#ecfdf5', '#1f2937', '#0b0d33', '#111111' ],
-            PREVIEW_BG_DEFAULTS: { body_color: '#f2f3f5', body_color_dark: '#111111' },
+            PREVIEW_BG_DEFAULTS: { body_color: '#f2f3f5' },
             // The settings as last saved, to tell when the editor has unsaved changes.
             savedSnapshot: null,
             isDirty: false,
@@ -493,8 +509,6 @@ export default {
         if ( this.$route.query && this.$route.query.name ) {
             this.name = this.$route.query.name;
         }
-
-        Events.$on( 'Apply:Custom:Image:Size', this.generatePreview );
 
         this.initEditorSettings();
         
@@ -564,9 +578,6 @@ export default {
         previewURL() {
             this.loadPreviewFrame();
         },
-        previewColorMode() {
-            this.applyPreviewColorMode();
-        },
         previewBackground() {
             this.applyPreviewBackground();
         },
@@ -619,11 +630,11 @@ export default {
             return Object.values(this.currentTabFieldMap);
         },
 
-        // A tab without a section to show is left out (Elements with Logo tabs with stories).
+        // A tab without a section to show is left out.
         shownTabs() {
             return _.filter( this.tabs, tab => {
                 const sections = _.filter( Object.values( this.fieldSlices[ tab.key ] || {} ), { 'type': 'section' } );
-                return ! sections.length || _.some( sections, section => this.checkCondition( section ) );
+                return _.some( sections, section => this.checkCondition( section ) );
             } );
         },
 
@@ -631,14 +642,9 @@ export default {
             return _.filter( this.tabFields, { 'type': 'section' } );
         },
 
-        // Light or Dark: what the color inputs edit and the preview shows.
-        previewColorMode() {
-            return colorMode.mode;
-        },
-
-        // The preview background is kept per mode: the editor setting of the mode on screen.
+        // The editor setting that keeps the preview background.
         previewBackgroundKey() {
-            return this.isProActive() && this.previewColorMode === 'dark' ? 'body_color_dark' : 'body_color';
+            return 'body_color';
         },
 
         previewBackground() {
@@ -661,18 +667,6 @@ export default {
             });
         },
 
-        templateRenderFields() {
-            return _.filter( this.fields, ({ type, render_type }) => {
-                return ! this.isStructuralField( type ) && render_type == 'template';
-            });
-        },
-
-        uiRenderFields() {
-            return _.filter( this.fields, ({ type, render_type }) => {
-                return ! this.isStructuralField( type ) && render_type != 'template';
-            });
-        },
-
         settingsValues() {
             return _.mapObject( this.fields, value => {
                 return ('value' in value) ? value.value : value.default;
@@ -691,7 +685,11 @@ export default {
             if ( isDesktop ) {
                 const breakpoints = this.getAdminData( 'breakpoints' ) || {};
                 const desktopFrom = parseInt( breakpoints.swiper_lg, 10 ) || 1025;
-                width = Math.max( roomWidth, this.stageSize.page, DESKTOP_MIN_WIDTH, desktopFrom + 80 );
+                // Below this the page would show the tablet values.
+                const least = Math.max( DESKTOP_MIN_WIDTH, desktopFrom + 80 );
+                width = Math.max( roomWidth, this.desktopWidth || this.stageSize.page, least );
+                // Full screen is the real size: on a smaller screen the page is as wide as that screen.
+                if ( this.focusMode ) width = Math.min( width, Math.max( roomWidth, least ) );
             }
 
             const fit = Math.min( 1, roomWidth / width );
@@ -747,7 +745,7 @@ export default {
         presetGroup() {
             const name = ( this.presets.tabs || {} )[ this.currentTab ];
             const group = name && ( this.presets.groups || {} )[ name ];
-            return group && ( group.locked || ( group.items && group.items.length ) ) ? group : null;
+            return group && group.items && group.items.length ? group : null;
         },
 
         searchNeedle() {
@@ -765,7 +763,7 @@ export default {
         ...mapActions( useShortcodeStore, { $load: 'load', $update: 'update', $create: 'create', changeDevice: 'changeDevice', $replace: 'replaceShortcode' } ),
 
         isStructuralField( type ) {
-            return type == 'section' || type == 'tabs' || type == 'tab';
+            return type == 'section';
         },
 
         tabIcon( tab ) {
@@ -813,8 +811,6 @@ export default {
 
         fieldMatches( field, section ) {
             if ( ! this.searchNeedle || this.labelMatches( section ) || this.labelMatches( field ) ) return true;
-            if ( field.type == 'tabs' ) return _.some( this.getTabContents( field, section.name ), item => this.labelMatches( item ) );
-            if ( field.type == 'popover_toggle' ) return _.some( this.getGroupContents( field, section.name ), item => this.labelMatches( item ) );
             if ( field.type == 'heading' ) return this.headingMatches( field, section );
             return false;
         },
@@ -856,9 +852,10 @@ export default {
             return JSON.stringify( this.getSettingsForSave(), ( key, value ) => typeof value === 'number' ? String( value ) : value );
         },
 
-        markSaved() {
-            this.savedSnapshot = this.settingsSnapshot();
-            this.isDirty = false;
+        // snapshot: what was sent, when something may have changed since.
+        markSaved( snapshot ) {
+            this.savedSnapshot = snapshot || this.settingsSnapshot();
+            this.checkUnsavedChanges();
         },
 
         checkUnsavedChanges() {
@@ -1113,39 +1110,18 @@ export default {
         rebuildTabDerivedCache() {
             const tabFields = this.tabFields || [];
             const sectionFields = {};
-            const tabContents = {};
-            const groupContents = {};
-            let popover_group = '';
-            let popover_running = false;
 
             tabFields.forEach((field) => {
-                if ( field.type == 'popover_toggle' ) popover_group = field.groupPrefix;
-                if ( field.popover && field.popover.start ) popover_running = true;
-                if ( popover_running ) field.innerGroup = popover_group;
-                if ( field.popover && field.popover.end ) popover_running = false;
 
                 if ( field.section ) {
                     if ( ! sectionFields[field.section] ) sectionFields[field.section] = [];
                     sectionFields[field.section].push(field);
                 }
 
-                if ( field.section && field.tabs_wrapper ) {
-                    const tabKey = `${field.section}::${field.tabs_wrapper}`;
-                    if ( ! tabContents[tabKey] ) tabContents[tabKey] = [];
-                    tabContents[tabKey].push(field);
-                }
-
-                if ( field.section && field.innerGroup ) {
-                    const groupKey = `${field.section}::${field.innerGroup}`;
-                    if ( ! groupContents[groupKey] ) groupContents[groupKey] = [];
-                    groupContents[groupKey].push(field);
-                }
             });
 
             this.tabDerivedCache = {
                 sectionFields,
-                tabContents,
-                groupContents
             };
         },
 
@@ -1162,7 +1138,7 @@ export default {
 
                         obj[ field.name ] = this.get_setting_for_preview( _field );
 
-                        window.wpsCurrentDevice = this.currentDevice;
+                        window.wpsLogoCurrentDevice = this.currentDevice;
 
                         this.postPreviewMessage( obj );
                         this.invalidateConditionCache();
@@ -1194,7 +1170,7 @@ export default {
             let shortcode_id = this.id || '';
 
             _.each( this.editorSettings, (_value, setting) => {
-                let value = this.getLocalItem( setting + shortcode_id );
+                let value = this.getLocalItem( this.getStorageKey( setting + shortcode_id ) );
                 if ( value != undefined ) this.$set( this.editorSettings, setting, ( value || _value ) );
             });
 
@@ -1203,7 +1179,7 @@ export default {
                 _.each( this.editorSettings, (value, setting) => {
 
                     if ( value != undefined ) {
-                        this.setLocalItem( setting + ( this.id || shortcode_id ), value );
+                        this.setLocalItem( this.getStorageKey( setting + ( this.id || shortcode_id ) ), value );
                     }
 
                 });
@@ -1227,13 +1203,15 @@ export default {
 
             if ( ! shortcode ) return this.$router.push('/');
 
-            let fields = this.nonReactive( shortcode.settings );
-            let _fields = this.getFields();
+            const stored = this.nonReactive( shortcode.settings );
 
-            for ( let field in _fields ) {
-                fields[ field ] = _.extend( {}, _fields[ field ], fields[ field ] );
+            // In the order of the controls: a stored shortcode has the order of the version that saved it.
+            const fields = this.getFields();
+
+            for ( const key in stored ) {
+                fields[ key ] = _.extend( {}, fields[ key ], stored[ key ] );
             }
-            
+
             this.setFields( fields );
 
             this.watchTheme();
@@ -1269,7 +1247,6 @@ export default {
                 if ( this.fields.zones ) this.$set( this.fields.zones, 'value', [] );
 
                 this.fitDisplayType();
-                this.fitColumns( this.fields.display_type.value, '', this.phoneType(), '' );
 
                 this.previewNeedsSync = true;
                 this.scheduleGeneratePreview();
@@ -1277,28 +1254,14 @@ export default {
             } );
 
             const stopTheme = this.stopThemeWatch;
-            let phoneBefore = this.phoneType();
 
-            const fitTypes = ( type, before ) => {
-                const phone = this.phoneType();
-                this.fitColumns( type, before, phone, phoneBefore );
-                phoneBefore = phone;
-            };
-
-            const stopType  = this.$watch( 'fields.display_type.value', ( type, before ) => {
+            const stopType  = this.$watch( 'fields.display_type.value', ( ) => {
                 this.fitTheme();
-                fitTypes( type, before );
-                // The tabs of a filter take the place of the tabs of the groups.
-                if ( type === 'filter' && this.fields.group_layout && this.fields.group_layout.value === 'tabs' ) {
-                    this.$set( this.fields.group_layout, 'value', 'none' );
-                }
             } );
-
-            const stopPhone = this.$watch( 'fields.display_type_mobile.value', () => fitTypes( this.fields.display_type.value, this.fields.display_type.value ) );
 
             const stopZones = this.watchZones();
 
-            this.stopThemeWatch = () => { stopTheme(); stopType(); stopPhone(); stopZones(); };
+            this.stopThemeWatch = () => { stopTheme(); stopType(); stopZones(); };
 
         },
 
@@ -1316,12 +1279,10 @@ export default {
                 const controls = this.getFields();
                 const has      = key => listed.includes( key );
 
-                const shown = { show_name: 'name', show_category: 'category', show_description: 'description', show_button: 'button', quote_person: 'person', caption_description: 'description' };
+                const shown = { show_name: 'name', show_category: 'category', show_description: 'description', show_button: 'button', caption_description: 'description' };
 
                 _.each( shown, ( item, key ) => {
                     if ( ! this.fields[ key ] ) return;
-                    // These two stand in for a missing quote or result.
-                    if ( ! has( item ) && ( has( 'quote' ) || has( 'result' ) ) && ( item === 'name' || item === 'description' ) ) return;
                     const own = key !== 'caption_description' || theme === 'tile-01';
                     const value = listed.length && own ? has( item ) : ( _.has( preset, key ) ? preset[ key ] : controls[ key ].default );
                     this.$set( this.fields[ key ], 'value', value );
@@ -1342,45 +1303,17 @@ export default {
             return ! families || families.includes( this.themeFamily( this.fields.theme.value ) );
         },
 
-        // A hub theme makes the display type Hub, and a theme the type cannot
-        // show makes it a Grid.
+        // A theme the display type cannot show makes it a Grid.
         fitDisplayType() {
             if ( this.typeShowsTheme() ) return;
-            this.$set( this.fields.display_type, 'value', this.themeFamily( this.fields.theme.value ) === 'hub' ? 'hub' : 'grid' );
+            this.$set( this.fields.display_type, 'value', 'grid' );
         },
 
-        // The other way round: Hub brings a hub theme, Carousel leaves a table.
+        // The other way round: Carousel leaves a table.
         fitTheme() {
             if ( this.typeShowsTheme() ) return;
             const family = window._wps_logo_data.type_families[ this.fields.display_type.value ][ 0 ];
             this.$set( this.fields.theme, 'value', family + '-01' );
-        },
-
-        // In a vertical carousel Columns counts the logos in view, so rows and
-        // tall cards have other numbers there than beside each other. The phones
-        // may have a type of their own.
-        fitColumns( type, before, phone, phoneBefore ) {
-
-            const theme = this.fields.theme.value;
-            const rows  = ( window._wps_logo_data.vertical_columns || {} )[ theme ];
-
-            if ( ! rows ) return;
-
-            const preset   = ( window._wps_logo_data.theme_presets || {} )[ theme ] || {};
-            const vertical = 'vertical-carousel';
-
-            [ 'columns', 'columns_tablet', 'columns_small_tablet', 'columns_mobile' ].forEach( ( key, index ) => {
-                const now  = index === 3 ? phone : type;
-                const then = index === 3 ? phoneBefore : before;
-                if ( ! this.fields[ key ] || ( now === vertical ) === ( then === vertical ) ) return;
-                this.$set( this.fields[ key ], 'value', now === vertical ? rows[ index ] : preset[ key ] );
-            } );
-        },
-
-        // The display type of the phones: their own one, or that of the wide screens.
-        phoneType() {
-            const own = this.fields.display_type_mobile ? this.fields.display_type_mobile.value : '';
-            return own && window._wps_logo_data.type_families[ own ] ? own : this.fields.display_type.value;
         },
 
         // Start from a demo: the theme of the demo with its own starting
@@ -1395,7 +1328,7 @@ export default {
             const settings = demo.settings || {};
             const theme = settings.theme;
 
-            if ( ! theme || ! this.fields.theme || ! this.optionAllowed( controls.theme, theme ) ) return;
+            if ( ! theme || ! this.fields.theme || ! this.hasOption( controls.theme, theme ) ) return;
 
             // The watcher of the theme would write the presets after us.
             if ( this.stopThemeWatch ) this.stopThemeWatch();
@@ -1404,24 +1337,13 @@ export default {
 
             _.each( presets, preset => _.each( preset, ( _value, key ) => { values[ key ] = controls[ key ] ? controls[ key ].default : undefined; } ) );
             values.zones = [];
-            values.details_zones = [];
             _.each( keys, key => { values[ key ] = controls[ key ] ? controls[ key ].default : undefined; } );
-
-            // The ground a demo was drawn on is the Container background (Pro).
-            _.each( _.filter( _.keys( controls ), key => /^container_(background_|shadow_|padding|border_radius)/.test( key ) ), key => { values[ key ] = controls[ key ] ? controls[ key ].default : undefined; } );
 
             _.extend( values, presets[ theme ] || {}, settings );
 
-            if ( demo.background && ! settings.container_background_background && controls.container_background_color ) {
-                values.container_background_background = 'yes';
-                values.container_background_type = 'classic';
-                values.container_background_color = demo.background;
-                values.container_padding = { top: 28, right: 28, bottom: 28, left: 28, linked: true };
-            }
-
             _.each( values, ( value, key ) => {
                 if ( value === undefined || ! this.fields[ key ] || ! controls[ key ] ) return;
-                if ( controls[ key ].options && ! _.isObject( value ) && ! this.optionAllowed( controls[ key ], value ) ) return;
+                if ( controls[ key ].options && ! _.isObject( value ) && ! this.hasOption( controls[ key ], value ) ) return;
                 this.$set( this.fields[ key ], 'value', value );
             } );
 
@@ -1438,8 +1360,7 @@ export default {
             return !! this.fields[ key ];
         },
 
-        // A palette: fill many settings at once. A value [ light, dark ] fills
-        // a color and its Dark value; a setting this edition does not have is
+        // A palette: fill many settings at once. A setting that is not here is
         // left out. Returns what it replaced, for restorePresetSettings().
         applyPresetSettings( settings ) {
 
@@ -1454,8 +1375,8 @@ export default {
 
             _.each( settings, ( value, key ) => {
                 if ( Array.isArray( value ) ) {
+                    // [ light, dark ]
                     put( key, value[0] );
-                    put( key + '_dark', value[1] );
                     return;
                 }
                 put( key, value );
@@ -1486,11 +1407,10 @@ export default {
             this.scheduleGeneratePreview();
         },
 
-        // Whether a select has the value, and this edition may use it.
-        optionAllowed( control, value ) {
+        // Whether a select has the value.
+        hasOption( control, value ) {
             if ( ! control || ! _.isArray( control.options ) ) return true;
-            const option = _.find( control.options, item => String( item.value ) === String( value ) );
-            return !! option && ! option.disabled;
+            return _.some( control.options, item => String( item.value ) === String( value ) );
         },
 
         setActiveSection( section = null ) {
@@ -1498,7 +1418,7 @@ export default {
             if ( section ) {
                 this.currentSection = _.find( this.tabSections, { name: section } ).name;
             } else {
-                this.currentSection = this.tabSections[0].name;
+                this.currentSection = this.tabSections[0]?.name || '';
             }
 
             jQuery(this.$refs.editorPanel).find('.wps-ui-editor__sections').scrollTop(0);
@@ -1533,14 +1453,27 @@ export default {
             return this.settingsValues;
         },
 
-        save() {
-            this.id ? this.update() : this.create();
+        async save() {
+            // A second press while the first is on its way made a second shortcode.
+            if ( this.saving ) return;
+            this.saving = true;
+            const sent = this.settingsSnapshot();
+            try {
+                const saved = await ( this.id ? this.update() : this.create() );
+                if ( saved ) {
+                    this.markSaved( sent );
+                    this.saves++;
+                }
+            } catch {
+                // The store has told the user; the changes stay unsaved.
+            }
+            this.saving = false;
         },
 
         async create( settings ) {
             settings = settings || this.getSettingsForSave();
-            const data = await this.$create({ name: this.name, settings });
-            if ( ! data || ! data.id ) return;
+            const data = await this.$create({ name: this.name, settings }, { retry: () => this.save() });
+            if ( ! data || ! data.id ) return false;
             // The same editor stays open for the new shortcode, so it has to
             // know the id: without it the next Save made a second shortcode.
             this.id = String( data.id );
@@ -1548,13 +1481,14 @@ export default {
             // address: Back goes to the list, not to an empty new shortcode.
             this.markSaved();
             await this.$router.replace('/shortcode/' + data.id );
+            return true;
         },
 
         update() {
             const settings = this.getSettingsForSave();
-            return this.$update({ id: this.id, settings }).then( ( saved ) => {
+            return this.$update({ id: this.id, settings }, { retry: () => this.save() }).then( ( saved ) => {
                 this.historyRefresh++;
-                if ( saved ) this.markSaved();
+                return !! saved;
             });
         },
 
@@ -1618,21 +1552,6 @@ export default {
             this.invalidateConditionCache();
             this.generatePreview();
             return snapshot;
-        },
-        // Controls made after the editor loaded (the Show setting of a custom
-        // field the assistant just made): the editor gets them with their
-        // section, and keeps every value it has.
-        addAIFields( controls ) {
-            const known = this.getShortcodeFields() || {};
-            const fields = this.nonReactive( this.fields );
-            let added = false;
-            _.each( controls, ( control, name ) => {
-                if ( ! control || fields[ name ] ) return;
-                fields[ name ] = this.nonReactive( control );
-                known[ name ] = this.nonReactive( control );
-                added = true;
-            });
-            if ( added ) this.setFields( fields );
         },
         restoreAIValues( snapshot ) {
             _.each( snapshot, ( saved, key ) => {
@@ -1721,14 +1640,6 @@ export default {
         getSectionFields( section_name ) {
             return this.tabDerivedCache.sectionFields[section_name] || [];
 
-        },
-
-        getTabContents( field, section_name ) {
-            return this.tabDerivedCache.tabContents[`${section_name}::${field.name}`] || [];
-        },
-
-        getGroupContents( field, section_name ) {
-            return this.tabDerivedCache.groupContents[`${section_name}::${field.groupPrefix}`] || [];
         },
 
         setCurrentTab( tabKey ) {
@@ -1853,6 +1764,21 @@ export default {
             this.actualSize = on;
         },
 
+        widthLabel( width ) {
+            return this.sprintf( this.trans_('ui-preview-width-px'), width );
+        },
+
+        setDesktopWidth( width ) {
+            this.desktopWidth = width;
+            try {
+                window.localStorage.setItem( DESKTOP_WIDTH_KEY, String( width ) );
+            } catch ( e ) {
+                // Private mode: the choice lasts until the page closes.
+            }
+            // A page wider than the screen has no real size in full screen: show it scaled.
+            if ( this.focusMode && width > this.stageSize.width ) this.setActualSize( false );
+        },
+
         toggleFocus() {
             this.focusMode = ! this.focusMode;
         },
@@ -1952,39 +1878,18 @@ export default {
             });
         },
 
-        setPreviewColorMode( mode ) {
-            setColorMode( mode );
-        },
-
-        // Show the preview in the editor's Light / Dark mode (Pro).
-        applyPreviewColorMode() {
-            if ( ! this.isProActive() || ! this.previewFrame || ! this.previewFrame.contentWindow ) return;
-            const win = this.previewFrame.contentWindow;
-            const mode = this.previewColorMode;
-            try {
-                if ( win.wpspeedoColorScheme ) {
-                    win.wpspeedoColorScheme.set( mode );
-                } else if ( win.document && win.document.documentElement ) {
-                    win.document.documentElement.setAttribute( 'data-wpspeedo-scheme', mode );
-                }
-            } catch ( e ) {
-                // The preview is on another origin: leave it.
-            }
-        },
-
         applyPreviewBackground() {
             jQuery(this.previewFrame).contents().find('body').css( 'background', this.previewBackground );
         },
 
         runPreviewPostLoadSync() {
-            this.applyPreviewColorMode();
             let count = 1;
             let interval = setInterval( () => {
                 this.updateEditorSettings();
                 if ( count++ && count > 10 ) clearInterval( interval );
             }, 50 );
 
-            window.wpsCurrentDevice = this.currentDevice;
+            window.wpsLogoCurrentDevice = this.currentDevice;
             this.postPreviewMessage( this.get_settings_for_preview() );
         },
 

@@ -21,9 +21,6 @@
 const ITEM = '.wps-widget--item';
 const MAX_STEPS = 12;
 
-// More orders: name => function that sets the step of each entry (pro/animation-orders.js).
-export const ORDERS = {};
-
 function matches( query ) {
 	return !! ( window.matchMedia && window.matchMedia( query ).matches );
 }
@@ -59,11 +56,6 @@ function steps( items, order ) {
 
 	if ( order === 'together' ) {
 		list.forEach( function( entry ) { entry.step = 0; } );
-		return list;
-	}
-
-	if ( ORDERS[ order ] && list.length ) {
-		ORDERS[ order ]( list );
 		return list;
 	}
 

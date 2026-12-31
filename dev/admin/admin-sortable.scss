@@ -2,8 +2,7 @@
  * Admin Sortable
  *
  * Styles for the drag-and-drop "Order" column injected into the native
- * WordPress admin post-list (edit.php) and term-list (edit-tags.php)
- * screens by WPS Logo.
+ * WordPress admin post-list (edit.php) by WPS Logo.
  */
 
 /* -------------------------------------------------------------------
@@ -11,14 +10,12 @@
  * ------------------------------------------------------------------- */
 .wp-list-table {
 
-    th.column-wps_order_pos,
-    th.column-term_order {
+    th.column-wps_order_pos {
         text-align: center;
         width: 90px;
     }
 
-    td.column-wps_order_pos,
-    td.column-term_order {
+    td.column-wps_order_pos {
         white-space: nowrap;
     }
 }
@@ -128,15 +125,6 @@ $wps-logo-grip: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 
     &:active {
         cursor: grabbing;
-    }
-}
-
-.widefat.table-view-list.tags {
-
-    // Keeps row-actions inline so full-row drag does not mis-hit on
-    // edit-tags.php (term taxonomy list tables only).
-    .row-actions {
-        display: inline-block;
     }
 }
 
@@ -298,8 +286,7 @@ body .wps-logo--order-input {
 @media (max-width: 782px) {
 
     .wp-list-table {
-        th.column-wps_order_pos,
-        th.column-term_order { width: 72px; }
+        th.column-wps_order_pos { width: 72px; }
     }
 
     .wps-logo--order-input {

@@ -13,10 +13,6 @@
 
 <script>
 export default {
-    // The page's field by name, to reach a color's Dark Mode field.
-    inject: {
-        wpsEditorField: { default: null },
-    },
 
     props: {
         field: {
@@ -33,24 +29,13 @@ export default {
         fieldComponent() {
             const map = {
                 heading: 'field-heading',
-                upgrade_notice: 'upgrade-notice',
                 text: 'input-text',
-                hidden: 'input-hidden',
                 textarea: 'input-textarea',
-                wysiwyg: 'input-wysiwyg',
-                code: 'editor-cm',
                 number: 'input-increment',
                 select: 'input-select',
                 switcher: 'input-switcher',
                 slider: 'input-slider',
-                dimensions: 'input-dimensions',
-                custom_image_size: 'custom-image-size',
-                breakpoint_bar: 'input-breakpoint-bar',
-                repeater: 'repeater',
-                icon: 'input-icon',
                 color: 'input-color',
-                choose: 'input-choose',
-                font: 'input-select',
             }
             return map[this.field.type] || null
         },
@@ -101,25 +86,11 @@ export default {
         },
 
         getFieldListeners(field) {
-            // Repeater mutates its array value by reference; attaching a generic @input
-            // listener causes bubbled native input events to overwrite the whole array.
-            if (field && field.type === 'repeater') {
-                return {};
-            }
             const listeners = {
                 input: this.updateFieldValue,
                 'update:modelValue': this.updateFieldValue,
             };
-            const darkField = this.getDarkField( field );
-            if ( darkField ) {
-                listeners['update:dark'] = ( value ) => { darkField.value = value; };
-            }
             return listeners;
-        },
-
-        getDarkField( field ) {
-            if ( ! field || field.type !== 'color' || ! field.dark_key || typeof this.wpsEditorField !== 'function' ) return null;
-            return this.wpsEditorField( field.dark_key ) || null;
         },
 
         getCommonProps(field) {
@@ -142,13 +113,6 @@ export default {
                 text: field.text,
                 icon: field.icon,
                 fields: field.fields,
-            }
-            if ( field.type === 'repeater' && this.conditionValues ) {
-                props.conditionValues = this.conditionValues;
-            }
-            const darkField = this.getDarkField( field );
-            if ( darkField ) {
-                props.darkValue = typeof darkField.value === 'string' ? darkField.value : '';
             }
             return props;
         },

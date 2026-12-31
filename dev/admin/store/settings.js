@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import Utils from '../includes/utils';
+import { notifySaveError } from '@core/admin/includes/help';
 
 export const useSettingsStore = defineStore( 'settings', {
 
@@ -34,7 +35,8 @@ export const useSettingsStore = defineStore( 'settings', {
             if ( settings && Object.keys( settings ).length ) this.settings = settings;
         },
 
-        update( settings ) {
+        // retry: saves again, for the button in the error.
+        update( settings, { retry } = {} ) {
 
             Utils.showLoader();
 
@@ -50,7 +52,7 @@ export const useSettingsStore = defineStore( 'settings', {
 
             } ).fail( res => {
                 Utils.hideLoader();
-                Utils.notifyError( res );
+                notifySaveError( res, { retry, what: 'settings', where: 'Settings' } );
             } );
 
         },

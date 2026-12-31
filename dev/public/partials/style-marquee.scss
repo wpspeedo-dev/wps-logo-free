@@ -53,9 +53,12 @@
 }
 
 .wps-logo--has-tooltip .wps-logo--marquee-line {
-    // The tooltip opens above the tile.
-    padding-top: 48px;
-    margin-top: -48px;
+    // The tooltip opens above the tile, as in the carousel.
+    padding-top: 78px;
+    margin-top: -78px;
+    pointer-events: none;
+
+    > * { pointer-events: auto; }
 }
 
 @keyframes wps-logo-marquee {

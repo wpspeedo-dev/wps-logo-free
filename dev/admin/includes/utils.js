@@ -15,8 +15,12 @@ const settings = window._wps_logo_data.settings;
 // delete window._wps_logo_data.pluginurl;
 
 
+import Clipboard from 'clipboard';
 import notify from '@core/admin/includes/notify';
 import conditions from '@core/admin/includes/conditions';
+
+// The timers of debounced(), by key.
+const timers = {};
 
 // Routes that read the settings of a shortcode as JSON too.
 const SETTINGS_AS_JSON = [ 'create_shortcode', 'update_shortcode', 'temp_save_settings', 'ai_chat', 'ai_demo_fields' ];
@@ -39,7 +43,7 @@ const utils = {
 	},
 
 	getShortcodePhpCode( id ) {
-		return `<?php echo get_wps_logo(${ id }); ?>`;
+		return `<?php echo wps_logo_showcase(${ id }); ?>`;
 	},
 
 	// The Pro pricing page on wpspeedo.com: every "Upgrade to Pro" link goes there,
@@ -57,14 +61,6 @@ const utils = {
 	// The list of what the plugin shows: the logos.
 	getItemsUrl() {
 		return this.getAdminURL() + 'edit.php?post_type=wps-logos';
-	},
-
-	getVersion() {
-		return config.version;
-	},
-
-	getPluginLogo() {
-		return this.getPluginUrl() + 'images/logo.svg';
 	},
 
 	getPluginUrl() {
@@ -127,10 +123,6 @@ const utils = {
 		return settings;
 	},
 
-	isProActive() {
-		return config.is_pro;
-	},
-
 	showUpgrade() {
 		return config.show_upgrade;
 	},
@@ -179,40 +171,6 @@ const utils = {
 				clearAll: true
 			});			
 		}
-
-	},
-
-	getGoogleFontStyles( font ) {
-
-		let fontStyles = [];
-
-		font.split('@font-face').forEach( style => {
-
-			let weightIndex = style.indexOf('font-weight:');
-
-			if ( weightIndex < 0 ) return;
-
-			let isItalic = style.search('italic;') > -1;
-			let weight = style.substr( weightIndex+12, 4 );
-			let item = weight + (isItalic ? 'italic' : '');
-
-			if ( fontStyles.indexOf(item) > -1 ) return;
-
-			fontStyles.push( weight + (isItalic ? 'italic' : '') );
-
-		});
-
-		return fontStyles;
-		
-	},
-
-	isSVG( file ) {
-
-		if ( ! file ) return false;
-
-		let ext = file.split('.').pop();
-
-		return ext == 'svg';
 
 	},
 
@@ -415,19 +373,20 @@ const utils = {
 	},
 
 	debounced( fn, time = 50, key = 'default' ) {
-		if ( ! window.deb_time_handles ) window.deb_time_handles = {};
-		if ( window.deb_time_handles[key] ) clearTimeout( window.deb_time_handles[key] );
-		window.deb_time_handles[key] = setTimeout( fn, time );
+		clearTimeout( timers[key] );
+		timers[key] = setTimeout( fn, time );
 	},
 
 	showLoader() {
+		// The one before may still be about to hide it.
+		clearTimeout( timers.loader );
 		jQuery('body').addClass('wps-loader--active');
 	},
 
 	hideLoader() {
 		this.debounced( () => {
 			jQuery('body').removeClass('wps-loader--active');
-		}, 250 );
+		}, 250, 'loader' );
 	},
 
 	get_field_values( fields ) {
@@ -473,19 +432,9 @@ const utils = {
 		]
 	},
 
-	excludeTabs( field ) {
-		if ( field.tabs_wrapper || field.type == 'tabs' || field.type == 'tab' ) return false;
-		return true;
-	},
-
 	excludeGroups( field ) {
-		if ( field.tabs_wrapper || field.type == 'popover_toggle' || field.innerGroup ) return false;
+		if ( field.type == 'popover_toggle' || field.innerGroup ) return false;
 		return true;
-	},
-
-	onlyTabs( field ) {
-		if ( field.tabs_wrapper || field.type == 'tabs' || field.type == 'tab' ) return true;
-		return false;
 	},
 
 	trans_( ref ) {
