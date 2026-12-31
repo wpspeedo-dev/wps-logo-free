@@ -38,24 +38,25 @@
 
                 </div>
 
-                <div class="wps-history--details flex-fill">
+                <div class="wps-history--details flex-fill" :aria-busy="detailLoading ? 'true' : 'false'">
 
-                    <template v-if="detail">
+                    <template v-if="shown">
 
                         <div class="wps-history--details-head d-flex align-items-start justify-content-between">
                             <div>
-                                <h3>{{ sourceLabel(detail.revision.source) }} <span>· {{ detail.revision.date }}</span></h3>
+                                <h3>{{ sourceLabel(shown.source) }} <span>· {{ shown.date }}</span></h3>
                                 <p class="wps-history--note">{{ detailNote }}</p>
                             </div>
                             <button
                                 type="button"
                                 class="wps-ui-btn wps-ui-btn--primary wps-history--restore"
-                                :disabled="isCurrent || restoring"
+                                :disabled="! detail || isCurrent || restoring"
                                 @click="confirmRestore"
                             >{{ isCurrent ? trans_('history-is-current') : trans_('history-restore') }}</button>
                         </div>
 
-                        <p v-if="! detail.previous" class="wps-history--note">{{ trans_('history-first') }}</p>
+                        <div v-if="! detail" class="wps-history--loading" role="status"><span class="wps-ui-spinner"></span>{{ trans_('history-loading') }}</div>
+                        <p v-else-if="! detail.previous" class="wps-history--note">{{ trans_('history-first') }}</p>
                         <p v-else-if="! changes.length" class="wps-history--note">{{ trans_('history-no-visible-changes') }}</p>
 
                         <table v-else class="wps-history--changes">
@@ -82,7 +83,6 @@
 
                     </template>
 
-                    <p v-else-if="detailLoading" class="wps-history--note">{{ trans_('history-loading') }}</p>
                     <p v-else-if="revisions.length" class="wps-history--note">{{ trans_('history-pick') }}</p>
 
                 </div>
@@ -152,13 +152,20 @@ export default {
 
     computed: {
 
+        // The chosen version. The list knows its name and date, so the head is
+        // right at once; what changed in it follows when `detail` arrives.
+        shown() {
+            if ( this.detail ) return this.detail.revision;
+            return this.revisions.find( revision => revision.id == this.selectedID ) || null;
+        },
+
         isCurrent() {
-            return !! ( this.detail && this.revisions.length && this.revisions[0].id == this.detail.revision.id );
+            return !! ( this.shown && this.revisions.length && this.revisions[0].id == this.shown.id );
         },
 
         detailNote() {
-            if ( ! this.detail ) return '';
-            const revision = this.detail.revision;
+            if ( ! this.shown ) return '';
+            const revision = this.shown;
             const parts = [];
             if ( revision.user ) parts.push( this.sprintf( this.trans_('history-by'), revision.user ) );
             if ( ( revision.source === 'migration' || revision.source === 'ai' ) && revision.summary ) parts.push( revision.summary );
@@ -229,14 +236,23 @@ export default {
         },
 
         select( revisionID ) {
+            if ( this.selectedID == revisionID && ( this.detail || this.detailLoading ) ) return;
+
             this.selectedID = revisionID;
+            // Never the changes of the version before under the new choice.
+            this.detail = null;
             this.detailLoading = true;
 
             return this.ajax( { data: { route: 'get_shortcode_revision', revision_id: revisionID } } ).then( ( { data } ) => {
                 if ( this.selectedID != revisionID ) return;
                 this.detail = data;
-            } ).fail( this.notifyError ).always( () => {
-                this.detailLoading = false;
+            } ).fail( res => {
+                // Nothing to show: ask to pick a version again.
+                if ( this.selectedID == revisionID ) this.selectedID = null;
+                this.notifyError( res );
+            } ).always( () => {
+                // Another version was picked meanwhile: that one is still loading.
+                if ( this.selectedID == revisionID || ! this.selectedID ) this.detailLoading = false;
             } );
         },
 

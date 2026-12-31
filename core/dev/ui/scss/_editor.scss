@@ -50,6 +50,8 @@
 			font-size: 12px;
 			line-height: 1.3;
 			color: var(--wps-ui-muted);
+			overflow: hidden;
+			text-overflow: ellipsis;
 			white-space: nowrap;
 
 			&.is-dirty {
@@ -108,6 +110,43 @@
 		}
 	}
 
+	// The width of the previewed page. As wide for "380px" as for "1400px", so
+	// the bar does not move when the device changes.
+	.wps-ui-editor__width-btn {
+		min-width: 84px;
+		justify-content: center;
+		font-variant-numeric: tabular-nums;
+
+		&:disabled {
+			background: none;
+			box-shadow: none;
+			color: var(--wps-ui-muted);
+			cursor: default;
+		}
+	}
+
+	.wps-ui-editor__width-item {
+		strong {
+			min-width: 52px;
+			font-weight: 600;
+			font-variant-numeric: tabular-nums;
+		}
+
+		span {
+			flex: 1 1 auto;
+			color: var(--wps-ui-muted);
+		}
+
+		.wps-ui-icon {
+			visibility: hidden;
+		}
+
+		&.is-on .wps-ui-icon {
+			visibility: visible;
+			color: var(--wps-ui-cobalt);
+		}
+	}
+
 	.wps-ui-editor__bar-sep {
 		flex: none;
 		width: 1px;
@@ -132,17 +171,6 @@
 		strong {
 			font-size: 13.5px;
 		}
-	}
-
-	// Which mode the background is for.
-	.wps-ui-editor__bg-mode {
-		display: inline-flex;
-		align-items: center;
-		gap: 4px;
-		margin-inline-start: 8px;
-		color: var(--wps-ui-muted);
-		font-weight: 500;
-		font-size: 12px;
 	}
 
 	.wps-ui-editor__bg-reset {
@@ -514,6 +542,23 @@
 		}
 	}
 
+	// The changes of a version from the history are on their way.
+	.wps-history--loading {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 12px;
+		padding: 96px 0;
+		color: var(--wps-ui-muted);
+		font-size: 13px;
+
+		.wps-ui-spinner {
+			width: 28px;
+			height: 28px;
+			border-width: 3px;
+		}
+	}
+
 	.wps-ui-editor__loading {
 		position: absolute;
 		inset: 0;
@@ -532,6 +577,22 @@
 	}
 }
 
+// With the menu of the width in the bar, the words beside an icon go earlier.
+@media ( max-width: 1440px ) {
+	.wps-ui.has-width-menu .wps-ui-editor__center .wps-ui-editor__hide-narrow {
+		display: none;
+	}
+}
+
+@media ( max-width: 1240px ) {
+	.wps-ui.has-width-menu {
+
+		.wps-ui-editor__center {
+			gap: 8px;
+		}
+	}
+}
+
 @media ( max-width: 1100px ) {
 	.wps-ui {
 		.wps-ui-editor__panel {
@@ -546,9 +607,6 @@
 
 @media ( max-width: 1000px ) {
 	.wps-ui {
-		.wps-ui-editor__hide-small {
-			display: none;
-		}
 	}
 }
 

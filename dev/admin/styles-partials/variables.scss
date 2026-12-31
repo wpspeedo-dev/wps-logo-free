@@ -6,13 +6,11 @@ $brand_color_dark			: color.adjust($brand_color, $lightness: -6%);
 $brand_color_light			: color.adjust($brand_color, $lightness: 3%);
 
 $primary_color				: #1f2fd6; // WPSpeedo Cobalt
-$primary_color_dark		    : color.adjust($primary_color, $lightness: -6%);
 $primary_color_light		: color.adjust($primary_color, $lightness: 3%);
 
 $secondary_color            : #ff7a45; // WPSpeedo Flame: dark text on it, never white
 $secondary_color_light      : #ff9a70;
-$on_secondary_color         : #1b0c04;
-$secondary_text_color       : #c2410c; // orange text on white
+$on_secondary_color         : #1b0c04; // orange text on white
 
 $red_color 					: #f7785b;
 $red_color_dark 			: color.adjust($red_color, $lightness: -8%);
@@ -41,8 +39,4 @@ $placeholder_color 			: #c6c8d4;
 $arrow_color 			    : #afaeb9;
 
 
-$mobile: "only screen and (max-width: 767px)";
-
-@function hexToRGBString($hexColor) {
-    @return "#{color.channel($hexColor, "red", $space: rgb)},#{color.channel($hexColor, "green", $space: rgb)},#{color.channel($hexColor, "blue", $space: rgb)}";
-}
+$mobile: "only screen and (max-width: 767px)"

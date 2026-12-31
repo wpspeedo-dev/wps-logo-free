@@ -1,12 +1,8 @@
 <template>
 
     <field-wrapper :label="label" :name="name" :field_options="field_options">
-		<div class="wps-field-color-row" :class="{ 'wps-field-color-row--dark': isDark }">
-		<div class="wps-field-color-modes" v-if="hasDark" role="group">
-			<button type="button" :class="{ 'is-active': !isDark }" :aria-pressed="!isDark" :aria-label="t( 'color-light', 'Light' )" :title="t( 'color-light', 'Light' )" @click.prevent.stop="setMode( 'light' )"><i aria-hidden="true" class="wps-ui-glyph wps-ui-glyph--sun"></i></button>
-			<button type="button" :class="{ 'is-active': isDark, 'has-value': !!darkCssColor }" :aria-pressed="isDark" :aria-label="t( 'color-dark', 'Dark' )" :title="t( 'color-dark', 'Dark' )" @click.prevent.stop="setMode( 'dark' )"><i aria-hidden="true" class="wps-ui-glyph wps-ui-glyph--moon"></i></button>
-		</div>
-		<div class="wps-field-color" :class="{ 'wps-field-color--open': pickerIsOpen, 'wps-field-color--inherit': isDark && !cssColor }" :title="isDark && !cssColor ? t( 'color-dark-empty', 'Dark: same as Light' ) : ''">
+		<div class="wps-field-color-row" :class="{ }">
+		<div class="wps-field-color" :class="{ 'wps-field-color--open': pickerIsOpen }" :title=" ''">
 			<button type="button" class="wps-btn wps-btn--back d-flex align-items-center justify-content-center" :aria-label="t( 'color-reset', 'Reset color' )" :title="t( 'color-reset', 'Reset color' )" @click.prevent="resetColor" v-if="field_options.back_enabled && !!cssColor"><i aria-hidden="true" class="wps-ui-glyph wps-ui-glyph--arrow-counter-clockwise"></i></button>
 			<span class="wps-field-color--display" role="button" tabindex="0" :aria-label="swatchAriaLabel" :aria-expanded="pickerIsOpen ? 'true' : 'false'" @click.stop="togglePicker" @keydown.enter.space.prevent.stop="togglePicker" @keydown.esc="closePicker"><span :style="{ background: shownColor }"></span></span>
 			<div class="wps-field-color--picker" @click.stop @input.stop @keydown.esc="closePicker">
@@ -21,7 +17,7 @@
 <script>
 
 import { Sketch } from '@ckpack/vue-color';
-import colorMode, { setColorMode } from '@core/admin/color-mode';
+import Events from '@core/admin/includes/events';
 
 export default {
 
@@ -29,7 +25,7 @@ export default {
     	'sketch-picker': Sketch
   	},
 
-	emits: ['input', 'update:modelValue', 'update:dark'],
+	emits: ['input', 'update:modelValue' ],
 
 	data: () => ({
 		pickerIsOpen: false,
@@ -66,13 +62,6 @@ export default {
 			default: undefined
 		},
 
-		// The Dark Mode value; null when this color has none (free edition).
-		darkValue: {
-			type: String,
-			required: false,
-			default: null
-		},
-
         field_options: {
             type: Object,
             required: false,
@@ -96,34 +85,21 @@ export default {
 			const base  = this.t( 'color-pick', 'Choose color' );
 			return parts ? base + ': ' + parts : base;
 		},
-		hasDark() {
-			return typeof this.darkValue === 'string';
-		},
-		isDark() {
-			return this.hasDark && colorMode.mode === 'dark';
-		},
 		lightValue() {
 			if ( typeof this.modelValue === 'string' ) return this.modelValue;
 			return this.value || '';
 		},
-		// The value being edited: Light, or Dark in dark mode.
+		// The value being edited.
 		currentValue() {
-			return this.isDark ? this.darkValue : this.lightValue;
+			return this.lightValue;
 		},
 		cssColor() {
 			const rgba = this.parseToRgba( this.currentValue );
 			return rgba ? this.formatRgba( rgba ) : '';
 		},
-		darkCssColor() {
-			const rgba = this.hasDark ? this.parseToRgba( this.darkValue ) : null;
-			return rgba ? this.formatRgba( rgba ) : '';
-		},
-		// What the swatch shows: an empty Dark value uses the Light one.
+		// What the swatch shows.
 		shownColor() {
-			if ( this.cssColor ) return this.cssColor;
-			if ( ! this.isDark ) return '';
-			const rgba = this.parseToRgba( this.lightValue );
-			return rgba ? this.formatRgba( rgba ) : '';
+			return this.cssColor;
 		}
 	},
 
@@ -330,17 +306,9 @@ export default {
 		},
 
 		emitColor( color ) {
-			if ( this.isDark ) {
-				this.$emit( 'update:dark', color );
-			} else {
-				this.$emit( 'input', color );
-				this.$emit( 'update:modelValue', color );
-			}
 			this.color = color;
-		},
-
-		setMode( mode ) {
-			setColorMode( mode );
+			this.$emit( 'input', color );
+			this.$emit( 'update:modelValue', color );
 		},
 
 		t( key, fallback ) {

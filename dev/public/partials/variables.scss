@@ -48,7 +48,10 @@ $wps-bp-tablet-max: 1024px !default;
 // dark backgrounds has light words, which would be taken out.
 @mixin logo-box-one-color($invert: 1) {
     @include logo-one-color($invert);
+    @include logo-box-main-image;
+}
 
+@mixin logo-box-main-image {
     .wps-logo--img-light { display: block !important; filter: none !important; }
     .wps-logo--img-dark { display: none !important; }
 }
@@ -64,15 +67,6 @@ $wps-bp-tablet-max: 1024px !default;
     --wps-item-col-gap: 16px;
     --wps-item-col-gap-vert: 16px;
 
-    // Container (Pro)
-    --wps-widget-bg-color: transparent;
-    --wps-widget-br-radius: 0px;
-    --wps-widget-padding: 0px;
-    --wps-widget-line-width: 0px;
-    --wps-widget-line-style: solid;
-    --wps-widget-line-color: #e3e6ef;
-    --wps-widget-shadow: none;
-
     // Tile
     --wps-tile-pad-y: 30px;
     --wps-tile-pad-x: 20px;
@@ -85,7 +79,6 @@ $wps-bp-tablet-max: 1024px !default;
     --wps-logo-height: 40px;
     // Balanced sizing: the side of the square a logo fills (28px at 40).
     --wps-logo-size: calc(var(--wps-logo-height) * .7);
-    --wps-logo-tint-color: #0b0d33;
 
     // Entrance animation
     --wps-anim-duration: 600ms;
@@ -100,23 +93,6 @@ $wps-bp-tablet-max: 1024px !default;
     --wps-tooltip-bg-color: #0b0d33;
     --wps-tooltip-color: #fff;
 
-    // Details on click (popup, side panel, expand)
-    --wps-detail-bg: #fff;
-    --wps-detail-title: #0b0d33;
-    --wps-detail-text: #4a4f6a;
-    --wps-detail-soft: #f4f5f9;
-    --wps-detail-line: #e3e6ef;
-    --wps-detail-btn-bg: #0b0d33;
-    --wps-detail-btn-color: #fff;
-    --wps-detail-overlay: rgba(11, 13, 51, .5);
-    --wps-detail-radius: 20px;
-    --wps-detail-pad: 24px;
-    --wps-detail-shadow: 0 24px 60px rgba(11, 13, 51, .28);
-    --wps-detail-blur: 0px;
-    // Close, Previous and Next: empty values follow the colours of the detail.
-    --wps-detail-nav-size: 38px;
-    --wps-detail-nav-icon: 16px;
-
     // Carousel
     --wps-carousel-nav-size: 38px;
     --wps-carousel-nav-color: #0b0d33;
@@ -124,16 +100,20 @@ $wps-bp-tablet-max: 1024px !default;
     --wps-carousel-dot-color: rgba(107, 112, 137, 0.8);
     --wps-carousel-dot-color-active: var(--wps-accent-color);
 
-    // Marquee
-    --wps-marquee-btn-color: #6b7089;
-    --wps-marquee-btn-bg-color: transparent;
-
     // Filter
     --wps-filters-space: 28px;
     --wps-filter-color: color-mix(in srgb, var(--wps-cat-color) 80%, var(--wps-name-color));
     --wps-filter-bg-color: transparent;
     --wps-filter-color-active: var(--wps-button-color, #fff);
     --wps-filter-bg-color-active: var(--wps-accent-color);
+
+    // The page of a logo, and the details on click of Pro
+    --wps-detail-title: #0b0d33;
+    --wps-detail-text: #4a4f6a;
+    --wps-detail-soft: #f4f5f9;
+    --wps-detail-line: #e3e6ef;
+    --wps-detail-btn-bg: #0b0d33;
+    --wps-detail-btn-color: #fff;
 
     @include devices(tablet-small) {
         --wps-item-cols: 3;
@@ -146,3 +126,4 @@ $wps-bp-tablet-max: 1024px !default;
     }
 
 }
+

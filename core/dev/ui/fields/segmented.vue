@@ -9,7 +9,6 @@
 				role="radio"
 				:class="{ 'is-on': isOn( item ) }"
 				:aria-checked="isOn( item ) ? 'true' : 'false'"
-				:disabled="item.locked || null"
 				:data-value="item.value"
 				:aria-label="shortOf( item ) ? item.label : null"
 				:data-wps-ui-tip="shortOf( item ) ? item.label : null"
@@ -18,7 +17,6 @@
 			>
 				<wps-ui-icon v-if="iconOf( item )" :name="iconOf( item )" :size="14"></wps-ui-icon>
 				<span>{{ shortOf( item ) || item.label }}</span>
-				<wps-ui-lock v-if="item.locked"></wps-ui-lock>
 			</button>
 		</div>
 	</wps-ui-field>

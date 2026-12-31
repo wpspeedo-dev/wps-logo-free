@@ -61,14 +61,11 @@ function fieldOf( mark ) {
 	return ( fields || {} )[ holder.getAttribute( 'data-field' ) ] || null;
 }
 
-// The name of an option as the control shows it, without the mark of a Pro option.
+// The name of an option as the control shows it.
 function optionLabel( field, value ) {
 	if ( value === 'on' || value === 'off' ) return text( 'ex-' + value );
 	const option = ( field.options || [] ).find( ( item ) => String( item.value ) === value );
-	if ( ! option ) return '';
-	const prefix = text( 'ui-pro-prefix' );
-	const label = String( option.label );
-	return prefix && label.indexOf( prefix ) === 0 ? label.slice( prefix.length ) : label;
+	return option ? String( option.label ) : '';
 }
 
 function fill( field ) {

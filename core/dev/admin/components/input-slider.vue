@@ -39,6 +39,7 @@
 </template>
 
 <script>
+import Events from '@core/admin/includes/events';
 export default {
 	emits: ['input', 'update:modelValue', 'callback', 'drag-start', 'drag-end'],
 
@@ -210,22 +211,6 @@ export default {
 			}
 		},
 
-		currentIndex() {
-			if ( this.isRange ) {
-				return this.data ? this.currentValue : [(this.currentValue[0] - this.min) / this.spacing, (this.currentValue[1] - this.min) / this.spacing]
-			} else {
-				return (this.currentValue - this.min) / this.spacing
-			}
-		},
-
-		indexRange() {
-			if ( this.isRange ) {
-				return this.currentIndex
-			} else {
-				return [0, this.currentIndex]
-			}
-		},
-
 		multiple() {
 			let decimals = `${this.step}`.split('.')[1]
 			return decimals ? Math.pow(10, decimals.length) : 1
@@ -358,10 +343,6 @@ export default {
 			}
 		},
 
-		formatting(value) {
-			return typeof this.formatter === 'string' ? this.formatter.replace(/\{value\}/, value) : this.formatter(value)
-		},
-
 		getPos(e) {
 			this.realTime && this.getStaticData()
 			return this.direction === 'vertical' ? (this.reverse ? (e.pageY - this.offset) : (this.size - (e.pageY - this.offset))) : (this.reverse ? (this.size - (e.clientX - this.offset)) : (e.clientX - this.offset))
@@ -454,26 +435,6 @@ export default {
 				}
 			}
 			bool || this.setPosition()
-		},
-
-		setIndex(val) {
-			if (Array.isArray(val) && this.isRange) {
-				let value
-				if (this.data) {
-					value = [this.data[val[0]], this.data[val[1]]]
-				}
-				else {
-					value = [this.spacing * val[0] + this.min, this.spacing * val[1] + this.min]
-				}
-				this.setValue(value)
-			}
-			else {
-				val = this.spacing * val + this.min
-				if (this.isRange) {
-					this.currentSlider = val > ((this.currentValue[1] - this.currentValue[0]) / 2 + this.currentValue[0]) ? 1 : 0
-				}
-				this.setCurrentValue(val)
-			}
 		},
 
 		isEmptyValue( val ) {
@@ -603,10 +564,6 @@ export default {
 
 		getValue() {
 			return this.val
-		},
-
-		getIndex() {
-			return this.currentIndex
 		},
 
 		getStaticData() {

@@ -3,7 +3,7 @@
 	<field-wrapper :label="label" :name="name" :field_options="field_options">
 		<div :class="['wps-field-increment', ! field_options.has_controls && 'wps-field--no-control']">
 			<button v-if="field_options.has_controls" class="wps-field-btn" @click.prevent="decrement">-</button>
-			<input class="wps-field-input" :aria-label="label ? null : ( ( field_options && field_options.aria_label ) || placeholder || null )" autocomplete="off" :id="name" type="text" :value="value" :placeholder="placeholder" @input="updateInput" @keydown.up.down="changeValue($event)" @wheel="onScroll">
+			<input class="wps-field-input" :aria-label="label ? null : ( ( field_options && field_options.aria_label ) || placeholder || null )" autocomplete="off" :id="name" type="text" :value="shownNumber( value )" :placeholder="placeholder" @input="updateInput" @change="commitInput" @blur="commitInput" @keydown.up.down="changeValue($event)" @wheel="onScroll">
 			<button v-if="field_options.has_controls" class="wps-field-btn" @click.prevent="increment">+</button>
 		</div>
     </field-wrapper>
@@ -11,8 +11,14 @@
 </template>
 
 <script>
+import typedNumber from '../includes/typed-number';
 
 export default {
+
+	mixins: [ typedNumber ],
+
+	// Declared, or the typed text itself would also reach the parent (a native event).
+	emits: [ 'input' ],
 
 	props: {
 
@@ -65,13 +71,21 @@ export default {
 	methods: {
 
 		updateInput( event ) {
-			let val = this.validateValue( event.target.value, this.min, this.max, this.step );
+			this.typeNumber( event.target.value, '', this.canClearNumber( this.field_options.default ), this.save );
+		},
+
+		commitInput() {
+			this.leaveNumber( this.value, '', this.save );
+		},
+
+		save( val ) {
 			this.$emit( 'input', val );
 		},
 
 		onScroll: function( event ) {
 			if ( jQuery(event.target).is(':focus') ) {
 				event.preventDefault();
+				this.forgetTyped();
 				let val = Number( event.target.value );
 				if ( isNaN(val) ) val = this.min;
 				val = this.deltaValue( val, event, this.step );
@@ -82,6 +96,7 @@ export default {
 		},
 
 		changeValue: function( event ) {
+			this.forgetTyped();
 			let val = Number( event.target.value );
 			if ( event.keyCode == 38 ) val = this.incrementValue( val, this.min, this.max, this.step );
 			if ( event.keyCode == 40 ) val = this.decrementValue( val, this.min, this.max, this.step );

@@ -9,31 +9,20 @@ import { installSettingTips } from './includes/setting-tips';
 require('./includes/dark-logo');
 require('./includes/gallery-box');
 
-window.Events = Events;
-
 function registerMetaBoxComponents( app ) {
 
     app.component( 'meta-box',          require('./meta-box.vue').default );
     app.component( 'field-wrapper',     require('./pages-parts/logo-form-field.vue').default );
-    app.component( 'repeater',          require('@core/admin/components/repeater.vue').default );
     app.component( 'input-text', 		require('@core/admin/components/input-text.vue').default );
     app.component( 'input-increment', 	require('@core/admin/components/input-increment.vue').default );
     app.component( 'input-select', 		require('@core/admin/components/input-select/components/Select.vue').default );
     app.component( 'input-switcher', 	require('@core/admin/components/input-switcher.vue').default );
     app.component( 'input-slider', 		require('@core/admin/components/input-slider.vue').default );
-    app.component( 'input-dimensions', 	require('@core/admin/components/input-dimensions.vue').default );
     app.component( 'input-textarea', 	require('@core/admin/components/input-textarea.vue').default );
-    app.component( 'input-icon', 		require('@core/admin/components/input-icon/input-icon.vue').default );
     app.component( 'input-color', 		require('@core/admin/components/input-color.vue').default );
-    app.component( 'input-wysiwyg', 	require('@core/admin/components/input-wysiwyg.vue').default );
     app.component( 'unit-template', 	require('@core/admin/components/unit-template.vue').default );
-    app.component( 'input-choose', 		require('@core/admin/components/input-choose.vue').default );
-    app.component( 'input-hidden', 		require('@core/admin/components/input-hidden.vue').default );
     app.component( 'field-heading', 	require('@core/admin/components/field-heading.vue').default );
     app.component( 'fields-template', 	require('@core/admin/components/fields-template.vue').default );
-    app.component( 'field-tabs', 		require('@core/admin/components/field-tabs.vue').default );
-    app.component( 'field-popover',     require('@core/admin/components/field-popover.vue').default );
-    app.component( 'upgrade-notice', 	require('@core/admin/components/upgrade-notice.vue').default );
 
 }
 
@@ -73,7 +62,7 @@ jQuery( () => {
 // Content holds everything else WordPress and other plugins put in the main column.
 jQuery( () => {
     const title = document.getElementById( 'titlediv' );
-    const details = document.getElementById( 'logo-details' );
+    const details = document.getElementById( 'wps-logo-details' );
     if ( ! title || ! details ) return;
 
     const t = ( key, fallback ) => ( window._wps_logo_data && _wps_logo_data.translations && _wps_logo_data.translations[ key ] ) || fallback;

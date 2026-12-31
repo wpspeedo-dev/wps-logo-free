@@ -466,108 +466,6 @@
 		}
 	}
 
-	// ---- Dimensions -------------------------------------------------------
-	.wps-ui-dimensions {
-		display: grid;
-		grid-template-columns: repeat( 4, minmax( 0, 1fr ) ) 30px;
-		gap: 5px;
-		align-items: start;
-	}
-
-	.wps-ui-dimensions__one {
-		display: flex;
-		flex-direction: column;
-		gap: 3px;
-		min-width: 0;
-
-		.wps-ui-input {
-			height: 30px;
-			padding: 0 4px;
-			font-size: 13px;
-			text-align: center;
-			border-radius: 8px;
-		}
-
-		span {
-			font-size: 10.5px;
-			line-height: 1.2;
-			color: var(--wps-ui-muted);
-			text-align: center;
-			overflow: hidden;
-			text-overflow: ellipsis;
-			white-space: nowrap;
-		}
-	}
-
-	.wps-ui-dimensions__link {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 30px;
-		height: 30px;
-		padding: 0;
-		border: 1px solid var(--wps-ui-control-line);
-		border-radius: 8px;
-		background: var(--wps-ui-surface);
-		color: var(--wps-ui-muted);
-		cursor: pointer;
-		outline: 0;
-
-		&:hover {
-			color: var(--wps-ui-ink);
-		}
-
-		&:focus-visible {
-			box-shadow: var(--wps-ui-focus);
-		}
-
-		&.is-on {
-			border-color: var(--wps-ui-cobalt);
-			background: var(--wps-ui-cobalt-soft);
-			color: var(--wps-ui-cobalt);
-		}
-	}
-
-	// ---- Custom image size ------------------------------------------------
-	.wps-ui-imgsize {
-		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
-		gap: 8px;
-	}
-
-	.wps-ui-imgsize__one {
-		position: relative;
-		display: flex;
-		align-items: center;
-		flex: 1 1 70px;
-		min-width: 64px;
-
-		> span {
-			position: absolute;
-			inset-inline-start: 9px;
-			font-size: 11px;
-			font-weight: 600;
-			color: var(--wps-ui-muted);
-			pointer-events: none;
-		}
-
-		.wps-ui-input {
-			height: 30px;
-			padding-inline: 24px 6px;
-			font-size: 13px;
-			border-radius: 8px;
-		}
-	}
-
-	.wps-ui-imgsize__crop {
-		display: inline-flex;
-		align-items: center;
-		gap: 6px;
-		font-size: 12.5px;
-		color: var(--wps-ui-ink);
-	}
-
 	// ---- Color ------------------------------------------------------------
 	.wps-ui-color {
 		position: static;
@@ -581,10 +479,6 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 5px;
-	}
-
-	.wps-ui-color__mode {
-		color: var(--wps-ui-muted);
 	}
 
 	.wps-ui-color__swatch {
@@ -680,25 +574,6 @@
 		}
 	}
 
-	// ---- Icon choice ------------------------------------------------------
-	.wps-ui-choose {
-		.wps-ui-seg__item {
-			min-height: 26px;
-			min-width: 32px;
-			padding: 0 7px;
-			font-size: 12px;
-
-			i {
-				font-size: 12px;
-				line-height: 1;
-			}
-		}
-
-		.wps-ui-choose__default {
-			font-weight: 600;
-		}
-	}
-
 	// ---- Pills (a few options with icons) -----------------------------------
 	.wps-ui-pills {
 		display: grid;
@@ -736,22 +611,6 @@
 			color: var(--wps-ui-cobalt);
 			font-weight: 600;
 		}
-
-		&.is-locked {
-			cursor: not-allowed;
-			color: var(--wps-ui-muted);
-			border-color: var(--wps-ui-line-strong);
-
-			&:hover {
-				border-color: var(--wps-ui-line-strong);
-			}
-		}
-	}
-
-	.wps-ui-pills__lock {
-		position: absolute;
-		top: 3px;
-		inset-inline-end: 3px;
 	}
 
 	// ---- Gallery card (the current choice) ----------------------------------
@@ -865,14 +724,6 @@
 		}
 	}
 
-	.wps-ui-gallery__free {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		font-size: 13px;
-		cursor: pointer;
-	}
-
 	.wps-ui-gallery__grid {
 		display: grid;
 		grid-template-columns: repeat( auto-fill, minmax( 210px, 1fr ) );
@@ -906,14 +757,6 @@
 		&.is-on {
 			border-color: var(--wps-ui-cobalt);
 			box-shadow: 0 0 0 1px var(--wps-ui-cobalt);
-		}
-
-		&.is-locked {
-			cursor: not-allowed;
-
-			.wps-ui-gallery__thumb img {
-				opacity: .6;
-			}
 		}
 	}
 
@@ -1002,105 +845,6 @@
 			margin-top: 2px;
 			color: var(--wps-ui-cobalt);
 		}
-	}
-
-	// ---- Locked control (free edition) --------------------------------------
-	.wps-ui-field--upgrade-notice .wps-ui-field__label {
-		color: var(--wps-ui-subtle);
-	}
-
-	.wps-ui-notice {
-		text-decoration: none;
-		// Small capitals with letter spacing read as one word without it.
-		word-spacing: .18em;
-
-		&:hover {
-			color: var(--wps-ui-pro-text);
-			text-decoration: underline;
-		}
-	}
-
-	// ---- Small tabs inside a section ----------------------------------------
-	// The tab switch and the controls of its tabs sit in one box, so it is
-	// clear which controls the Normal / Hover switch changes.
-	.wps-ui-innertabs {
-		margin: 7px 0;
-		padding: 8px;
-		border: 1px solid var(--wps-ui-line);
-		border-radius: 10px;
-		background: var(--wps-ui-surface-2);
-
-		.wps-ui-seg {
-			background: var(--wps-ui-tint);
-		}
-	}
-
-	.wps-ui-innertabs__content {
-		padding: 4px 4px 0;
-	}
-
-	// Inside a box that is already tinted (a group behind a pencil).
-	.wps-ui-group__fields .wps-ui-innertabs {
-		background: var(--wps-ui-surface);
-	}
-
-	// ---- Group behind a pencil ----------------------------------------------
-	.wps-ui-group {
-		padding: 7px 0;
-	}
-
-	.wps-ui-group__head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 10px;
-		min-height: 30px;
-	}
-
-	.wps-ui-group__actions {
-		display: inline-flex;
-		align-items: center;
-		gap: 4px;
-	}
-
-	.wps-ui-group__toggle {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 28px;
-		height: 28px;
-		padding: 0;
-		border: 1px solid var(--wps-ui-control-line);
-		border-radius: 8px;
-		background: var(--wps-ui-surface);
-		color: var(--wps-ui-cobalt);
-		cursor: pointer;
-		outline: 0;
-
-		&:hover {
-			background: var(--wps-ui-tint);
-		}
-
-		&:focus-visible {
-			box-shadow: var(--wps-ui-focus);
-		}
-
-		&.is-on {
-			border-color: var(--wps-ui-cobalt);
-			background: var(--wps-ui-cobalt-soft);
-		}
-	}
-
-	.wps-ui-group.has-data .wps-ui-group__toggle {
-		border-color: var(--wps-ui-cobalt);
-	}
-
-	.wps-ui-group__fields {
-		margin-top: 8px;
-		padding: 6px 12px;
-		border: 1px solid var(--wps-ui-line);
-		border-radius: 10px;
-		background: var(--wps-ui-surface-2);
 	}
 
 	// ---- Dropdown -----------------------------------------------------------
@@ -1395,45 +1139,6 @@
 	.vs__fade-enter-from,
 	.vs__fade-leave-to {
 		opacity: 0;
-	}
-
-	// ---- Code editor ----------------------------------------------------------
-	.wps-ui-field .custom-code-editor-cm {
-		border: 1px solid var(--wps-ui-control-line);
-		border-radius: var(--wps-ui-radius);
-		overflow: hidden;
-
-		.CodeMirror {
-			height: auto;
-			font-family: var(--wps-ui-font-mono);
-			font-size: 12.5px;
-			line-height: 1.55;
-		}
-
-		// `$selector`: the element the CSS is for, shown as a chip.
-		// (The CSS mode may split it in two, so no padding or corners.)
-		.cm-scope-token {
-			background: rgba( 255, 180, 84, .18 );
-			color: #ffb454 !important;
-			font-weight: 600;
-		}
-
-		// The editor measures these parts itself and counts on the box model
-		// of the browser, not on the border-box of .wps-ui.
-		.CodeMirror-scroll,
-		.CodeMirror-sizer,
-		.CodeMirror-gutter,
-		.CodeMirror-gutters,
-		.CodeMirror-linenumber {
-			box-sizing: content-box;
-		}
-
-		// The part that takes the clicks fills the box, so a click anywhere in
-		// it puts the cursor in the code. A long text scrolls inside the box.
-		.CodeMirror-scroll {
-			min-height: 160px;
-			max-height: 420px;
-		}
 	}
 
 	// ---- Long text ------------------------------------------------------------

@@ -30,8 +30,7 @@
  * native select where the list is short and the screen is ours.
  *
  * options: [ { value, label, iconClass?, disabled?, note? } ]: iconClass is
- * an icon font class shown before the label, note a small badge after it
- * (such as "Pro" on a disabled line). label: what is chosen here, for screen
+ * an icon font class shown before the label, note a small badge after it. label: what is chosen here, for screen
  * readers and as the small heading of the list. icon: an icon before the value.
  * hideTitle: keep the label for screen readers only, when the value already
  * says what the list is (such as "20 per page").

@@ -27,9 +27,10 @@ export function askForReview() {
 
 /**
  * Answer the request, as the buttons of the admin notice do: "dismiss" asks
- * again later, "disable" never again.
+ * again later, "rate" once more later (Rating_Notice::note_opened()),
+ * "disable" never again.
  *
- * @param {'dismiss'|'disable'} actionType
+ * @param {'dismiss'|'rate'|'disable'} actionType
  */
 export function answerReview( actionType ) {
 	const config = reviewPrompt.config;

@@ -10,11 +10,6 @@ body .wps-widget--logo {
     }
 
     position: relative;
-    background: var(--wps-widget-bg-color);
-    padding: var(--wps-widget-padding);
-    border-radius: var(--wps-widget-br-radius);
-    border: var(--wps-widget-line-width) var(--wps-widget-line-style) var(--wps-widget-line-color);
-    box-shadow: var(--wps-widget-shadow);
 
     img {
         margin: 0;
@@ -29,10 +24,9 @@ body .wps-widget--logo {
         text-decoration: none;
     }
 
-    // Astra and others underline every link of a page with a stronger rule. The
-    // links in a tooltip and in the details have a line of their own.
-    &.wps-widget--logo a:where(:not(.wps-logo--tooltip a, .wps-logo--detail a)),
-    &.wps-widget--logo a.wps-logo--detail-btn {
+    // Astra and others underline every link of a page with a stronger rule. A
+    // link without a class of ours (in a text of the user) keeps its line.
+    &.wps-widget--logo a:where([class*="wps-logo"]) {
         text-decoration: none;
     }
 
@@ -45,6 +39,7 @@ body .wps-widget--logo {
     }
 
 }
+
 
 .wps-container {
     margin: 0 auto;

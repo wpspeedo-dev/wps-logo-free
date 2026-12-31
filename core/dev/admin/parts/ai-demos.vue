@@ -9,7 +9,7 @@
                         <span v-if="kind( demo ) === 'slider'" class="wps-ai-dots"><i></i><i></i><i></i></span>
                     </template>
                 </span>
-                <span class="wps-ai-demo__name">{{ demo.title }}<span v-if="demo.pro" class="wps-ai-pro">{{ trans_('ai-demo-pro') }}</span></span>
+                <span class="wps-ai-demo__name">{{ demo.title }}</span>
             </button>
             <a v-if="demo.url" :href="demo.url" target="_blank" rel="noopener noreferrer">{{ trans_('ai-demo-preview') }}</a>
         </div>
@@ -24,7 +24,7 @@
 export default {
 
     props: {
-        // [ { id, title, why, description, tags, category, url, pro } ]
+        // [ { id, title, why, description, tags, category, url } ]
         demos: { type: Array, default: () => [] },
         // Three small pictures of the plugin's items, as SVG.
         tiles: { type: Array, default: () => [] },

@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import Utils from '@plugin/admin/includes/utils';
+import { notifySaveError } from '@core/admin/includes/help';
 
 const DEVICES = [ 'desktop', 'tablet', 'small_tablet', 'mobile' ];
 
@@ -93,7 +94,7 @@ export const useShortcodeStore = defineStore( 'shortcode', {
         },
 
         // quiet: no success notice (another one was just shown for the same save).
-        update( shortcode, { quiet = false } = {} ) {
+        update( shortcode, { quiet = false, retry } = {} ) {
 
             Utils.showLoader();
 
@@ -115,12 +116,12 @@ export const useShortcodeStore = defineStore( 'shortcode', {
 
             } ).fail( res => {
                 Utils.hideLoader();
-                Utils.notifyError( res );
+                notifySaveError( res, { retry, where: 'Editor, shortcode ' + shortcode.id } );
             } );
 
         },
 
-        create( { name, settings } ) {
+        create( { name, settings }, { retry } = {} ) {
 
             return Utils.ajax( { data: { route: 'create_shortcode', name, settings } } ).then( ( { data } ) => {
 
@@ -131,7 +132,7 @@ export const useShortcodeStore = defineStore( 'shortcode', {
                     return created;
                 }
 
-            } ).fail( Utils.notifyError );
+            } ).fail( res => notifySaveError( res, { retry, where: 'Editor, new shortcode' } ) );
 
         },
 

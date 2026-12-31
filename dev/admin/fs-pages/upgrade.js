@@ -200,7 +200,7 @@ export function initUpgrade( data ) {
 		const point = ( name, head, text ) => '<div class="wps-logo-fs__point">' + icon( name ) + '<div><strong>' + esc( head ) + '</strong><span>' + esc( text ) + '</span></div></div>';
 
 		html += '<section class="wps-logo-fs__trust' + ( refundDays ? '' : ' wps-logo-fs__trust--plain' ) + '">'
-			+ ( refundDays ? '<div class="wps-logo-fs__guarantee"><span class="wps-logo-fs__seal"><strong>' + refundDays + '</strong><em>' + esc( t.days ) + '</em></span><div><strong>' + esc( t.guarantee ) + '</strong><span>' + esc( fmt( t.guarantee_sub, refundDays ) ) + '</span></div></div>' : '' )
+			+ ( refundDays ? '<div class="wps-logo-fs__guarantee"><span class="wps-logo-fs__seal"><strong>' + refundDays + '</strong><em>' + esc( t.days ) + '</em></span><div><strong>' + esc( t.guarantee ) + '</strong><span>' + esc( fmt( t.guarantee_sub, refundDays ) ) + '</span><small>' + esc( t.guarantee_note ) + '</small></div></div>' : '' )
 			+ ( trial ? point( 'clock', fmt( t.trial_badge, days ), t.trial_badge_sub ) : point( 'calendar', t.cancel_any, t.cancel_any_sub ) )
 			+ point( 'lock', t.secure, t.secure_sub )
 			+ point( 'chat', t.support, t.support_sub )

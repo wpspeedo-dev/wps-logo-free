@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * Accessibility helpers of the front end, Free and Pro.
+ * Accessibility helpers of the front end.
  *
  * - wps_logo_status__init(): after a tab, a search or a letter a screen
  *   reader hears how many logos are shown (WCAG 4.1.3).
@@ -9,9 +9,6 @@
  *   the keyboard is on them, and can be stopped by a button (WCAG 2.2.2). When
  *   the showcase prints no Pause Button, one appears on keyboard focus only,
  *   so the look of the showcase stays as it was set.
- * - wps_logo_still__init(): the same for motion made by CSS alone, Hub Motion
- *   and the animated blob.
- * - wps_logo_focus__item(): the keyboard goes on at a logo, also at one without a link.
  *
  * Styles: dev/public/partials/style-tile.scss.
  */
@@ -49,8 +46,7 @@ export function wps_logo_status__init( widget ) {
         }, 500 );
     };
 
-    // With Load on Demand the logos come later, with their own event.
-    widget.addEventListener( widget.hasAttribute( 'data-wps-ondemand' ) ? 'wps_logo:loaded' : 'wps_logo:filter', say );
+    widget.addEventListener( 'wps_logo:filter', say );
 }
 
 /**
@@ -104,39 +100,3 @@ export function wps_logo_motion__init( { moving, button, hold } ) {
     moving.parentNode.insertBefore( toggle, moving );
 }
 
-/**
- * Hub Motion and the animated blob never end: the same button stops them.
- *
- * @param {Element} widget The widget.
- */
-export function wps_logo_still__init( widget ) {
-
-    const moving = widget.matches( '[class*="wps-logo-hub-motion--"]' ) ? widget.querySelector( '.wps-logo--hub' )
-        : widget.matches( '.wps-logo-blob-motion--always' ) ? widget.querySelector( '.wps-logo--wrapper-inner, .wps-row' ) : null;
-
-    if ( ! moving || ( window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ) ) return;
-
-    // A carousel or marquee of blobs has a button of its own already.
-    if ( widget.querySelector( '.wps-logo--motion-toggle' ) ) return;
-
-    wps_logo_motion__init( { moving, button: true, hold: still => widget.classList.toggle( 'is-still', still ) } );
-}
-
-/**
- * Moves the keyboard to a logo that has just come in.
- *
- * @param {Element} item The box of the logo.
- */
-export function wps_logo_focus__item( item ) {
-
-    if ( ! item ) return;
-
-    let target = item.querySelector( 'a, button, [tabindex]' );
-
-    if ( ! target ) {
-        target = item;
-        target.tabIndex = -1;
-    }
-
-    target.focus( { preventScroll: true } );
-}

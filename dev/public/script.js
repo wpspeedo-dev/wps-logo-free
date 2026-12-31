@@ -4,7 +4,6 @@ import { wps_logo_filter__init } from "./modules/filter.js";
 import { wps_logo_status__init } from "./modules/a11y.js";
 import { wps_logo_animations__init } from "./modules/animations.js";
 import { wps_logo_tooltip_place__init } from "./modules/tooltip-place.js";
-import { wps_logo_lightbox__init } from "./modules/lightbox.js";
 import { wps_logo__boot, wps_logo__on_shown_again } from "./modules/boot.js";
 
 jQuery(function($) {
@@ -47,9 +46,6 @@ jQuery(function($) {
         wps_logo_animations__init( $wps_widget[0] );
 
 	}
-
-	// The pictures of a gallery open over the page (popup, side panel, logo page).
-	wps_logo_lightbox__init();
 
 	// Start every widget on the page, now or when its tab opens.
 	wps_logo__boot( wps_logo__process );

@@ -29,10 +29,6 @@
 						<button type="button" class="wps-ui-gallery__group" :class="{ 'is-on': group == '' }" :aria-pressed="group == '' ? 'true' : 'false'" @click="group = ''">{{ text( 'all', 'All' ) }} <span>{{ visibleItems.length }}</span></button>
 						<button type="button" class="wps-ui-gallery__group" v-for="_group in groups" :key="_group.key" :class="{ 'is-on': group == _group.key }" :aria-pressed="group == _group.key ? 'true' : 'false'" @click="group = _group.key">{{ _group.label }} <span>{{ countOf( _group.key ) }}</span></button>
 					</div>
-					<label class="wps-ui-gallery__free" v-if="hasLocked">
-						<wps-ui-switch v-model="freeOnly"></wps-ui-switch>
-						<span>{{ text( 'freeOnly', 'Free designs only' ) }}</span>
-					</label>
 				</div>
 
 				<div class="wps-ui-gallery__grid" v-if="shownItems.length">
@@ -41,9 +37,8 @@
 						v-for="item in shownItems"
 						:key="item.value"
 						class="wps-ui-gallery__item"
-						:class="{ 'is-on': item.value == picked, 'is-locked': item.locked }"
+						:class="{ 'is-on': item.value == picked }"
 						:aria-pressed="item.value == picked ? 'true' : 'false'"
-						:aria-disabled="item.locked ? 'true' : null"
 						:data-value="item.value"
 						@click="choose( item )"
 						@dblclick="choose( item, true )"
@@ -51,8 +46,6 @@
 						<span class="wps-ui-gallery__thumb"><img v-if="thumbOf( item )" :src="thumbOf( item )" alt="" loading="lazy" @error="hideImage"></span>
 						<span class="wps-ui-gallery__meta">
 							<strong>{{ item.label }}</strong>
-							<wps-ui-lock v-if="item.locked"></wps-ui-lock>
-							<span class="wps-ui-badge" v-else-if="hasLocked">{{ text( 'free', 'Free' ) }}</span>
 							<wps-ui-icon v-if="item.value == picked" name="check" :size="16" :stroke="2.4" class="wps-ui-gallery__check"></wps-ui-icon>
 						</span>
 					</button>
@@ -83,7 +76,7 @@ import { optionsMixin } from './options';
  * variant: {
  *   meta: { [value]: { group, thumb } },
  *   groups: [ { key, label } ],
- *   labels: { title, description, search, browse, all, free, freeOnly, cancel, use ('Use %s'), empty, close, clear },
+ *   labels: { title, description, search, browse, all, cancel, use ('Use %s'), empty, close, clear },
  * }
  */
 export default {
@@ -93,7 +86,6 @@ export default {
 		open: false,
 		search: '',
 		group: '',
-		freeOnly: false,
 		picked: '',
 	} ),
 
@@ -106,18 +98,10 @@ export default {
 			return this.variant.groups || [];
 		},
 
-		hasLocked() {
-			return this.items.some( item => item.locked );
-		},
-
-		// After search and the free switch, before the group.
+		// After search, before the group.
 		visibleItems() {
 			const needle = this.search.trim().toLowerCase();
-			return this.items.filter( item => {
-				if ( this.freeOnly && item.locked ) return false;
-				if ( needle && item.label.toLowerCase().indexOf( needle ) === -1 ) return false;
-				return true;
-			} );
+			return this.items.filter( item => ! needle || item.label.toLowerCase().indexOf( needle ) !== -1 );
 		},
 
 		shownItems() {
@@ -174,7 +158,6 @@ export default {
 		},
 
 		choose( item, applyNow ) {
-			if ( item.locked ) return;
 			this.picked = item.value;
 			if ( applyNow ) this.apply();
 		},

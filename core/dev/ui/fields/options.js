@@ -21,15 +21,10 @@ export const optionsMixin = {
 			return typeof this.modelValue !== 'undefined' ? this.modelValue : this.value;
 		},
 
-		// [ { value, label, locked } ]; the mark of a locked option is cut off its label.
+		// [ { value, label } ]
 		items() {
-			const prefix = this.uiHost().lockedPrefix || '';
 			const list = Array.isArray( this.options ) ? this.options : Object.keys( this.options || {} ).map( value => ( { value, label: this.options[ value ] } ) );
-			return list.map( option => {
-				let label = String( option.label );
-				if ( prefix && label.indexOf( prefix ) === 0 ) label = label.slice( prefix.length );
-				return { value: option.value, label, locked: !! option.disabled };
-			} );
+			return list.map( option => ( { value: option.value, label: String( option.label ) } ) );
 		},
 
 		currentItem() {
@@ -43,7 +38,7 @@ export const optionsMixin = {
 		},
 
 		pick( item ) {
-			if ( item.locked || this.isOn( item ) ) return;
+			if ( this.isOn( item ) ) return;
 			this.$emit( 'input', item.value );
 			this.$emit( 'update:modelValue', item.value );
 		},

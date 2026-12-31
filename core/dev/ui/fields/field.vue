@@ -7,8 +7,6 @@
 
 				<button type="button" class="wps-ui-field__explain" v-if="explains" :aria-label="explainLabel" :data-wps-ui-tip="explainText" data-wps-ui-tip-pos="top" @click.stop.prevent="wpsUiHost.explain.open( name, label )"><wps-ui-icon name="help" :size="16"></wps-ui-icon></button>
 
-				<wps-ui-lock v-if="field_options.type == 'upgrade_notice'"></wps-ui-lock>
-
 				<span class="wps-ui-devices" v-if="field_options.responsive" role="group">
 					<button
 						type="button"
@@ -42,7 +40,7 @@ import { useShortcodeStore } from '@plugin/admin/store';
 import { uiText } from './host';
 
 // Controls that sit beside their label; every other control goes below it.
-const INLINE = [ 'switcher', 'number', 'color', 'choose', 'upgrade_notice', 'popover_toggle' ];
+const INLINE = [ 'switcher', 'number', 'color' ];
 
 /**
  * The frame of every control: label, device buttons, unit, help text.

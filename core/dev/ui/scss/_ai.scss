@@ -455,24 +455,6 @@
 		}
 	}
 
-	.wps-ai-pro {
-		flex: none;
-		padding: 3px 7px;
-		border-radius: 999px;
-		background: var(--wps-ui-pro-bg);
-		color: var(--wps-ui-pro-text);
-		font: 700 10.5px/1.2 var(--wps-ui-font);
-	}
-
-	.wps-ai a.wps-ai-pro {
-		color: var(--wps-ui-pro-text);
-
-		&:hover {
-			background: var(--wps-ui-pro-bg-hover);
-			text-decoration: none;
-		}
-	}
-
 	// ---- Turning on -------------------------------------------------------------
 	.wps-ai-welcome {
 		gap: 20px;
@@ -815,20 +797,54 @@
 		}
 	}
 
+	// It could not do it: who can (parts/ai-help.vue).
+	.wps-ai-help {
+		padding: 14px 15px 15px;
+		border: 1px solid var(--wps-ui-cobalt-line);
+		border-radius: 14px;
+		background: var(--wps-ui-cobalt-soft);
+		color: var(--wps-ui-ink-2);
+		font-size: 13.5px;
+		line-height: 1.5;
+
+		strong {
+			display: block;
+			color: var(--wps-ui-ink);
+			font-size: 14px;
+			font-weight: 600;
+		}
+
+		p {
+			margin: 2px 0 11px;
+			font-size: inherit;
+			line-height: inherit;
+		}
+
+		textarea {
+			display: block;
+			width: 100%;
+			height: auto;
+			margin-bottom: 11px;
+			padding: 10px 12px;
+			resize: vertical;
+		}
+
+		.wps-ui-btn {
+			gap: 9px;
+			text-decoration: none;
+
+			&:not(.wps-ui-btn--primary) {
+				color: var(--wps-ui-ink);
+			}
+		}
+	}
+
 	.wps-ai-card {
 		border: 1px solid var(--wps-ui-cobalt-line);
 		border-radius: 14px;
 		background: var(--wps-ui-surface);
 		overflow: hidden;
 
-		&.is-ask {
-			border-color: var(--wps-ui-pro-line);
-
-			.wps-ai-card__head {
-				background: var(--wps-ui-pro-bg);
-				border-bottom: 0;
-			}
-		}
 	}
 
 	.wps-ai-card__head {
@@ -919,13 +935,6 @@
 		}
 	}
 
-	.wps-ai-change__note {
-		flex: 0 1 auto;
-		color: var(--wps-ui-muted);
-		text-align: end;
-		overflow-wrap: anywhere;
-	}
-
 	.wps-ai-change__values {
 		display: flex;
 		flex: 0 1 auto;
@@ -972,28 +981,6 @@
 		vertical-align: -1px;
 	}
 
-	.wps-ai .wps-ai-css {
-		max-height: 220px;
-		padding: 13px 14px;
-		border: 0;
-		border-radius: 0;
-		background: var(--wps-ui-ink);
-		color: var(--wps-ui-cobalt-soft);
-		font: 400 12.5px/1.6 var(--wps-ui-font-mono);
-		white-space: pre-wrap;
-		overflow: auto;
-		overflow-wrap: anywhere;
-		direction: ltr;
-		text-align: left;
-
-		code {
-			padding: 0;
-			background: none;
-			color: inherit;
-			font: inherit;
-		}
-	}
-
 	// What was asked and cannot be saved.
 	.wps-ai-rest {
 		border: 1px solid var(--wps-ui-line);
@@ -1012,58 +999,11 @@
 				border-top: 1px solid var(--wps-ui-line-soft);
 			}
 
-			> span:not(.wps-ai-pro) {
+			> span {
 				flex: 1 1 auto;
 				min-width: 0;
 				overflow-wrap: anywhere;
 			}
-		}
-	}
-
-	.wps-ai .wps-ai-option {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 10px;
-		width: 100%;
-		padding: 12px 14px;
-		border: 0;
-		border-top: 1px solid var(--wps-ui-line-soft);
-		background: var(--wps-ui-surface);
-		color: var(--wps-ui-ink);
-		font: 500 13.5px/1.3 var(--wps-ui-font);
-		text-align: start;
-		text-decoration: none;
-		cursor: pointer;
-
-		.wps-ui-icon {
-			color: var(--wps-ui-muted);
-		}
-
-		&:hover {
-			background: var(--wps-ui-surface-2);
-		}
-
-		&:focus-visible {
-			outline: 0;
-			box-shadow: inset 0 0 0 2px var(--wps-ui-cobalt);
-		}
-	}
-
-	.wps-ai-pick {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		margin: 0;
-		padding: 9px 14px;
-		border-top: 1px solid var(--wps-ui-line-soft);
-		font-size: 13.5px;
-		font-weight: 500;
-
-		.wps-ui-select {
-			flex: none;
-			width: 178px;
 		}
 	}
 
@@ -1227,6 +1167,11 @@
 	.wps-ai-foot {
 		flex: none;
 		padding: 0 14px 14px;
+	}
+
+	.wps-ai .wps-ai-mistakes {
+		margin: 9px 0 -4px;
+		text-align: center;
 	}
 
 	.wps-ai-write {

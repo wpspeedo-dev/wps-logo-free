@@ -1,24 +1,17 @@
 import utils from './includes/utils'
-import Clipboard from 'clipboard'
-import Events from '@core/admin/includes/events';
 import { installSettingTips } from './includes/setting-tips';
 import { createAdminApp, followAdminMenu } from '@core/admin/app';
 
 import { pinia } from './store';
 
-window.Clipboard = Clipboard;
-
-// Pages
-import Overview 	from './pages/overview.vue';
-import Shortcodes 	from '@core/admin/pages/shortcodes.vue';
-import Shortcode 	from './pages/shortcode.vue';
-import Settings 	from './pages/settings.vue';
-import Stats 		from './pages/stats.vue';
-import Tools 		from './pages/tools.vue';
-import Fields 		from './pages/fields.vue';
-import GetHelp 		from './pages/get-help.vue';
-
-window.Events = Events;
+// Pages. Each one is a file of its own (chunks/ beside this script), loaded when
+// its screen opens, so a screen does not download the code of all the others.
+const Overview = () => import( /* webpackChunkName: "page-overview" */ './pages/overview.vue' );
+const Shortcodes = () => import( /* webpackChunkName: "page-shortcodes" */ '@core/admin/pages/shortcodes.vue' );
+const Shortcode = () => import( /* webpackChunkName: "page-shortcode" */ './pages/shortcode.vue' );
+const Settings = () => import( /* webpackChunkName: "page-settings" */ './pages/settings.vue' );
+const Tools = () => import( /* webpackChunkName: "page-tools" */ './pages/tools.vue' );
+const GetHelp = () => import( /* webpackChunkName: "page-get-help" */ './pages/get-help.vue' );
 
 jQuery(function($) {
 
@@ -29,11 +22,11 @@ jQuery(function($) {
 		{ path: '/shortcode/:id', 		component: Shortcode, meta: { ui: true } },
 		{ path: '/settings', 			component: Settings, meta: { ui: true } },
 		{ path: '/settings/:tab', 		component: Settings, meta: { ui: true } },
-		{ path: '/fields', 				component: Fields, meta: { ui: true } },
-		{ path: '/statistics', 			component: Stats, meta: { ui: true } },
 		{ path: '/tools', 				component: Tools, meta: { ui: true } },
 		{ path: '/tools/:tool', 		component: Tools, meta: { ui: true } },
 		{ path: '/get-help', 			component: GetHelp, meta: { ui: true } },
+		// A saved address of a Pro screen.
+		{ path: '/:screen(.*)*', 		redirect: '/' },
 	];
 
 	installSettingTips();
@@ -46,7 +39,6 @@ jQuery(function($) {
 		methods: utils,
 		components: {
 			'ui-header': require('./pages-parts/ui-header.vue').default,
-			'logo-picker': require('./pages-parts/logo-picker.vue').default,
 		},
 		legacyWrapClass: 'wpspeedo--plugin-wrap wpspeedo--logos-wrap',
 		tooltipContainer: '.wps-editor--panels, .wps-settings-wrapper',
@@ -61,8 +53,6 @@ jQuery(function($) {
 		current( path ) {
 			if ( path == '/overview' ) return '#/overview';
 			if ( path.indexOf('/settings') > -1 ) return '#/settings';
-			if ( path.indexOf('/fields') > -1 ) return '#/fields';
-			if ( path == '/statistics' ) return '#/statistics';
 			// Not in the menu (the header links to them): no item is the current one.
 			if ( path == '/get-help' || path.indexOf('/tools') > -1 ) return null;
 			return '';

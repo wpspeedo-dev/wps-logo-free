@@ -54,11 +54,6 @@
         transform-origin: var(--wps-logo-origin, center);
     }
 
-    // The image for dark backgrounds shows only in dark mode (Assets::generate_css()).
-    .wps-logo--img-dark {
-        display: none;
-    }
-
     // A logo without an image: its name.
     .wps-logo--img-text {
         font-size: 15px;
@@ -142,66 +137,6 @@
         }
     }
 
-    // The custom fields of the logo under the tooltip text (Pro). It can hold
-    // links: it stays a moment after the pointer leaves, and stays open while
-    // the pointer is on it, so a visitor can reach and click them.
-    .wps-logo--tooltip-rich {
-        max-width: min(280px, 86vw);
-        padding: 9px 12px;
-        text-align: left;
-        transition: opacity .18s ease .35s, transform .18s ease .35s, visibility 0s linear .53s;
-
-        a {
-            color: inherit;
-            text-decoration: underline;
-            text-underline-offset: 2px;
-        }
-    }
-
-    .wps-widget--item:hover > .wps-logo--tooltip-rich,
-    .wps-widget--item:focus-within > .wps-logo--tooltip-rich,
-    .wps-widget--item.is-tip-open > .wps-logo--tooltip-rich {
-        opacity: 1;
-        visibility: visible;
-        pointer-events: auto;
-        transform: translate(-50%, 0);
-        transition-delay: 0s;
-    }
-
-    .wps-logo--tooltip-text,
-    .wps-logo--tooltip-fields,
-    .wps-logo--tooltip-field {
-        display: block;
-    }
-
-    .wps-logo--tooltip-desc {
-        display: block;
-        margin-top: 4px;
-        max-width: 260px;
-        font-weight: 400;
-        white-space: normal;
-        opacity: .85;
-    }
-
-    .wps-logo--tooltip-fields {
-        margin-top: 6px;
-        padding-top: 6px;
-        border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-        font-weight: 400;
-    }
-
-    .wps-logo--tooltip-field + .wps-logo--tooltip-field {
-        margin-top: 2px;
-    }
-
-    .wps-logo--tooltip-label {
-        opacity: .7;
-
-        &::after {
-            content: ":";
-        }
-    }
-
     .wps-logo--tile:hover .wps-logo--tooltip,
     .wps-logo--tile:focus-visible .wps-logo--tooltip {
         opacity: 1;
@@ -222,6 +157,7 @@
 .wps-logo--has-tooltip .wps-widget--item {
     position: relative;
 }
+
 
 /* Logo Sizing */
 
@@ -272,7 +208,7 @@
 /* Tile Style */
 
 // Plain has no box, so it has corners only when a Tile Hover draws one.
-.wps-logo-tile--plain:where(:not(.wps-logo-hover--lift, .wps-logo-hover--border, .wps-logo-hover--grow, .wps-logo-hover--glow, .wps-logo-hover--fill, .wps-logo-hover--brand)) .wps-logo--tile {
+.wps-logo-tile--plain:where(:not(.wps-logo-hover--lift, .wps-logo-hover--border)) .wps-logo--tile {
     border-radius: 0;
 }
 
@@ -282,7 +218,7 @@
 }
 
 // The grey of small words is a little darker on a soft ground.
-.wps-widget--logo:where(.wps-logo-tile--soft, .wps-logo--brand-tint) {
+.wps-widget--logo:where(.wps-logo-tile--soft) {
     --wps-cat-color: #565b74;
     --wps-desc-color: #565b74;
 }
@@ -297,17 +233,6 @@
     box-shadow: var(--wps-tile-shadow, var(--wps-tile-shadow-base));
 }
 
-// Tile Shadow (Pro) on the other boxes.
-.wps-logo-tile--outline .wps-logo--tile,
-.wps-logo-tile--soft .wps-logo--tile {
-    box-shadow: var(--wps-tile-shadow, none);
-}
-
-// Tile Shadow on Hover (Pro), with any Tile Hover but the ones that draw a
-// shadow of their own.
-.wps-widget--logo:not(.wps-logo-tile--plain):not(.wps-logo-tile--hairline):not(.wps-logo-hover--lift):not(.wps-logo-hover--border):not(.wps-logo-hover--glow) .wps-logo--tile:hover {
-    box-shadow: var(--wps-tile-shadow-hover, var(--wps-tile-shadow, var(--wps-tile-shadow-base, none)));
-}
 
 // Hairline: thin lines between the logos. The tiles share their lines, so
 // the row has no gap and every tile covers the line of the one before.
@@ -359,6 +284,16 @@
 // the tile follow it.
 .wps-widget--logo:not(.wps-logo-shape--auto) .wps-logo--tile {
     aspect-ratio: 1;
+    // With more words than the shape holds it grows downwards.
+    min-height: auto;
+}
+
+// The tiles of a row stay equally high.
+.wps-widget--logo:not(.wps-logo-shape--auto):is(.wps-logo--type-grid, .wps-logo--type-filter) .wps-row > .wps-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    > .wps-logo--tile { align-self: stretch; }
 }
 
 .wps-widget--logo:not(.wps-logo-shape--auto):not(.wps-logo-shape--square) .wps-logo--tile {
@@ -372,7 +307,8 @@
 }
 
 .wps-logo-shape--circle .wps-logo--tile {
-    border-radius: 50%;
+    // Not 50%: a higher tile keeps straight sides.
+    border-radius: 999px;
 }
 
 
@@ -392,7 +328,7 @@
 }
 
 .wps-logo-color--white .wps-logo--img-wrap {
-    @include logo-box-one-color;
+    @include logo-one-color;
     opacity: .94;
 }
 
@@ -427,8 +363,7 @@
 }
 
 // In a Hairline grid a lifted or outlined tile has to cover its neighbours' lines.
-// The badges of a hub keep their own place.
-.wps-logo-tile--hairline:not(.wps-logo-family--hub) .wps-widget--item:hover {
+.wps-logo-tile--hairline:is(.wps-logo-family--tile, .wps-logo-family--list, .wps-logo-family--table) .wps-widget--item:hover {
     position: relative;
     z-index: 2;
 }
@@ -500,33 +435,21 @@
     }
 }
 
-.wps-logo-blob-motion--always.is-still .wps-logo--tile { animation-play-state: paused; }
-
 // High contrast colours of the system (Windows): the browser takes every background
 // away, so what is drawn with one gets a colour of the system here.
 @media (forced-colors: active) {
 
-    .wps-widget--logo,
-    .wps-logo--detail-host {
+    .wps-widget--logo {
 
-        .wps-logo--filter-tab[aria-pressed="true"],
-        .wps-logo--filter-letter[aria-pressed="true"],
-        .wps-logo--group-tab[aria-selected="true"],
-        .wps-logo--detail-tab[aria-selected="true"] {
+        .wps-logo--filter-tab[aria-pressed="true"] {
             forced-color-adjust: none;
             border-color: Highlight !important;
             background: Highlight !important;
             color: HighlightText !important;
         }
 
-        .wps-logo--story-tab {
-            border-bottom-color: Canvas;
-            &[aria-selected="true"] { border-bottom-color: Highlight; }
-        }
-
         .swiper-button-prev::after,
         .swiper-button-next::after,
-        .wps-logo--carousel-toggle::before,
         .swiper-pagination-bullet {
             forced-color-adjust: none;
             background: ButtonText;
@@ -534,14 +457,10 @@
 
         .swiper-pagination .swiper-pagination-bullet.swiper-pagination-bullet-active { background: Highlight; }
 
-        // One colour, and white logos on a ground that is gone.
-        .wps-logo--img-wrap::after {
-            forced-color-adjust: none;
-            background-color: CanvasText;
-        }
-
+        // White logos on a ground that is gone.
         .wps-logo--img-wrap,
         .wps-logo--img,
         .wps-logo--img-text { filter: none !important; }
     }
 }
+

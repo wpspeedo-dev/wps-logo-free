@@ -93,11 +93,7 @@
                                                 </div>
                                             </div>
 
-                                            <wps-ui-fields :field="field" :key="field.name" :condition-values="settingsForSave" v-if="! field.inline && excludeTabs(field) && excludeGroups(field) && checkCondition(field) && !isBreakpointStorageField(field.name) && fieldHit( section, group, field )"></wps-ui-fields>
-
-                                            <wps-ui-field-tabs :field="field" :key="field.name" v-if="field.type == 'tabs' && checkCondition(field)" :tab_data="getTabContents(field, section.name)" :condition-values="settingsForSave"></wps-ui-field-tabs>
-
-                                            <wps-ui-field-group :field="field" :key="field.name" v-if="! field.tabs_wrapper && field.type == 'popover_toggle' && checkCondition(field)" :group_data="getGroupContents(field, section.name)" :condition-values="settingsForSave"></wps-ui-field-group>
+                                            <wps-ui-fields :field="field" :key="field.name" :condition-values="settingsForSave" v-if="! field.inline && excludeGroups(field) && checkCondition(field) && fieldHit( section, group, field )"></wps-ui-fields>
 
                                         </template>
 
@@ -121,13 +117,11 @@
         <div class="wps-ui-savebar">
             <div class="wps-ui-savebar__inner">
                 <span class="wps-ui-savebar__state" :class="{ 'is-dirty': isDirty }" aria-live="polite">{{ isDirty ? trans_('ui-unsaved-settings') : '' }}</span>
-                <wps-ui-button variant="primary" data-action="save-settings" @click="saveSettings">{{ trans_('save-settings') }}</wps-ui-button>
+                <wps-ui-save data-action="save-settings" :saving="saving" :done="saves" @save="saveSettings">{{ trans_('save-settings') }}</wps-ui-save>
             </div>
         </div>
 
         <ai-assistant v-if="aiStarted" v-show="aiOpen" class="wps-ai--page" v-bind="aiProps" @close="closeAI"></ai-assistant>
-
-        <setting-explain v-if="explaining" :name="explaining.name" :label="explaining.label" :values="settingsForSave" @close="explaining = null"></setting-explain>
 
         <div class="wps-ui-busy" aria-hidden="true"><span class="wps-ui-spinner"></span></div>
 
@@ -138,9 +132,9 @@
 
 import { mapActions, mapState } from 'pinia';
 import { useSettingsStore, useShortcodeStore } from '../store';
+import Events from '@core/admin/includes/events';
 import { hasTip } from '../includes/setting-tips';
 import SettingTip from '../pages-parts/setting-tip.vue';
-import SettingExplain, { EXPLAINED } from '../pages-parts/setting-explain.vue';
 import aiPage from '@core/admin/includes/ai-page';
 import { askBeforeLeaving } from '@core/admin/includes/leaving';
 
@@ -149,45 +143,29 @@ const SECTION_ICONS = {
     'general': 'tools',
     'translations': 'globe',
     'advance': 'tab-advance',
-    'single-page': 'file',
-    'archive': 'layout-grid',
-    'dark-mode': 'moon',
-    'custom-scripts': 'code',
 };
-
-// Dropdowns with three choices that the new look shows side by side. The
-// options and the saved values are the ones of the dropdown.
-const SEGMENTED = [
-    'color_scheme_mode',
-];
 
 export default {
 
     mixins: [ aiPage ],
 
-    components: { SettingExplain, SettingTip },
+    components: { SettingTip },
 
     provide() {
-        const variants = {};
-        SEGMENTED.forEach( name => { variants[ name ] = { component: 'wps-ui-field-segmented' }; } );
 
         return {
             settingsVm: this,
             wpsEditorField: ( name ) => this.fields[ name ],
             // What the controls of the new UI need from this page (core/dev/ui/fields/host.js).
             wpsUiHost: {
-                checkCondition: ( field ) => this.checkCondition( field ),
                 settingsValues: () => this.settingsForSave,
                 currentDevice: () => this.currentDevice,
-                upgradeUrl: this.showUpgrade() ? this.getUpgradeUrl('settings') : '',
-                lockedPrefix: this.trans_('ui-pro-prefix'),
-                variants,
                 zones: ( context ) => this.readZones( context ),
-                // The question mark of a setting: a tip (includes/setting-tips.js), and for
-                // dark mode a click opens moving pictures (pages-parts/setting-explain.vue).
+                // The question mark of a setting: a tip (includes/setting-tips.js).
                 explain: {
-                    has: ( name ) => !! EXPLAINED[ name ] || hasTip( this.fields[ name ] ),
-                    open: ( name, label ) => { if ( EXPLAINED[ name ] ) this.explaining = { name, label }; },
+                    has: ( name ) => hasTip( this.fields[ name ] ),
+                    open: ( ) => {
+                    },
                 },
             },
         };
@@ -197,17 +175,13 @@ export default {
         aiScope: 'settings',
         // Proposed values of settings that are not on this page (the taxonomies).
         aiOthers: {},
-        explaining: null,
         indexAt: '',
         textSearch: '',
         fields: {},
         tool: 'general',
         savedSnapshot: null,
-        breakpointStorageFieldNames: [
-            'breakpoint_mobile_max',
-            'breakpoint_small_tablet_max',
-            'breakpoint_tablet_max',
-        ],
+        saving: false,
+        saves: 0,
     }),
 
     computed: {
@@ -243,7 +217,7 @@ export default {
                 } else if ('default' in field) {
                     out[key] = this.nonReactive ? this.nonReactive(field.default) : field.default;
                 } else {
-                    out[key] = field.type === 'repeater' ? [] : '';
+                    out[key] = '';
                 }
             });
             return out;
@@ -361,7 +335,7 @@ export default {
             this.savedSnapshot = JSON.stringify( this.settingsForSave );
         },
 
-        // A tab that is not there (an old link, or Dark Mode in Free) opens
+        // A tab that is not there (an old link) opens
         // General, as /settings does, instead of an empty page.
         keepKnownTab() {
             const known = _.pluck( _.values( this.sections ), 'path' );
@@ -489,10 +463,8 @@ export default {
             return group.fields.some( field => this.fieldShown( field ) );
         },
 
-        // Is the control on the screen now, alone or inside its tabs.
+        // Is the control on the screen now.
         fieldShown( field ) {
-            if ( field.type == 'tab' || this.isBreakpointStorageField( field.name ) ) return false;
-            if ( field.tabs_wrapper ) return false;
             return this.checkCondition( field );
         },
 
@@ -518,13 +490,19 @@ export default {
         },
 
         async saveSettings() {
+            if ( this.saving ) return;
+            this.saving = true;
             const sent = JSON.stringify( this.settingsForSave );
             try {
-                const saved = await this.$update( this.settingsForSave );
-                if ( saved ) this.savedSnapshot = sent;
+                const saved = await this.$update( this.settingsForSave, { retry: () => this.saveSettings() } );
+                if ( saved ) {
+                    this.savedSnapshot = sent;
+                    this.saves++;
+                }
             } catch {
                 // The store has told the user; the changes stay unsaved.
             }
+            this.saving = false;
         },
         
         getSectionFields( section_name ) {
@@ -545,18 +523,7 @@ export default {
 
                         let nonReacData = _settings_fields[field_key];
 
-                        if ( field.type == 'repeater' ) {
-                            if ( ! _.isEmpty(nonReacData) && _.isArray(nonReacData) && nonReacData.every( _itm => _.isEmpty(_itm) ) ) {
-                                _fields[field_key]['value'] = [];
-                            } else {
-                                _fields[field_key]['value'] = nonReacData;
-                            }
-                        } else if ( field.type === 'custom_image_size' ) {
-                            _fields[field_key]['value'] = this.normalizeCustomImageSizeValue(
-                                nonReacData,
-                                _fields[field_key]['default']
-                            );
-                        } else {
+                        {
                             _fields[field_key]['value'] = nonReacData;
                         }
 
@@ -564,10 +531,8 @@ export default {
 
                         if ( 'default' in _fields[field_key] ) {
                             _fields[field_key]['value'] = _fields[field_key]['default'];
-                        } else if ( field.type === 'custom_image_size' ) {
-                            _fields[field_key]['value'] = this.normalizeCustomImageSizeValue( null );
                         } else {
-                            _fields[field_key]['value'] = field.type == 'repeater' ? [] : '';
+                            _fields[field_key]['value'] = '';
                         }
 
                     }
@@ -585,35 +550,8 @@ export default {
             return this.getSettingFields();
         },
 
-        getTabContents( field, section_name ) {
-            return _.filter( this.fields, { 'section': section_name, 'tabs_wrapper': field.name } );
-        },
-
-        getGroupContents( field, section_name ) {
-            return _.filter( this.fields, { 'section': section_name, 'innerGroup': field.groupPrefix } );
-        },
-
         checkCondition( field ) {
             return this._checkCondition( field, this.settingsForSave, this.currentDevice );
-        },
-
-        isBreakpointStorageField( name ) {
-            return this.breakpointStorageFieldNames.includes( name );
-        },
-
-        normalizeCustomImageSizeValue( raw, fallback ) {
-            const base = Object.assign(
-                { width: '', height: '', crop: false },
-                ( fallback && typeof fallback === 'object' && ! Array.isArray( fallback ) ) ? fallback : {}
-            );
-
-            if ( ! raw || typeof raw !== 'object' || Array.isArray( raw ) ) {
-                return base;
-            }
-
-            return Object.assign( {}, base, raw, {
-                crop: raw.crop === true || raw.crop === 'true' || raw.crop === 1 || raw.crop === '1',
-            } );
         },
 
     },

@@ -7,15 +7,13 @@
 				:key="item.value"
 				class="wps-ui-pills__item"
 				role="radio"
-				:class="{ 'is-on': isOn( item ), 'is-locked': item.locked }"
+				:class="{ 'is-on': isOn( item ) }"
 				:aria-checked="isOn( item ) ? 'true' : 'false'"
-				:aria-disabled="item.locked ? 'true' : null"
 				:data-value="item.value"
 				@click.prevent="pick( item )"
 			>
 				<wps-ui-icon v-if="iconOf( item )" :name="iconOf( item )" :size="18"></wps-ui-icon>
 				<span>{{ item.label }}</span>
-				<wps-ui-lock v-if="item.locked" class="wps-ui-pills__lock"></wps-ui-lock>
 			</button>
 		</div>
 	</wps-ui-field>

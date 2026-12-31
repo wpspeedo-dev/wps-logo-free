@@ -1,10 +1,16 @@
 /**
- * Keeps the tooltips inside the screen. A tooltip near the edge moves sideways
- * and its arrow stays on the logo; one that opens at the side changes to the
- * other side when that has the room. A hidden tooltip counts too: outside the
+ * Keeps the tooltips inside the screen, and inside a box that cuts what stands
+ * out of it (CUTS). A tooltip near the edge moves sideways
+ * and its arrow stays on the logo. A hidden tooltip counts too: outside the
  * screen it would make the whole page wider than the phone.
  */
 const EDGE = 8;
+
+// The slider and a line of the marquee cut at their sides.
+const CUTS = '.swiper, .wps-logo--marquee-line' ;
+
+// A logo grows under the pointer, and its tooltip with it.
+const GROWS = 14;
 
 // Closed with Escape: it stays away until the pointer or the keyboard leaves the logo.
 const OFF = 'is-tip-off';
@@ -26,32 +32,31 @@ function bind_escape() {
 
 export function wps_logo_tooltip__place( widget, items ) {
 
-    const side = widget.classList.contains( 'wps-logo-tip-pos--right' ) || widget.classList.contains( 'wps-logo-tip-pos--left' );
     const width = document.documentElement.clientWidth;
 
     const list = Array.from( items || widget.querySelectorAll( '.wps-widget--item' ), ( item ) => ( { item, tip: item.querySelector( '.wps-logo--tooltip' ) } ) )
         .filter( ( { item, tip } ) => tip && item.offsetWidth );
 
     // First every measure, then every change, so the browser lays out the page once.
-    const outside = ( rect, shift ) => {
-        const left = rect.left - shift;
-        const right = rect.right - shift;
-        if ( left < EDGE ) return EDGE - left;
-        return right > width - EDGE ? Math.max( width - EDGE - right, EDGE - left ) : 0;
+    const boxes = new Map();
+
+    const room = ( tip ) => {
+        const box = tip.closest( CUTS );
+        if ( ! boxes.has( box ) ) {
+            const rect = box ? box.getBoundingClientRect() : { left: 0, right: width };
+            boxes.set( box, [ Math.max( EDGE, rect.left + ( box ? GROWS : 0 ) ), Math.min( width - EDGE, rect.right - ( box ? GROWS : 0 ) ) ] );
+        }
+        return boxes.get( box );
     };
 
-    const read = ( { tip } ) => outside( tip.getBoundingClientRect(), parseFloat( tip.style.getPropertyValue( '--wps-tip-shift' ) ) || 0 );
+    const outside = ( rect, shift, [ min, max ] ) => {
+        const left = rect.left - shift;
+        const right = rect.right - shift;
+        if ( left < min ) return min - left;
+        return right > max ? Math.max( max - right, min - left ) : 0;
+    };
 
-    if ( side ) {
-        list.forEach( ( { item } ) => item.classList.remove( 'is-tip-other' ) );
-        const first = list.map( read );
-        list.forEach( ( { item }, i ) => item.classList.toggle( 'is-tip-other', first[ i ] !== 0 ) );
-        const second = list.map( read );
-        // No room on either side: back to the chosen one.
-        list.forEach( ( { item }, i ) => {
-            if ( second[ i ] !== 0 ) item.classList.remove( 'is-tip-other' );
-        } );
-    }
+    const read = ( { tip } ) => outside( tip.getBoundingClientRect(), parseFloat( tip.style.getPropertyValue( '--wps-tip-shift' ) ) || 0, room( tip ) );
 
     const shifts = list.map( read );
     list.forEach( ( { tip }, i ) => tip.style.setProperty( '--wps-tip-shift', Math.round( shifts[ i ] ) + 'px' ) );

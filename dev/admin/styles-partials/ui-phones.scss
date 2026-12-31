@@ -1,0 +1,19 @@
+// Phones: what the core does not fit yet. Remove once WPS Team has it (core/README.md).
+@media ( max-width: 700px ) {
+	.wps-ui .wps-ui-form__rows > .wps-ui-fields > .wps-ui-field.wps-ui-field--wide-help > .wps-ui-field__help {
+		grid-column: 1;
+		grid-row: 4;
+	}
+
+	// The bar of the editor in two rows, so Save is on the screen.
+	.wps-ui .wps-ui-editor__bar {
+		flex-wrap: wrap;
+		height: auto;
+		padding-block: 8px;
+		row-gap: 8px;
+	}
+
+	.wps-ui .wps-ui-editor__bar .wps-ui-editor__bar-sep { display: none; }
+
+	.wps-ui .wps-ui-editor__bar .wps-ui-editor__actions { margin-inline-start: auto; }
+}

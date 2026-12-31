@@ -25,7 +25,7 @@
 
                     <div class="wps-section--fields wps-mb-grid">
                         <template v-for="field in getSectionFields(section.name)" :key="field.name">
-                            <fields-template :field="field" :condition-values="conditionFieldValues" v-if="! isHeaderField( section, field ) && excludeTabs(field) && excludeGroups(field) && checkCondition(field)"></fields-template>
+                            <fields-template :field="field" :condition-values="conditionFieldValues" v-if="! isHeaderField( section, field ) && excludeGroups(field) && checkCondition(field)"></fields-template>
                         </template>
                     </div>
 
@@ -173,11 +173,6 @@ export default {
                 return this.trans_( this.fieldValue( header.name ) ? 'mb-on' : 'mb-off' );
             }
             const fields = this.getSectionFields( section.name ).filter( field => ! this.isHeaderField( section, field ) && this.checkCondition( field ) && ! field.dark_of );
-            const repeater = fields.find( field => field.type === 'repeater' );
-            if ( repeater ) {
-                const rows = this.fieldValue( repeater.name );
-                return Array.isArray( rows ) && rows.length ? String( rows.length ) : '';
-            }
             const counted = fields.filter( field => [ 'text', 'number', 'select', 'textarea' ].includes( field.type ) );
             if ( ! counted.length ) return '';
             const filled = counted.filter( field => this.isFilled( this.fieldValue( field.name ) ) ).length;
@@ -265,23 +260,14 @@ export default {
 
                         let nonReacData = _prop_fields[field_key];
 
-                        if ( field.type == 'repeater' ) {
-                            const normalizedRepeater = this.normalizeRepeaterValue( nonReacData );
-                            if ( ! _.isEmpty(normalizedRepeater) && _.isArray(normalizedRepeater) && normalizedRepeater.every( _itm => _.isEmpty(_itm) ) ) {
-                                _fields[field_key]['value'] = [];
-                            } else {
-                                _fields[field_key]['value'] = normalizedRepeater;
-                            }
-                        } else {
-                            _fields[field_key]['value'] = nonReacData;
-                        }
+                        _fields[field_key]['value'] = nonReacData;
 
                     } else {
 
                         if ( 'default' in _fields[field_key] ) {
                             _fields[field_key]['value'] = _fields[field_key]['default'];
                         } else {
-                            _fields[field_key]['value'] = field.type == 'repeater' ? [] : '';
+                            _fields[field_key]['value'] = '';
                         }
 
                     }
@@ -296,57 +282,6 @@ export default {
 
         getFields() {
             return this.getShortcodeFields();
-        },
-
-        inferIconLibrary( iconClass ) {
-            if ( typeof iconClass !== 'string' ) return '';
-            const icon = iconClass.trim();
-            if ( icon.startsWith( 'fab ' ) ) return 'brands';
-            if ( icon.startsWith( 'far ' ) ) return 'regular';
-            if ( icon.startsWith( 'fas ' ) ) return 'solid';
-            return '';
-        },
-
-        normalizeRepeaterItem( item ) {
-            if ( ! item || typeof item !== 'object' || Array.isArray( item ) ) {
-                return {};
-            }
-
-            const normalized = {};
-
-            Object.keys( item ).forEach( ( key ) => {
-                let value = item[key];
-
-                if ( key === '_wpsRowKey' ) {
-                    normalized[key] = value;
-                    return;
-                }
-
-                if ( value && typeof value === 'object' && ! Array.isArray( value ) ) {
-                    if ( Object.prototype.hasOwnProperty.call( value, 'value' ) && ! Object.prototype.hasOwnProperty.call( value, 'icon' ) && ! Object.prototype.hasOwnProperty.call( value, 'library' ) ) {
-                        value = value.value;
-                    }
-                }
-
-                if ( key.indexOf( 'icon' ) > -1 && typeof value === 'string' && value.trim() !== '' ) {
-                    value = {
-                        icon: value,
-                        library: this.inferIconLibrary( value ),
-                    };
-                }
-
-                normalized[key] = value;
-            } );
-
-            return normalized;
-        },
-
-        normalizeRepeaterValue( value ) {
-            if ( ! Array.isArray( value ) ) {
-                return [];
-            }
-
-            return value.map( ( item ) => this.normalizeRepeaterItem( item ) );
         },
 
         checkCondition( field ) {

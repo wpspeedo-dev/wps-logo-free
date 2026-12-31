@@ -25,16 +25,4 @@
         // while the box (and with it every layout) keeps its size.
         transform: scale(var(--wps-icon-scale, 1.2));
     }
-
-    // Icons drawn edge to edge (old icons kept as they were, our own brands).
-    &.wps-icon--flush > svg {
-        transform: none;
-    }
-}
-
-.wps-icon-sprite {
-    position: absolute;
-    width: 0;
-    height: 0;
-    overflow: hidden;
 }
